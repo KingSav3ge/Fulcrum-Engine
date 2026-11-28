@@ -25,7 +25,8 @@ ACTIONS = [
     ('feed_household', 'Feed your household', 'At your stores; each hungry member present eats one free grain portion, never the protected seed.'),
     ('rest', 'Rest', 'You and idle household members here rest: two hours with a completed shelter, otherwise four.'),
     ('request_relief', 'Ask Elin for relief', 'At the commons after a recorded shortfall; Elin decides, and relief is owed back as footpath upkeep.'),
-    ('path_upkeep', 'Work on the footpath', 'At the clearing while relief is owed; up to one hour of upkeep, needing no materials.')]
+    ('path_upkeep', 'Work on the footpath', 'At the clearing while relief is owed; up to one hour of upkeep, needing no materials.'),
+    ('ford_timber', 'Carry timber across the ford', 'From the clearing to Elin at the commons, 30 minutes; one bundle counts as an hour of upkeep. Hungry or tired, the bundle can be lost.')]
 
 
 def household_of(s, actor):
@@ -78,6 +79,7 @@ def _permission(s, household, right):
     issuer = s['organizations'][grant['issuer']]
     assert issuer['active'] and issuer['parcel'] == grant['site'] == 'clearing'
     assert right in grant['rights'] and right in issuer['rights'], 'current scoped permission required'
+    assert right not in grant.get('suspended_rights', []), 'the steward has suspended this right'
 
 
 def _worker_free(s, worker, excluding=None):
@@ -101,7 +103,36 @@ def _tired(s, actor):
 def _can_work(s, worker):
     if not _needs_on(s) or worker not in s['needs']: return
     assert not s['needs'][worker]['hungry'], 'a hungry person cannot start work until fed'
+    assert s['needs'][worker].get('soaked_until', 0) <= s['elapsed_time']['seconds'], 'a soaked person cannot start work yet'
     assert not _tired(s, worker), 'a tired person cannot start work until rested'
+
+
+def _restore_after_discharge(s, household, at, key):
+    """The steward lifts a suspension once no upkeep is owed."""
+    grant = s['grants'].get('founding')
+    if not grant or grant['household'] != household or not grant.get('suspended_rights'):
+        return
+    if _open_obligation(s, household):
+        return
+    grant['suspended_rights'] = []
+    notice(s, 'founder', at, key, 'Steward Elin confirms the footpath upkeep is done and restores your temporary-dwelling right.')
+
+
+def _steward_inspection(s, at):
+    """Rule rise-needs-2: Elin acts on her own relief records and grant only."""
+    rules = s['needs_rules']
+    now = s['elapsed_time']['seconds']
+    steward = s['organizations'].get('steward', {})
+    grant = s['grants'].get('founding')
+    if steward.get('active') and grant and grant.get('status') == 'accepted':
+        owed = _open_obligation(s, grant['household'])
+        if (owed and now - owed['created_at'] > rules['inspection_grace_seconds']
+                and 'temporary_dwelling' not in grant.get('suspended_rights', [])):
+            grant['suspended_rights'] = ['temporary_dwelling']
+            notice(s, 'founder', at, f'steward-inspection:{now}',
+                   'Steward Elin finds your footpath upkeep overdue and suspends your temporary-dwelling right. '
+                   'Your camp right stays. She will restore it when the owed upkeep is done.')
+    s['steward_inspection']['next_at'] += rules['inspection_interval_seconds']
 
 
 def _open_obligation(s, household):
@@ -155,8 +186,13 @@ def inspect_local(s, actor, at, key):
                             f"({need['worked_since_rest'] // 60} of {limit // 60} work minutes since rest).")
         obligation = _open_obligation(s, household)
         if obligation:
-            left = obligation['owed_seconds'] - obligation['discharged_seconds']
+            left = max(0, obligation['owed_seconds'] - obligation['discharged_seconds'])
             messages.append(f'You owe Steward Elin {left // 60} minutes of footpath upkeep for relief grain.')
+        if s['grants'].get('founding', {}).get('suspended_rights'):
+            messages.append('Your temporary-dwelling right is suspended until the owed upkeep is done.')
+        soaked = s['needs'][actor].get('soaked_until', 0) - s['elapsed_time']['seconds']
+        if soaked > 0:
+            messages.append(f'You are soaked; you can start work again in {soaked // 60} minutes.')
     notice(s, actor, at, key, ' '.join(messages) or 'You inspect the local surroundings; no new physical effects occur.')
 
 
@@ -179,6 +215,8 @@ def _advance(s, seconds, *, causal_at=None):
                           for p in s['projects'].values()
                           if p['status'] == 'active' and p['worker'] in s['needs']
                           and s['needs'][p['worker']]['worked_since_rest'] < limit)
+    if 'steward_inspection' in s:
+        candidates.append(s['steward_inspection']['next_at'])
     end = min(candidates)
     assert end > now
     delta = end - now
@@ -215,6 +253,7 @@ def _advance(s, seconds, *, causal_at=None):
                 if obligation['discharged_seconds'] >= obligation['owed_seconds']:
                     obligation['status'] = 'discharged'
                     obligation['discharged_at'] = end
+                    _restore_after_discharge(s, h, s['clock'] if causal_at is None else causal_at, f'steward-restore:{end}')
             elif _tired(s, worker):
                 project['status'] = 'held'
             continue
@@ -253,6 +292,8 @@ def _advance(s, seconds, *, causal_at=None):
             s['provision']['assessments'][f'{end}:{h}'] = {'household': h, 'at': end, 'demand': demand,
                 'delivered': delivered, 'deficit': demand-delivered}
         s['provision']['next_at'] += model['provision_interval_seconds']
+    if 'steward_inspection' in s and end == s['steward_inspection']['next_at']:
+        _steward_inspection(s, s['clock'] if causal_at is None else causal_at)
     return delta
 
 
@@ -459,6 +500,38 @@ def operate_settlement_action(core, s, at, p):
                 'worked': 0, 'timber': 0, 'axe': 0, 'status': 'active', 'obligation': obligation_key,
                 'source_ref': s['needs_rules']['source_ref'], 'authority': 'explicit-player-request'}
         message = 'You begin footpath upkeep at the clearing. The owed work is not finished until the time is worked.'
+    elif action == 'ford_timber':
+        assert _needs_on(s) and s['needs_rules'].get('ford_seconds'), 'the reviewed rise-needs-2 profile is required'
+        rules = s['needs_rules']
+        assert site == 'clearing' and s['stock_accounts'][household]['site'] == 'clearing'
+        obligation = _open_obligation(s, household)
+        assert obligation, 'no footpath upkeep is owed'
+        assert _free(s, household, 'timber') >= rules['ford_timber'], 'a free timber bundle is required'
+        _worker_free(s, actor)
+        # The outcome follows the founder's condition on setting out (adopted rule; no dice).
+        unfit = s['needs'][actor]['hungry'] or _tired(s, actor)
+        s['actors'][actor]['current']['location'] = 'route:ford'
+        remaining = rules['ford_seconds']
+        while remaining: remaining -= _advance(s, remaining, causal_at=at)
+        s['actors'][actor]['current']['location'] = 'commons'
+        if unfit:
+            _consume(s, household, 'timber', rules['ford_timber'], 'ford:' + key, 'swept away at the ford')
+            s['needs'][actor]['soaked_until'] = s['elapsed_time']['seconds'] + rules['soaked_seconds']
+            message = ('The current takes the timber bundle from you at the ford. You reach the commons soaked; '
+                       'you cannot start work for an hour. No upkeep is credited.')
+        else:
+            s['stocks'][household]['timber'] -= rules['ford_timber']
+            s['stocks']['steward-store']['timber'] = s['stocks']['steward-store'].get('timber', 0) + rules['ford_timber']
+            s['relief_transfers'][key] = {'material': 'timber', 'quantity': rules['ford_timber'], 'from': household,
+                'to': 'steward-store', 'elapsed_seconds': s['elapsed_time']['seconds'], 'source_ref': rules['source_ref']}
+            obligation['discharged_seconds'] += rules['ford_upkeep_credit_seconds']
+            if obligation['discharged_seconds'] >= obligation['owed_seconds']:
+                obligation['status'] = 'discharged'
+                obligation['discharged_at'] = s['elapsed_time']['seconds']
+            left = max(0, obligation['owed_seconds'] - obligation['discharged_seconds'])
+            message = (f'You carry a timber bundle across the ford and Steward Elin takes it as an hour of footpath upkeep. '
+                       + (f'{left // 60} minutes of upkeep remain.' if left else 'Your upkeep is complete.'))
+            _restore_after_discharge(s, household, at, key + ':restore')
     elif action == 'wait_hour':
         delta = _advance(s, 3600, causal_at=at)
         message = f'{delta} elapsed seconds pass. You retain control at this process boundary.'

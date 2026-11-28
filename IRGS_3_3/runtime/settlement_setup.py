@@ -46,6 +46,19 @@ MODEL = {
                'Provision deficits are recorded; no injury or death is inferred.',
                'Elapsed seconds do not infer or advance a civil calendar.',
                'Only the disclosed local permission, work and migration procedures are supported.']}
+NEEDS_PROFILE_2 = 'rise-needs-2'
+NEEDS_RULES_2 = {**copy.deepcopy(NEEDS_RULES), 'id': NEEDS_PROFILE_2,
+    'source_ref': 'adopted-user-rule:rise-needs-2:2026-11-28',
+    'inspection_interval_seconds': 86400, 'inspection_grace_seconds': 172800,
+    'ford_seconds': 1800, 'ford_timber': 1, 'ford_upkeep_credit_seconds': 3600, 'soaked_seconds': 3600,
+    'summary': NEEDS_RULES['summary'] + (
+        ' Inspection: every 24 hours Steward Elin checks her relief records; upkeep owed for more than 48 hours '
+        'suspends the temporary-dwelling right (camp right kept) until it is worked. Ford: carrying one timber '
+        'bundle across the ford to Elin (30 minutes) counts as 1 hour of upkeep when the founder is fed and rested; '
+        'hungry or tired, the bundle is swept away and the founder arrives soaked, unable to work for 1 hour.'),
+    'limits': NEEDS_RULES['limits'] + ['A suspension never moves goods or labour.',
+                                       'The ford outcome follows the founder\'s condition on setting out; no dice.']}
+NEEDS_PROFILES = {NEEDS_PROFILE: NEEDS_RULES, NEEDS_PROFILE_2: NEEDS_RULES_2}
 FIELDS = {'template_id', 'founder_name', 'household_name', 'settlement_name',
           'region_name', 'date_label', 'company', 'permission', 'supplies'}
 
@@ -68,7 +81,7 @@ def preview(choices):
     choices = copy.deepcopy(choices)
     if 'offer_profile' in choices and choices['offer_profile'] != OFFER_PROFILE:
         raise ValueError('Select a supported optional offer profile')
-    if 'needs_profile' in choices and choices['needs_profile'] != NEEDS_PROFILE:
+    if 'needs_profile' in choices and choices['needs_profile'] not in NEEDS_PROFILES:
         raise ValueError('Select a supported optional needs profile')
     if choices['template_id'] != 'R00':
         raise ValueError('This start family has no qualified executable opening yet')
@@ -108,8 +121,8 @@ def preview(choices):
             'mandate_id': 'founder-household-offer', 'account': 'founder-home',
             'scope': 'Attempt offers from the founder household only; Core checks custody on proposal and free stock on fulfillment.',
             'notice': 'An offer grants no recipient consent, acceptance, transfer, reserved stock or NPC decision.'}
-    if choices.get('needs_profile') == NEEDS_PROFILE:
-        review['needs_setup'] = copy.deepcopy(NEEDS_RULES)
+    if choices.get('needs_profile') in NEEDS_PROFILES:
+        review['needs_setup'] = copy.deepcopy(NEEDS_PROFILES[choices['needs_profile']])
     review['review_digest'] = digest(review)
     return review
 
@@ -170,15 +183,18 @@ def initialize(choices, review_digest, campaign_id):
     if c['company'] == 'two_households':
         person('mira', 'Mira', 'mira-home')
         account('mira-home', {'grain': 8, 'timber': 3, 'axe': 1})
-    if c.get('needs_profile') == NEEDS_PROFILE:
+    if c.get('needs_profile') in NEEDS_PROFILES:
+        rules = NEEDS_PROFILES[c['needs_profile']]
         # Opt-in reviewed rules. The relief store is an existing conserved
         # institution account at the commons, not new stock.
-        s['needs_rules'] = copy.deepcopy(NEEDS_RULES)
+        s['needs_rules'] = copy.deepcopy(rules)
+        if 'inspection_interval_seconds' in rules:
+            s['steward_inspection'] = {'next_at': rules['inspection_interval_seconds']}
         s['needs'] = {a: {'hungry': False, 'worked_since_rest': 0}
                       for h in s['households'].values() for a in h['members']}
-        s['stocks']['steward-store'] = {'grain': NEEDS_RULES['relief_store_grain']}
+        s['stocks']['steward-store'] = {'grain': rules['relief_store_grain']}
         s['stock_accounts']['steward-store'] = {'institution': 'steward', 'site': 'commons', 'source_ref': NEEDS_SOURCE}
-        s['opening_stock']['grain'] += NEEDS_RULES['relief_store_grain']
+        s['opening_stock']['grain'] += rules['relief_store_grain']
         s['organizations']['steward']['store'] = 'steward-store'
         s['relief_obligations'] = {}
         s['relief_transfers'] = {}

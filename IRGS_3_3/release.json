@@ -422,8 +422,8 @@
     "runtime/scene_actions.py": "ee22203498d89ee59737ba8bce789b21f398875da0d5fea3d3a20a68154bfca6",
     "runtime/scene_setup.py": "39e0d70047c4b15d530f46af42c044960aa19793e4de5f9dd644cf22a754d223",
     "runtime/selective_coordinator.py": "d0fc143d863ea5ed1fc0ed025c8aa355ab3ee0551fab4628838f57f4a266787f",
-    "runtime/settlement_runtime.py": "2206b8a4e0c6b5600c78216111dc1893583f62377ed7c842771c0d42d627cd81",
-    "runtime/settlement_setup.py": "4314c70f3fcd958fb19cffca7d9620b3a990dc5605025a09dae65c39ad6202e0",
+    "runtime/settlement_runtime.py": "736cbc21c0e677ef9e9a72394954ef33663fe5f39c7cabb7fb421c4dd691050d",
+    "runtime/settlement_setup.py": "891454d8741e30f7f1fec4b889ff23aec72bea3f8097c9b0b3df4982e932db9c",
     "runtime/shared_runtime.py": "d28f9470bf68ea82ce27a7f52ebce98b0b88f1185d55d380dc59d0848406511a",
     "runtime/solo_actions.py": "3d07a615911d0deac3d5b0fc8744015ab8efaa2e5e454877a1ab45ef543e8363",
     "runtime/solo_provider.py": "63d644f36cd7a0ec9631797d1d93618f86107c3fe380fc57deb9c4a6e65ece39",
@@ -449,7 +449,7 @@
     "runtime/test_intent_communication.py": "51697202838181daabc794dd97ec0cb09c47688f5e204c5bca3e9429916c3585",
     "runtime/test_loss_and_scale.py": "878dd5ee338d20cd905927adfc3b89df6c454f8afec68f6014a00dc4f1005e63",
     "runtime/test_material_reservation_regression.py": "9d789598d688d330cac94704002797990c094380baf5234cb50786cc584e7020",
-    "runtime/test_needs_relief.py": "3d39658371c03d396d36a16fe4d84e8d39ca36136bbcbdbec3c4b9bae2ffb5b0",
+    "runtime/test_needs_relief.py": "28fe40b7553b576014d9dd5d5c2c4398f1fc30d65090068d1e8e1bf644c9e14f",
     "runtime/test_offline_responses.py": "e8e8e2bef0e88511279a55690da2077ccfa64e8cea9ceecdb3bf01eee5e7d200",
     "runtime/test_openai_proposals.py": "ca5e04694365d8bb8e63469ef7d7ff703f76ba115558775273d5b556dabd46b7",
     "runtime/test_ordinary_communication.py": "45765a3cfef78df3563ed8902e5bfff7f2c568b6fd03b881e534a1942727f1b3",
@@ -487,7 +487,7 @@
     "runtime/test_unification.py": "0da2440c200257fd2d2f0e9c3a750dff5ddbca91d1e1c31d085b30e3e21dc6e9",
     "runtime/test_work_recovery.py": "ea21ce83d3c0cf521533b852efd41236269a6d8fd8cfd2d4146997217e2a2806",
     "runtime/test_world_draft.py": "395e728c172108e7668c0ed59fe64a51fa25e2a2b6b5bd0d92a02295834f8ff6",
-    "runtime/world_draft.py": "e1942123ca836b6e458ab489eed13eabc09a24c4b92ce1f94db910ee2b82293b"
+    "runtime/world_draft.py": "60240e6e94612eae40126c75860252740fa95f89a1a03b9fb6e1ab9dbb3e85db"
   },
   "existing_save_migration": false,
   "development_designations": {
