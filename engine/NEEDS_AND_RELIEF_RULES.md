@@ -61,6 +61,37 @@ the rule text before the campaign is created.
 - An open obligation changes later choices: Elin refuses further relief until
   it is discharged.
 
+## R00 profile `rise-needs-2` (adopted 28 November 2026)
+
+Everything in `rise-needs-1`, plus the two rules below. `rise-needs-1` stays
+available unchanged, so games created with it keep their original rules.
+
+### Steward inspection (A4-G06)
+
+- Every **24 hours** of settlement time, Steward Elin checks her own relief
+  records. She acts only on what she holds: her obligations and her grant.
+- If a household's footpath upkeep has been owed for **more than 48 hours**,
+  she suspends the grant's **temporary-dwelling** right. The camp right stays.
+  Shelter work at the clearing cannot start or resume, and active shelter work
+  holds. The founder receives her notice.
+- The right returns as soon as the owed upkeep is discharged, and the founder
+  is told. A suspension never touches goods, labour or the seasonal-path duty.
+
+### Ford crossing (A4-G07)
+
+- **Carry timber across the ford** (`ford_timber`): from the clearing, while
+  relief is owed and the household has a free timber bundle. It takes **30
+  minutes** and ends at the commons. Elin accepts one delivered bundle in place
+  of **1 hour** of footpath upkeep.
+- The outcome depends only on the founder's condition when they set out:
+  - **Fed and rested:** the bundle reaches Elin's store (conserved, not
+    created) and 1 hour of upkeep is credited.
+  - **Hungry or tired:** the bundle is swept away (a recorded, lasting loss),
+    nothing is credited, and the founder arrives **soaked**: no work can start
+    for **1 hour** of elapsed time.
+- Withdrawing means cancelling at review: nothing is spent or lost.
+- No dice, injury or death.
+
 ## Quay opening `quay-deadline-v1`
 
 A fourth 1415 quay variant, *A dispatch against the hour*. The three existing

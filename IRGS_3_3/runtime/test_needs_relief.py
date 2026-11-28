@@ -17,7 +17,7 @@ def choices(**overrides):
     return c
 
 
-class NeedsReliefTests(unittest.TestCase):
+class _NeedsHelpers:
     def world(self, **overrides):
         c = choices(**overrides)
         return initialize(c, preview(c)['review_digest'], 'needs-fixture')
@@ -45,6 +45,8 @@ class NeedsReliefTests(unittest.TestCase):
                 return
         self.fail('no shortfall occurred')
 
+
+class NeedsReliefTests(_NeedsHelpers, unittest.TestCase):
     def test_without_profile_behaviour_and_review_are_unchanged(self):
         c = choices()
         review = preview(c)
@@ -160,3 +162,78 @@ class NeedsReliefTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class StewardAndFordTests(_NeedsHelpers, unittest.TestCase):
+    """rise-needs-2: steward inspection (A4-G06) and ford crossing (A4-G07)."""
+    PROFILE = 'rise-needs-2'
+
+    def owe_upkeep(self, **overrides):
+        w = self.world(needs_profile=self.PROFILE, **overrides)
+        self.until_shortfall(w)
+        self.act(w, 'request_relief')
+        [key] = w.s['relief_obligations']
+        return w, key
+
+    def debt(self, w, key):
+        return w.s['relief_obligations'][key]  # Core replaces state on each commit; always re-read
+
+    def test_original_profile_has_neither_rule(self):
+        w = self.world(needs_profile=NEEDS_PROFILE)
+        self.assertNotIn('steward_inspection', w.s)
+        self.assertNotIn('ford_seconds', w.s['needs_rules'])
+        self.rejected(w, 'ford_timber')
+
+    def test_overdue_upkeep_suspends_dwelling_then_upkeep_restores_it(self):
+        w, key = self.owe_upkeep()
+        self.act(w, 'walk_clearing'); self.act(w, 'found'); self.act(w, 'feed_household')
+        grant = lambda: w.s['grants']['founding']
+        for _ in range(120):
+            if grant().get('suspended_rights'):
+                break
+            if w.s['needs']['founder']['hungry'] and w.s['stocks']['founder-home']['grain'] > 2:
+                self.act(w, 'feed_household')
+            self.act(w, 'wait_hour')
+        self.assertEqual(grant()['suspended_rights'], ['temporary_dwelling'])
+        self.assertGreater(w.s['elapsed_time']['seconds'] - self.debt(w, key)['created_at'], 172800)
+        self.assertIn('suspends your temporary-dwelling right', ' '.join(r['text'] for r in w.s['settlement_receipts']['founder'].values()))
+        # Synthetic fixture: overdue debt leaves the household without grain (a gap in the
+        # adopted rules, reported separately). Add conserved grain so upkeep can be tested.
+        w.s['stocks']['founder-home']['grain'] += 3; w.s['opening_stock']['grain'] += 3
+        if w.s['stock_accounts']['founder-home']['site'] != w.s['actors']['founder']['current']['location']:
+            self.act(w, 'walk_clearing')
+        self.act(w, 'feed_household')
+        self.rejected(w, 'build')  # suspended right
+        self.act(w, 'path_upkeep')
+        while any(p['status'] == 'active' for p in w.s['projects'].values() if p['kind'] == 'upkeep'):
+            self.act(w, 'wait_hour')
+        self.assertEqual(self.debt(w, key)['status'], 'discharged')
+        self.assertEqual(grant()['suspended_rights'], [])
+        self.assertTrue(any('restores your temporary-dwelling right' in r['text'] for r in w.s['settlement_receipts']['founder'].values()))
+
+    def test_fed_and_rested_crossing_delivers_and_credits_upkeep(self):
+        w, key = self.owe_upkeep()
+        self.act(w, 'walk_clearing'); self.act(w, 'found'); self.act(w, 'feed_household')
+        before = w.s['stocks']['founder-home']['timber']
+        self.act(w, 'ford_timber')
+        self.assertEqual(w.s['stocks']['founder-home']['timber'], before - 1)
+        self.assertEqual(w.s['stocks']['steward-store'].get('timber'), 1)
+        self.assertEqual(self.debt(w, key)['status'], 'discharged')  # 2 grain owed 1 hour
+        self.assertEqual(w.s['actors']['founder']['current']['location'], 'commons')
+        w2 = CoreWorld.load(w.save()); self.assertEqual(w2.s, w.s)
+
+    def test_hungry_crossing_loses_the_bundle_and_soaks_the_founder(self):
+        w, key = self.owe_upkeep()
+        self.act(w, 'walk_clearing'); self.act(w, 'found')
+        self.assertTrue(w.s['needs']['founder']['hungry'])
+        before = w.s['stocks']['founder-home']['timber']
+        self.act(w, 'ford_timber')
+        self.assertEqual(w.s['stocks']['founder-home']['timber'], before - 1)
+        self.assertNotIn('timber', w.s['stocks']['steward-store'])
+        self.assertEqual(self.debt(w, key)['status'], 'open')
+        self.assertTrue(any(f['purpose'] == 'swept away at the ford' for f in w.s['material_flows'].values()))
+        self.act(w, 'walk_clearing'); self.act(w, 'feed_household')
+        self.rejected(w, 'build')  # still soaked
+        self.act(w, 'wait_hour')
+        self.act(w, 'build')
+        self.assertEqual(w.s['projects']['shelter']['status'], 'active')
