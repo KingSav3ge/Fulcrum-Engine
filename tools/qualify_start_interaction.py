@@ -38,9 +38,9 @@ def initialize(app,catalog):
         if owner!='engine' and not clean: raise ValueError('Select clean independent App/Catalog sources')
         SOURCES[owner]={'root':str(root),'commit':git(root,'rev-parse','HEAD'),'worktree_clean':clean}
     SOURCES['app']['committed_pins']={name:git(app,'rev-parse','HEAD:'+name) for name in ('Engine','Catalog')}
-    os.environ['IRGS_ENGINE_ROOT']=str(ROOT/'IRGS_3_3')
-    os.environ['IRGS_CATALOG_ROOT']=str(catalog/'IRGS_Catalog')
-    sys.path[:0]=[str(app/'IRGS_Web'),str(ROOT/'IRGS_3_3/runtime'),str(catalog/'IRGS_Catalog')]
+    os.environ['IRGS_ENGINE_ROOT']=str(ROOT/'fulcrum')
+    os.environ['IRGS_CATALOG_ROOT']=str(catalog/'catalog')
+    sys.path[:0]=[str(app/'app'),str(ROOT/'fulcrum/runtime'),str(catalog/'catalog')]
     for owner,names in {'app':('server','gameplay_views','local_presentation'),
         'engine':('core_world','starting_selection','start_readiness','historical_campaigns','scene_setup',
                   'scene_actions','shared_runtime','solo_provider','openai_proposals')}.items():

@@ -8,10 +8,10 @@ import copy, hashlib, json, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT/'IRGS_3_3/runtime'))
+sys.path.insert(0, str(ROOT/'fulcrum/runtime'))
 from temporal_registry import julian_day, validate_registry
 
-DATA = ROOT/'IRGS_3_3/data'
+DATA = ROOT/'fulcrum/data'
 PROV = ROOT/'provenance/century_of_conflict'
 
 def source(key, title, url, note, kind='institutional_or_scholarly_reference', accessed='2026-10-21'):

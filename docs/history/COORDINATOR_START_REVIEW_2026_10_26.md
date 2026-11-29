@@ -71,7 +71,7 @@ stays held; one Henry observation is not a generally playable historical campaig
   retains 44 records and the original archive/depot. No user save was used.
 
 Machine-readable scope and source hashes are in
-[the review evidence](COORDINATOR_START_REVIEW_2026_10_26.json). Original owner
+[the review evidence](../validation/COORDINATOR_START_REVIEW_2026_10_26.json). Original owner
 validation files remain dated at their actual tested sources. This is a review
 of component source plus a documented patch, not a clean joined release test.
 

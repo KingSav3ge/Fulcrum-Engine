@@ -146,20 +146,20 @@ def collect_payload(release):
         if not ((len(parts) == 1 and name in SUITE_TOP_FILES)
                 or (len(parts) > 1 and parts[0] in SUITE_PAYLOAD_DIRS)):
             raise ValueError(f"obsolete or unapproved suite payload in release allowlist: {name}")
-        add("IRGS_3_3/" + name, safe_file(ROOT, name), "release_allowlist", digest)
-    host_root = WORKSPACE / "IRGS_Web"
+        add("fulcrum/" + name, safe_file(ROOT, name), "release_allowlist", digest)
+    host_root = WORKSPACE / "app"
     for name, digest in sorted(host_allowlist.items()):
         parts = relative_name(name).parts
-        if len(parts) < 2 or parts[0] != "IRGS_Web":
-            raise ValueError(f"host allowlist path must start with IRGS_Web/: {name}")
+        if len(parts) < 2 or parts[0] != "app":
+            raise ValueError(f"host allowlist path must start with app/: {name}")
         host_name = PurePosixPath(*parts[1:]).as_posix()
         if not ((len(parts) == 2 and host_name in HOST_TOP_FILES)
                 or (len(parts) > 2 and parts[1] in HOST_PAYLOAD_DIRS)):
             raise ValueError(f"unapproved host payload in release allowlist: {name}")
         add(name, safe_file(host_root, host_name), "host_allowlist", digest)
-    add("IRGS_3_3/release.json", safe_file(ROOT, "release.json"), "release_selection")
+    add("fulcrum/release.json", safe_file(ROOT, "release.json"), "release_selection")
     for name in ("package_release.py", REBUILD_BASELINE):
-        archive_name = "IRGS_3_3/" + name
+        archive_name = "fulcrum/" + name
         if archive_name not in payload:
             add(archive_name, safe_file(ROOT, name), "packaging_script" if name.endswith(".py") else "required_rebuild_baseline")
     evidence = list(EVIDENCE_FILES) + [name for name in OPTIONAL_EVIDENCE_FILES
@@ -170,8 +170,8 @@ def collect_payload(release):
             continue
         if Path(name).suffix not in {".json", ".txt"} or "package" in name.casefold():
             raise ValueError(f"invalid selected evidence name: {name}")
-        add("IRGS_3_3/results/" + name, safe_file(ROOT, "results/" + name), "selected_release_evidence")
-    if "IRGS_3_3/results/package_verification.json" in payload:
+        add("fulcrum/results/" + name, safe_file(ROOT, "results/" + name), "selected_release_evidence")
+    if "fulcrum/results/package_verification.json" in payload:
         raise ValueError("package evidence must not refer to its own archive")
     return payload
 
@@ -205,7 +205,7 @@ def main():
     validate_final_evidence(release)
     payload = collect_payload(release)
     manifest = {"schema_version": 1, "release_id": release["release_id"], "version": "3.3",
-        "distribution_roots": ["IRGS_3_3", "IRGS_Web"],
+        "distribution_roots": ["fulcrum", "app"],
         "files": [{"path": name, **{key: row[key] for key in ("sha256", "bytes", "role")}}
                   for name, row in sorted(payload.items())],
         "payload_files": len(payload), "payload_bytes": sum(row["bytes"] for row in payload.values()),
@@ -225,7 +225,7 @@ def main():
             archive.writestr(MANIFEST_NAME, json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
         verification = verify_archive(temporary, manifest)
         # Check that the selection itself did not change during packaging.
-        if sha256(ROOT / "release.json") != payload["IRGS_3_3/release.json"]["sha256"]:
+        if sha256(ROOT / "release.json") != payload["fulcrum/release.json"]["sha256"]:
             raise ValueError("release selection changed during packaging")
         temporary.replace(target)
     except BaseException:

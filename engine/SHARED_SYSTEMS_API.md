@@ -1,6 +1,6 @@
 # Shared Engine systems — API 1
 
-Target: IRGS 3.4.0 development. This API uses one authoritative Core and its existing owners, selected rules and handlers across supported campaigns. It requires no App/Catalog checkout, API token, provider account or inference budget. It implements the [current work order](../COORDINATOR_WORK_ORDER.md); it does not complete all DEV/C2 mechanics.
+Target: IRGS 3.4.0 development. This API uses one authoritative Core and its existing owners, selected rules and handlers across supported campaigns. It requires no App/Catalog checkout, API token, provider account or inference budget. It implements the [current work order](../docs/history/COORDINATOR_WORK_ORDER.md); it does not complete all DEV/C2 mechanics.
 
 ## Public contracts
 
@@ -59,7 +59,7 @@ Scene capabilities come from the actor's actual received map and location. Hidde
 
 ## Offline neutral response runtime
 
-The Engine bundles Catalog's **exact** `irgs-response-depot-v1` schema-2 content: **750 system responses and 250 editable drafts**, 127 families and 32 mixing recipes. [Source provenance](../IRGS_3_3/data/responses/depot_v1/SOURCE.json) pins Catalog commit `94b8ca6d976da48b3c6ca65e014b28c6d9a120c2` and SHA-256 `8b397ae8cd72cf5ed59c330c0572e34922579726740edbeed9fca957044a6ae4`. Runtime intake verifies that hash. Engine owns `response_depot.py` selection and the compatible formatter; Catalog owns the authored text. The previous Engine 338-variant library and compatibility API remain preserved under their original identities.
+The Engine bundles Catalog's **exact** `irgs-response-depot-v1` schema-2 content: **750 system responses and 250 editable drafts**, 127 families and 32 mixing recipes. [Source provenance](../fulcrum/data/responses/depot_v1/SOURCE.json) pins Catalog commit `94b8ca6d976da48b3c6ca65e014b28c6d9a120c2` and SHA-256 `8b397ae8cd72cf5ed59c330c0572e34922579726740edbeed9fca957044a6ae4`. Runtime intake verifies that hash. Engine owns `response_depot.py` selection and the compatible formatter; Catalog owns the authored text. The previous Engine 338-variant library and compatibility API remain preserved under their original identities.
 
 Shared result APIs return `presentation` using the neutral depot. Every committed composition includes the exact receipt anchor; substitutions cannot rewrite outcomes, negation, testimony or accepted intentions. Missing/corrupt templates or unavailable formatting retain the exact literal receipt; drafts retain actual authored wording where available, and public status retains honest unresolved/unavailable text. No fallback calls a provider. `render_usage` records zero rendering provider calls/model tokens; it does not refund earlier optional inference.
 

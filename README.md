@@ -49,7 +49,7 @@ Preserve one authoritative Core, the existing nine K owners and six Directors, a
 
 The current CHAT_CONTINUATION.md and COORDINATOR_WORK_ORDER.md supersede older task ordering below. Dated evidence retains its original scope.
 
-[Proposed product naming direction](BRAND_DIRECTION.md) retains IRGS technical identities while naming WorldWard and Fulcrum Engine, subject to clearance.
+[Proposed product naming direction](docs/BRAND_DIRECTION.md) retains IRGS technical identities while naming WorldWard and Fulcrum Engine, subject to clearance.
 
 ## Current 3.4.5 guidance — 29 October 2026
 
@@ -79,9 +79,9 @@ Every later unified main push increments the edition; next is 3.4.5 Pre-Alpha.
 Continue toward the shared Alpha 4.0 functional gates and World Builder plan.
 
 Current stage: **3.4.3 Pre-Alpha**. Development target: **functional 4.0.0 Alpha**.
-Start with [the Alpha plan](ALPHA_4_0_PLAN.md),
-[owner work order](COORDINATOR_WORK_ORDER.md) and
-[continuation](CHAT_CONTINUATION.md). All 3.x editions are Pre-Alpha.
+Start with [the Alpha plan](docs/ALPHA_4_0_PLAN.md),
+[owner work order](docs/history/COORDINATOR_WORK_ORDER.md) and
+[continuation](docs/history/CHAT_CONTINUATION.md). All 3.x editions are Pre-Alpha.
 The reviewed start/communication set is already integrated in unified 3.4.3;
 older pending-adoption claims below are dated history, not the current task.
 The new plan does not claim Alpha is implemented or qualified.
@@ -96,14 +96,14 @@ selected native travel follows adoption. [Fresh results](engine/START_ADOPTION_V
 keep passing backend checks separate from three failing App expectations.
 
 Current coordinated edition: **3.4.3**; previous release: **3.3.3**.
-See [version policy](VERSION_POLICY.md). Earlier baseline tables and execution
+See [version policy](docs/VERSION_POLICY.md). Earlier baseline tables and execution
 records below retain their original tested development identities.
 
-Current development: [guide](DEVELOPMENT.md) · [chat continuation](CHAT_CONTINUATION.md).
+Current development: [guide](DEVELOPMENT.md) · [chat continuation](docs/history/CHAT_CONTINUATION.md).
 
 IRGS develops a persistent world simulation connecting individual action, institutions, resources and history. Its design centers on one shared world, actions constrained by actual authority and resources, and information received by the acting character or institution. See the [Engine model](engine/ENGINE_MODEL.md) for these principles and their current implementation limits.
 
-Independent Engine development for IRGS, selected Core 3.3. This repository owns `IRGS_3_3/`, the applied design under `engine/`, Engine milestones and source provenance. The App develops separately in [IRGS-APP-WEB](https://github.com/KingSav3ge/WORLDWARD-APP-WEB); [IRGS/main](https://github.com/KingSav3ge/WorldWard) joins both components.
+Independent Engine development for IRGS, selected Core 3.3. This repository owns `fulcrum/`, the applied design under `engine/`, Engine milestones and source provenance. The App develops separately in [IRGS-APP-WEB](https://github.com/KingSav3ge/WORLDWARD-APP-WEB); [IRGS/main](https://github.com/KingSav3ge/WorldWard) joins both components.
 
 The [shared Engine API](engine/SHARED_SYSTEMS_API.md) now provides common actor/capability views, exact accepted intentions, atomic execution, received records and committed receipts across selected authored-scene and Rise handlers. It bundles Catalog's exact neutral **750 system / 250 draft** depot with 32 recipes and requires no provider or App/Catalog checkout. [Independent qualification](engine/SHARED_SYSTEMS_VALIDATION.json) separates actual non-Rise/Rise effects from four-theme text portability. Unsupported intentions stay unresolved; broader mechanics retain their existing scope.
 
@@ -113,7 +113,7 @@ The [shared Engine API](engine/SHARED_SYSTEMS_API.md) now provides common actor/
 
 [Communication capabilities v1](engine/COMMUNICATION_CAPABILITY_API.md) adds received participant/source and offer views, exact testimony/terms and sanitized atomic execution. Shared views include `communications`; forwarding testimony grants no private offer access. [32 dedicated cases](engine/COMMUNICATION_CAPABILITY_VALIDATION.json) pass, and the full runtime suite runs 740 cases with 739 passes and one prescribed private-save skip. App communication controls and exact-set integration remain separate.
 
-Publish Engine updates to **KingSav3ge/Fulcrum-Engine**, on its `main` branch. The [development roadmap](ROADMAP.md) separates completed work, work in progress and remaining work; the [DEV checklist](DEVELOPMENT_LIST.md) supplies task IDs and completion criteria, and the [continuation log](CONTINUATION_STATUS.md) records delivered increments and verification limits. Update these records as Engine work progresses.
+Publish Engine updates to **KingSav3ge/Fulcrum-Engine**, on its `main` branch. The [development roadmap](docs/ROADMAP.md) separates completed work, work in progress and remaining work; the [DEV checklist](docs/DEVELOPMENT_LIST.md) supplies task IDs and completion criteria, and the [continuation log](docs/CONTINUATION_STATUS.md) records delivered increments and verification limits. Update these records as Engine work progresses.
 
 ```bash
 python -B tools/verify_components.py --component engine
@@ -121,13 +121,13 @@ python -B tools/qualify_shared_systems.py
 python -B tools/refresh_component_releases.py --component engine
 ```
 
-Core verification and tests require no App checkout. Python 3.12+ is required; do not use `-O`. Run `python -B IRGS_3_3/catalog/campaigns/kira/verify_kira.py` for Kira canon/archive consistency. Historical external-save tests can explicitly skip absent private fixtures; use only synthetic temporary saves.
+Core verification and tests require no App checkout. Python 3.12+ is required; do not use `-O`. Run `python -B fulcrum/catalog/campaigns/kira/verify_kira.py` for Kira canon/archive consistency. Historical external-save tests can explicitly skip absent private fixtures; use only synthetic temporary saves.
 
-Engine source pins are in `IRGS_3_3/release.json`; App pins belong to its repository. Refresh pins after intentional edits, execute meaningful runtime checks, then commit/push `main`. Do not change rules merely to match an imported proposal. General C2 completion remains work; bounded handlers and 37 dated Century starts do not qualify a complete historical simulation.
+Engine source pins are in `fulcrum/release.json`; App pins belong to its repository. Refresh pins after intentional edits, execute meaningful runtime checks, then commit/push `main`. Do not change rules merely to match an imported proposal. General C2 completion remains work; bounded handlers and 37 dated Century starts do not qualify a complete historical simulation.
 
 The App pins an Engine commit through its `Engine` submodule. Qualify the pair before updating that pointer or joined IRGS. See [joined integration instructions](https://github.com/KingSav3ge/WorldWard/blob/main/COMPONENT_REPOSITORIES.md). Historical operation/evidence documents retain the source identities of their original joined runs; they are not fresh standalone or all-branch certification.
 
-Kira v0.5 is adopted working setting canon, with a [six-region illustrated atlas and regional foundations](IRGS_3_3/catalog/campaigns/kira/atlas/README.md) beside its worldbook. It initializes no player, resources, numerical magic rules or future outcomes. Source/provenance archives remain labelled historical material. No user saves are included or migrated.
+Kira v0.5 is adopted working setting canon, with a [six-region illustrated atlas and regional foundations](fulcrum/catalog/campaigns/kira/atlas/README.md) beside its worldbook. It initializes no player, resources, numerical magic rules or future outcomes. Source/provenance archives remain labelled historical material. No user saves are included or migrated.
 
 The [Historical Details reader contract](engine/HISTORICAL_DETAILS_API.md) supports pinned multipart archives and existing explicit ZIP attachments. Catalog's real 32-part delivery and ten reader collections are verified. Catalog owns the full payload; App owns Creator browsing and its reviewed dependency pins. Connected App/joined qualification remains separate.
 

@@ -10,7 +10,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'IRGS_3_3/runtime'))
+sys.path.insert(0,str(ROOT/'fulcrum/runtime'))
 
 
 def qualify():
@@ -23,11 +23,11 @@ def qualify():
     inventory(suite)
     output=io.StringIO(); result=unittest.TextTestRunner(stream=output,verbosity=1).run(suite)
     if not result.wasSuccessful() or result.skipped: raise RuntimeError(output.getvalue())
-    paths=['IRGS_3_3/runtime/'+n for n in ('start_readiness.py','test_start_readiness.py',
+    paths=['fulcrum/runtime/'+n for n in ('start_readiness.py','test_start_readiness.py',
         'starting_selection.py','character_background.py','historical_campaigns.py','scene_setup.py',
         'scene_actions.py','shared_runtime.py','runtime_contracts.py','core_world.py','player_actions.py',
         'r9_runtime.py','r8_dependencies.py','phase_contract.py','process_runtime.py','offline_responses.py')]
-    paths += ['IRGS_3_3/data/'+n for n in ('henry_1415_observation.json','hyw_1415_opening.json',
+    paths += ['fulcrum/data/'+n for n in ('henry_1415_observation.json','hyw_1415_opening.json',
         'solo_quay_opening.json','coc_local_delivery.json','responses/depot_v1/library.json')]
     return {'schema_version':1,'status':'PASS_SELECTED_START_READINESS_WITH_LIMITS',
         'date':'2026-10-26','target_iteration':'IRGS 3.4.2 development','python':platform.python_version(),

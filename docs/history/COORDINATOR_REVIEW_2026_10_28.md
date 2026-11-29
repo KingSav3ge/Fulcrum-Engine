@@ -50,7 +50,7 @@ Those attributed earlier results are not fresh full-suite execution here.
 Its sole failing regression check is stale operation/dependency evidence after
 Engine code/tests changed. A manifest refresh cannot replace execution capture.
 
-See [the structured review](COORDINATOR_REVIEW_2026_10_28.json) for exact
+See [the structured review](../validation/COORDINATOR_REVIEW_2026_10_28.json) for exact
 scope, commands, findings and evidence digests. Zero live provider calls and
 no user saves were used. No native Windows or new package qualification is claimed.
 
@@ -71,7 +71,7 @@ NPC/institution decisions, selected conflict/recovery, live quality and the
 functional Alpha gates remain unfinished.
 
 The user also directs a shared development/Creator Workshop world builder.
-Read [the world-builder plan](WORLD_BUILDER_PLAN.md). Its first draft/validation/
+Read [the world-builder plan](../WORLD_BUILDER_PLAN.md). Its first draft/validation/
 playtest slice should support the Alpha contexts; full editor breadth does not
 replace the Alpha gameplay gates. Repository guide publication does not dispatch
 or resume another chat.

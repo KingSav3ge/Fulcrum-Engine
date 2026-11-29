@@ -20,7 +20,7 @@ Normative words such as MUST apply within the stated status. A MUST inside a pro
 
 ## 2. Source authority and reconciliation
 
-Primary conversation: [Website design features](chatgpt-conversation://6ad522ee-72f8-83ea-aa78-3a4fcfe6901a).
+Primary conversation: [Website design features](chatgpt-conversation:/6ad522ee-72f8-83ea-aa78-3a4fcfe6901a).
 
 The conversation retrieval returned five user turns and no older-page cursor. Assistant messages were unresolved content-reference placeholders, not readable design text. No attachment was returned. Therefore exact historical word counts, prior schemas, and any additional assistant wording could not be verified. Do not claim this document reproduces those unavailable details.
 

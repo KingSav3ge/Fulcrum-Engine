@@ -23,7 +23,7 @@ def preserved_path(record):
     if path.is_file():return path
     # Users may move a campaign between the active list and recoverable Trash.
     # That is a location change, not a lost or rewritten saved world.
-    save_root=ROOT.parent/'IRGS_Web/saves'
+    save_root=ROOT.parent/'app/saves'
     if path.is_relative_to(save_root):
         for candidate in (save_root/path.name,save_root/'trash'/path.name):
             if candidate.is_file():return candidate
@@ -53,7 +53,7 @@ def build():
         assert sha(ROOT.parent/name)==expected, 'Solo interface evidence is stale: '+name
     stage1_tests = passed_log('results/stage1_backend_tests.txt')
     assert stage1_tests >= 12
-    sys.path.insert(0, str(ROOT.parent/'IRGS_Web'))
+    sys.path.insert(0, str(ROOT.parent/'app'))
     from features import content_library, feature_registry
     listing = content_library()
     assert [c['id'] for c in listing['campaigns']] == ['hundred-years-war']
@@ -122,7 +122,7 @@ def build():
     (ROOT/'README.md').write_text('# IRGS Core 3.3 live local suite\n\n'
         'Double-click `Start-IRGS-3.3.cmd` whenever you want to play. It starts IRGS in the background and opens '
         'http://127.0.0.1:8765, or reuses the running website. Codex need not be open. '
-        'Keep `IRGS_3_3` beside `IRGS_Web`.\n\n'
+        'Keep `fulcrum` beside `app`.\n\n'
         'Core 3.3 supplies the shared kernel. Six genre engines, eight technical libraries and seven installed profile adapters remain available internally. '
         'The player Content Library lists The Hundred Years’ War. A Scot’s Tale is a named 1415 starting reference; '
         'its reusable mechanics belong to shared Core/genre handlers, and its legacy adapter is archived.\n\n'
@@ -148,9 +148,9 @@ def build():
         fixed[name]=sha(ROOT/name)
     host={}
     for name in ('server.py','features.py','opening_scene.py','gameplay_views.py','history_views.py','README.md','Start-IRGS.ps1','Start-IRGS.cmd'):
-        path=ROOT.parent/'IRGS_Web'/name;host['IRGS_Web/'+name]=sha(path)
+        path=ROOT.parent/'app'/name;host['app/'+name]=sha(path)
     for folder in ('static','tests'):
-        for path in sorted((ROOT.parent/'IRGS_Web'/folder).rglob('*')):
+        for path in sorted((ROOT.parent/'app'/folder).rglob('*')):
             if path.is_file() and '__pycache__' not in path.parts and path.suffix!='.pyc':host[path.relative_to(ROOT.parent).as_posix()]=sha(path)
     validation={'runtime_tests':matrix['test_count']+sustained,'instrumented_tests':matrix['test_count'],
         'separate_sustained_test':sustained,'http_tests':http,'observed_operations':matrix['observed_count'],
@@ -166,7 +166,7 @@ def build():
         'general_action_resolution':False,'full_stage_one_gameplay_gate':'UNMET: actual resolved interaction and autonomous reaction remain unconnected',
         'certification_scope':'Current code, executed cases and named profile backends; not all native effects or every branch'}
     release={'release_id':'IRGS-CORE-3.3-SUITE','version':'3.3','selected_core':'3.3','scope':'CORE_GENRES_LIBRARIES',
-        'status':'SELECTED_LOCAL_SUITE','host':'IRGS_Web','port':8765,'genre_count':6,'library_count':8,'campaign_profiles':7,
+        'status':'SELECTED_LOCAL_SUITE','host':'app','port':8765,'genre_count':6,'library_count':8,'campaign_profiles':7,
         'ast_is_engine':False,'ast_role':'named_1415_start_reference_with_archived_legacy_adapter',
         'content_edition':'DESIGN-PATCH-2026-10-20',
         'historical_settings':[{'id':'hundred-years-war','profile_id':'military','catalogue_entries':37,'featured_entries':10,'developed_entries':['hyw-1415']}],

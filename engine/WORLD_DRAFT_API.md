@@ -29,7 +29,7 @@ Custom geography/entities, general historical drafts, assets, package
 import/export, arbitrary scripting, mutable playthrough editing and two-context
 creator acceptance remain unsupported. App owns a Creator editor and persistence;
 Catalog owns independent original examples and source review. See the shared
-[World Builder plan](../WORLD_BUILDER_PLAN.md) and
+[World Builder plan](../docs/WORLD_BUILDER_PLAN.md) and
 [validation evidence](SUPPORTED_INTENT_VALIDATION.json).
 
 ## Existing initializer inventory

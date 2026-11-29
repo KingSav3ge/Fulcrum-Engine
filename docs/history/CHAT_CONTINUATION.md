@@ -14,7 +14,7 @@ durability/restore documents remain proposals; there is no durable-create endpoi
 Launcher identity candidate `6b88eb6` remains excluded with its native Windows
 execution denial intact. No Alpha gate is qualified.
 
-Read [the accepted source and continuation record](engine/CONSOLIDATION_3_4_9_STATUS.md)
+Read [the accepted source and continuation record](../../engine/CONSOLIDATION_3_4_9_STATUS.md)
 before further changes. Coordinator execution at `cc6f967` recorded 37 focused
 passes and 820 safe-suite tests: 819 passes, one explicit private-save policy skip.
 These are retained results, not a new execution on 9 November.
@@ -40,10 +40,10 @@ and pending-merge wording is superseded by this continuation entry.
 
 
 **Review candidate — Creator host durability:** the proposed
-[host contract](engine/DRAFT_HOST_ATOMIC_CONTRACT.md) distinguishes
+[host contract](../../engine/DRAFT_HOST_ATOMIC_CONTRACT.md) distinguishes
 pre-publication rejection from post-replace confirmation pending, separates
 historical public handles from private restore guards, and requires same-request
-recovery. [Characterization cases](engine/CREATOR_DURABILITY_CASES.md) incorporate the
+recovery. [Characterization cases](../../engine/CREATOR_DURABILITY_CASES.md) incorporate the
 App owner's review of local-owner authorization and the public save/branch ID.
 Final DTO agreement, executable host tests and durable creation remain open.
 This review branch implements no route or gameplay behavior and does not adopt

@@ -10,7 +10,7 @@ import sys
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'IRGS_3_3/runtime'))
+sys.path.insert(0,str(ROOT/'fulcrum/runtime'))
 
 
 def qualify():
@@ -28,11 +28,11 @@ def qualify():
     if not result.wasSuccessful() or result.skipped:
         raise RuntimeError(log.getvalue())
     library=load_library(DEPOT)
-    paths=[*('IRGS_3_3/runtime/'+name for name in ('core_world.py','shared_runtime.py','runtime_contracts.py',
+    paths=[*('fulcrum/runtime/'+name for name in ('core_world.py','shared_runtime.py','runtime_contracts.py',
         'response_depot.py','routine_format.py','offline_responses.py','scene_actions.py','settlement_runtime.py',
         'process_runtime.py','communication_runtime.py','solo_provider.py','r9_runtime.py',
         'test_shared_runtime.py','test_response_depot.py')),
-        'IRGS_3_3/data/responses/depot_v1/library.json','IRGS_3_3/data/responses/depot_v1/SOURCE.json']
+        'fulcrum/data/responses/depot_v1/library.json','fulcrum/data/responses/depot_v1/SOURCE.json']
     return {'schema_version':1,'status':'PASS_SHARED_ENGINE_CONTRACTS_WITH_LIMITS',
         'date_utc':'2026-10-25','target_iteration':'IRGS 3.4.0 development','python':platform.python_version(),
         'library':validate_library(library),'source_catalog_commit':'94b8ca6d976da48b3c6ca65e014b28c6d9a120c2',
