@@ -81,7 +81,7 @@ the communication extension below also reuses its existing native handler.
 Phase APIs retain their separate contract. General freeform parsing, offer
 prerequisites, NPC consent and live AI remain open. App/Catalog need independently
 versioned adoption, exact pins and reviewer checks. No Alpha gate is qualified.
-See [validation evidence](SUPPORTED_INTENT_VALIDATION.json).
+See validation evidence.
 
 ## Communication intent extension — 29 October 2026
 

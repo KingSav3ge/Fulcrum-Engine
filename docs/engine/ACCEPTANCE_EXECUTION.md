@@ -1,15 +1,15 @@
 # Scoped C2 implementation evidence — Action 1
 
-The [start-readiness record](START_READINESS_VALIDATION.json) adds 33 cases for
+The start-readiness record adds 33 cases for
 actual new-world initialization, sourced existing Henry observation, held John
 and declaration modes, actor-received civil precision, content/authority guards,
 competing observations and exact recovery. All 37 dated defaults are classified
-honestly. [HTTP and delivery evidence](START_DELIVERY_VALIDATION.json) separates
+honestly. HTTP and delivery evidence separates
 passing Engine effects from App's pending mode/calendar adoption and three old
 empty-knowledge assertions. This advances bounded DEV-02/06–08/11/13–14/18/20
 properties; no stable DEV checkbox or immutable C2 inventory becomes a blanket pass.
 
-The 26 October [communication capability record](COMMUNICATION_CAPABILITY_VALIDATION.json)
+The 26 October communication capability record
 adds 32 cases for legitimate participant/source/offer projections, exact testimony
 and conserved fulfillment, rejected authority and late rollback, competing
 frontiers and restart/restore. A reproduced forwarding leak is closed across
@@ -17,13 +17,13 @@ existing receipt APIs: received words confer no private terms/audience. These
 advance named DEV-06–DEV-17 information, acceptance and recovery properties;
 the original 121-case inventory and broader completion criteria remain open.
 
-The [selected phase capability record](PHASE_CAPABILITY_VALIDATION.json) adds 28 actor-safe API cases over the existing observation/Rise work handlers: actual dependency reads and atomic rejection, competing stock/actor claims, pause/resume/cancel, filtered receipts, mandatory CAS and restart/restore. This qualifies the named DEV-06–DEV-17 properties; it does not close the broader milestones or rewrite the immutable 121-case inventory. Prior shared-response integration remains qualified; new phase UI/pins/joined evidence is separate.
+The selected phase capability record adds 28 actor-safe API cases over the existing observation/Rise work handlers: actual dependency reads and atomic rejection, competing stock/actor claims, pause/resume/cancel, filtered receipts, mandatory CAS and restart/restore. This qualifies the named DEV-06–DEV-17 properties; it does not close the broader milestones or rewrite the immutable 121-case inventory. Prior shared-response integration remains qualified; new phase UI/pins/joined evidence is separate.
 
-The 25 October [shared-system record](SHARED_SYSTEMS_VALIDATION.json) adds independently initialized non-Rise/Rise acceptance and actual outcomes, actor/capability/received/receipt contracts, neutral depot adoption and current-control rejection inside Core declarations. Its 35 new cases advance named dependency, intention, knowledge and recovery properties. Four-theme formatting establishes content portability; the immutable 121-case inventory and broader unresolved C2 requirements remain unchanged.
+The 25 October shared-system record adds independently initialized non-Rise/Rise acceptance and actual outcomes, actor/capability/received/receipt contracts, neutral depot adoption and current-control rejection inside Core declarations. Its 35 new cases advance named dependency, intention, knowledge and recovery properties. Four-theme formatting establishes content portability; the immutable 121-case inventory and broader unresolved C2 requirements remain unchanged.
 
-The [Engine offline response record](OFFLINE_RESPONSES_VALIDATION.json) separately qualifies all 338 bundled variants and 15 recipes, actual received/committed result presentation, actor boundaries, exact fallback and editable intentions with zero rendering calls. Authored text and rendering checks establish no new adjudication rule or additional completed C2 acceptance case.
+The Engine offline response record separately qualifies all 338 bundled variants and 15 recipes, actual received/committed result presentation, actor boundaries, exact fallback and editable intentions with zero rendering calls. Authored text and rendering checks establish no new adjudication rule or additional completed C2 acceptance case.
 
-The 2026-10-24 [Engine task record](ENGINE_TASKS_VALIDATION.json) adds actual selected work/travel/observation phases, restore/retry, local speech/offer fulfillment, dictionary observation and reviewed technical accounting cases. It advances named phase, information, authority, conflict and recovery properties; the original 121-case inventory and the prior evidence below retain their recorded identities. New App controls and full C2 completion are not inferred from Core unit evidence.
+The 2026-10-24 Engine task record adds actual selected work/travel/observation phases, restore/retry, local speech/offer fulfillment, dictionary observation and reviewed technical accounting cases. It advances named phase, information, authority, conflict and recovery properties; the original 121-case inventory and the prior evidence below retain their recorded identities. New App controls and full C2 completion are not inferred from Core unit evidence.
 
 2026-10-21. This execution ledger is separate from the immutable 121-case design inventory. The inventory remains `REQUIRED_NOT_EXECUTED`; it is not rewritten as a blanket pass. The implementation record gives precise engine test references. The rows below identify covered properties and outstanding parts, not full certification of every referenced C2 case.
 

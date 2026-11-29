@@ -46,7 +46,7 @@ subsequent local speech attempt rejects atomically. A prepared request is not
 an effect. Retrying a committed request after restart returns its original
 result; restored branches need a fresh host identity.
 
-[The actual HTTP qualification](../tools/qualify_rise_communication_http.py)
+The actual HTTP qualification
 uses real App preview, ordinary create, creation retry, playthrough, prepare,
 execute, exact result retry and fresh Store reload against explicitly selected
 Engine/App/Catalog roots. It uses a temporary store/reference config and blocks
@@ -65,7 +65,7 @@ review and legacy saves. Existing synthetic communication fixture tests still
 exercise an intentionally unreceived channel roster after removing only the
 fixture's initial receipts; the privacy assertions are retained.
 
-See [exact executed results](RISE_ORDINARY_COMMUNICATION_VALIDATION.json).
+See exact executed results.
 The current App has the existing bridge and was selected at its checked-out
 source with explicit Engine/Catalog overrides; its committed gitlinks are not
 changed. Catalog's original and new independent evaluation identities remain

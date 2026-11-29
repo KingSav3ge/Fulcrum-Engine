@@ -189,13 +189,13 @@ commitments, depleted stock, malformed/unsupported output, denial, timeout,
 cancellation, late reply, disabled/missing policy, fallback denial and finite budget.
 It does not certify general simultaneous-frontier allocation or interrupted phases.
 `test_solo_lifecycle.py` adds 13 deterministic registration/admission/cancellation,
-duplicate-route, cached expiry and legacy-upgrade checks. See [lifecycle evidence](SOLO_LIFECYCLE_VALIDATION.json).
+duplicate-route, cached expiry and legacy-upgrade checks. See lifecycle evidence.
 
 `test_solo_rise.py` additionally checks real settlement movement/founding/work,
 reservations, conservation, reload/replay, atomic denial and bounded received
 history. `tools/qualify_solo_provider.py --catalog-root /path/to/IRGS_Catalog`
 qualifies the exact pinned Catalog R00 export/loader against this boundary. See
-[Catalog execution](SOLO_CATALOG_VALIDATION.json) for ten cases, five real commits,
+Catalog execution for ten cases, five real commits,
 3,900 elapsed seconds and actor/oracle separation. Fixture actor exports enter
 only the offline harness; they never initialize or overwrite world facts.
 

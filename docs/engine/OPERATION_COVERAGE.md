@@ -1,12 +1,12 @@
 # Operation coverage register — DEV-05
 
-2026-10-24 extension: Core now exposes `continue_player_process` and `execute_local_communication`, with named actual success/rejection/frontier evidence in [ENGINE_TASKS_VALIDATION.json](ENGINE_TASKS_VALIDATION.json). The counts/register below retain their prior captured input identity; they do not include these new operations or certify the new source. The coordinator must recapture the joined inventory for a reviewed component set. This component's selected new handlers are verified separately and require no App checkout.
+2026-10-24 extension: Core now exposes `continue_player_process` and `execute_local_communication`, with named actual success/rejection/frontier evidence in ENGINE_TASKS_VALIDATION.json. The counts/register below retain their prior captured input identity; they do not include these new operations or certify the new source. The coordinator must recapture the joined inventory for a reviewed component set. This component's selected new handlers are verified separately and require no App checkout.
 
 This is a current-source inventory and execution record, not blanket certification. Run `python -B tools/build_operation_register.py --check engine/qualification/operation_register.json` to check freshness. That check does not rerun the tests.
 
 85 spellings across 170 backend/operation pairs. 87 pairs have observed successful cases; 83 still lack one. 33 pairs have named rejected-path evidence.
 
-The machine-readable [register](qualification/operation_register.json) records source locations, actual read/write paths, rejected reads, rolled-back attempts, owner annotations, test identities and observation refusals. Unmapped paths and unsupported backend/profile combinations remain explicit. AST compatibility names share CoreWorld; they are not a separately maintained engine.
+The machine-readable register records source locations, actual read/write paths, rejected reads, rolled-back attempts, owner annotations, test identities and observation refusals. Unmapped paths and unsupported backend/profile combinations remain explicit. AST compatibility names share CoreWorld; they are not a separately maintained engine.
 
 | Backend | Operation | Case coverage | Successful observations | Rejected observations |
 | --- | --- | --- | ---: | ---: |

@@ -82,7 +82,7 @@ invent a search or universal travel rule or complete general DEV-06–DEV-17/C2 
 
 The minimal API was published early at `8ab620099090413ed706aa70894065544347fbf3`
 after 53 initial contract/process/shared checks and Engine integrity passed.
-The completed [execution record](PHASE_CAPABILITY_VALIDATION.json) now names
+The completed execution record now names
 28 contract cases: actual handler reads and atomic rejection, competing stock
 and actor frontiers, pause/resume/cancel and physical progress, private-data
 filtering, failed saves, concurrent delivery, native pending JSON, terminal replay

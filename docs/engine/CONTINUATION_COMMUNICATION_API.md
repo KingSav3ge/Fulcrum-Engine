@@ -173,7 +173,7 @@ policy review and conditional live smoke are not implemented by synthetic bills.
 
 ## Evidence and remaining limits
 
-[Execution evidence](ENGINE_TASKS_VALIDATION.json) records actual process,
+Execution evidence records actual process,
 communication, accounting and dictionary-observation cases. These include
 conservation, competing frontiers, late rollback after attempted stock writes,
 worker conflicts, current authority, restart, lost acknowledgment and restore.

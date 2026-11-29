@@ -29,8 +29,8 @@ Custom geography/entities, general historical drafts, assets, package
 import/export, arbitrary scripting, mutable playthrough editing and two-context
 creator acceptance remain unsupported. App owns a Creator editor and persistence;
 Catalog owns independent original examples and source review. See the shared
-[World Builder plan](../docs/WORLD_BUILDER_PLAN.md) and
-[validation evidence](SUPPORTED_INTENT_VALIDATION.json).
+[World Builder plan](../WORLD_BUILDER_PLAN.md) and
+validation evidence.
 
 ## Existing initializer inventory
 
@@ -54,7 +54,7 @@ custom items, arbitrary actors and external package dependencies require their
 own versioned validation and reviewed initializer before they can be accepted.
 
 See [the current two-context extension](OFFER_AND_DRAFT_EXTENSION.md) and its
-[executed evidence](OFFER_AND_DRAFT_VALIDATION.json). The earlier validation
+executed evidence. The earlier validation
 record remains dated at its actual source.
 
 ## Disposable initialization preview — 29 October 2026

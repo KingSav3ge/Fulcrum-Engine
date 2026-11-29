@@ -71,7 +71,7 @@ review, accepted testimony, refusal, explicit offer/withdrawal, actual invalid
 account rejection, persistence failure, reload/replay and restore fencing.
 `test_world_draft.py` checks both disposable previews, actor-filtered output,
 unchanged drafts and distinct real/preview identity. Existing communication,
-intent and phase tests remain applicable. [Execution evidence](COMMUNICATION_INTENT_PREVIEW_VALIDATION.json)
+intent and phase tests remain applicable. Execution evidence
 records source selections and actual checks; App's current bridges, browser and
 independent Catalog consumer qualify only their own declared scope. No live AI,
 Windows, package or joined Alpha qualification is implied.

@@ -80,38 +80,38 @@ Continue toward the shared Alpha 4.0 functional gates and World Builder plan.
 
 Current stage: **3.4.3 Pre-Alpha**. Development target: **functional 4.0.0 Alpha**.
 Start with [the Alpha plan](docs/ALPHA_4_0_PLAN.md),
-[owner work order](docs/history/COORDINATOR_WORK_ORDER.md) and
-[continuation](docs/history/CHAT_CONTINUATION.md). All 3.x editions are Pre-Alpha.
+owner work order and
+continuation. All 3.x editions are Pre-Alpha.
 The reviewed start/communication set is already integrated in unified 3.4.3;
 older pending-adoption claims below are dated history, not the current task.
 The new plan does not claim Alpha is implemented or qualified.
 
-Current start increment: [readiness and sourced existing-person API](docs/engine/START_READINESS_API.md), with 33 dedicated cases and 772 full-runtime passes plus one prescribed skip. Henry has one optional sourced observation; other unsupported modes remain held. [App/Catalog adoption and exact-set review](docs/engine/START_DELIVERY_VALIDATION.json) remain pending, including three old App assertions requiring empty historical starting knowledge.
+Current start increment: [readiness and sourced existing-person API](docs/engine/START_READINESS_API.md), with 33 dedicated cases and 772 full-runtime passes plus one prescribed skip. Henry has one optional sourced observation; other unsupported modes remain held. App/Catalog adoption and exact-set review remain pending, including three old App assertions requiring empty historical starting knowledge.
 
 [Current adoption handoff](docs/engine/START_ADOPTION_HANDOFF.md) supplies a repeatable
 six-context HTTP diagnostic and exact Engine examples. It reproduces blocked App
 adoption, including a wrong result-axis label, with unchanged Engine runtime/data.
 App/Catalog owners and exact-set coordinator qualification remain dependencies;
-selected native travel follows adoption. [Fresh results](docs/engine/START_ADOPTION_VALIDATION.json)
+selected native travel follows adoption. Fresh results
 keep passing backend checks separate from three failing App expectations.
 
 Current coordinated edition: **3.4.3**; previous release: **3.3.3**.
 See [version policy](docs/VERSION_POLICY.md). Earlier baseline tables and execution
 records below retain their original tested development identities.
 
-Current development: [guide](DEVELOPMENT.md) · [chat continuation](docs/history/CHAT_CONTINUATION.md).
+Current development: [guide](DEVELOPMENT.md) · chat continuation.
 
 IRGS develops a persistent world simulation connecting individual action, institutions, resources and history. Its design centers on one shared world, actions constrained by actual authority and resources, and information received by the acting character or institution. See the [Engine model](docs/engine/ENGINE_MODEL.md) for these principles and their current implementation limits.
 
 Independent Engine development for IRGS, selected Core 3.3. This repository owns `FulcrumEngine/`, the applied design under `engine/`, Engine milestones and source provenance. The App develops separately in [IRGS-APP-WEB](https://github.com/KingSav3ge/WORLDWARD-APP-WEB); [IRGS/main](https://github.com/KingSav3ge/WorldWard) joins both components.
 
-The [shared Engine API](docs/engine/SHARED_SYSTEMS_API.md) now provides common actor/capability views, exact accepted intentions, atomic execution, received records and committed receipts across selected authored-scene and Rise handlers. It bundles Catalog's exact neutral **750 system / 250 draft** depot with 32 recipes and requires no provider or App/Catalog checkout. [Independent qualification](docs/engine/SHARED_SYSTEMS_VALIDATION.json) separates actual non-Rise/Rise effects from four-theme text portability. Unsupported intentions stay unresolved; broader mechanics retain their existing scope.
+The [shared Engine API](docs/engine/SHARED_SYSTEMS_API.md) now provides common actor/capability views, exact accepted intentions, atomic execution, received records and committed receipts across selected authored-scene and Rise handlers. It bundles Catalog's exact neutral **750 system / 250 draft** depot with 32 recipes and requires no provider or App/Catalog checkout. Independent qualification separates actual non-Rise/Rise effects from four-theme text portability. Unsupported intentions stay unresolved; broader mechanics retain their existing scope.
 
-[Phase capabilities v1](docs/engine/PHASE_CAPABILITY_API.md) adds actor-safe selected observation/Rise work options, received status/commands and filtered phase outcomes through the existing typed continuation/CAS API. [Qualification](docs/engine/PHASE_CAPABILITY_VALIDATION.json) covers actual handler reads, scarcity, lifecycle and recovery. Shared actor views expose `continuations`. App now supports selected phase start discovery and continuation; current exact-set pin/joined review remains separate.
+[Phase capabilities v1](docs/engine/PHASE_CAPABILITY_API.md) adds actor-safe selected observation/Rise work options, received status/commands and filtered phase outcomes through the existing typed continuation/CAS API. Qualification covers actual handler reads, scarcity, lifecycle and recovery. Shared actor views expose `continuations`. App now supports selected phase start discovery and continuation; current exact-set pin/joined review remains separate.
 
-[Current three-component compatibility](docs/engine/COMPONENT_INTERACTION.md) now verifies latest App/Catalog development sources against this Engine through real HTTP and Chromium, preserving their committed pins and original fixture identities. The later [26 October source check](docs/engine/COMMUNICATION_COMPONENT_INTERACTION_VALIDATION.json) also passes current App start discovery and continuation against this communication increment. Exact joined/pin review remains separate.
+[Current three-component compatibility](docs/engine/COMPONENT_INTERACTION.md) now verifies latest App/Catalog development sources against this Engine through real HTTP and Chromium, preserving their committed pins and original fixture identities. The later 26 October source check also passes current App start discovery and continuation against this communication increment. Exact joined/pin review remains separate.
 
-[Communication capabilities v1](docs/engine/COMMUNICATION_CAPABILITY_API.md) adds received participant/source and offer views, exact testimony/terms and sanitized atomic execution. Shared views include `communications`; forwarding testimony grants no private offer access. [32 dedicated cases](docs/engine/COMMUNICATION_CAPABILITY_VALIDATION.json) pass, and the full runtime suite runs 740 cases with 739 passes and one prescribed private-save skip. App communication controls and exact-set integration remain separate.
+[Communication capabilities v1](docs/engine/COMMUNICATION_CAPABILITY_API.md) adds received participant/source and offer views, exact testimony/terms and sanitized atomic execution. Shared views include `communications`; forwarding testimony grants no private offer access. 32 dedicated cases pass, and the full runtime suite runs 740 cases with 739 passes and one prescribed private-save skip. App communication controls and exact-set integration remain separate.
 
 Publish Engine updates to **KingSav3ge/Fulcrum-Engine**, on its `main` branch. The [development roadmap](docs/ROADMAP.md) separates completed work, work in progress and remaining work; the [DEV checklist](docs/DEVELOPMENT_LIST.md) supplies task IDs and completion criteria, and the [continuation log](docs/CONTINUATION_STATUS.md) records delivered increments and verification limits. Update these records as Engine work progresses.
 
@@ -131,12 +131,12 @@ Kira v0.5 is adopted working setting canon, with a [six-region illustrated atlas
 
 The [Historical Details reader contract](docs/engine/HISTORICAL_DETAILS_API.md) supports pinned multipart archives and existing explicit ZIP attachments. Catalog's real 32-part delivery and ten reader collections are verified. Catalog owns the full payload; App owns Creator browsing and its reviewed dependency pins. Connected App/joined qualification remains separate.
 
-**IRGS 3.4.0 — in development:** the [Solo provider/action API](docs/engine/SOLO_PROVIDER_API.md) now supplies disabled-by-default scoped proposals, durable technical accounting and explicit acceptance through existing local/Rise Core handlers. The [direct OpenAI adapter](docs/engine/OPENAI_ADAPTER_REVIEW.md) is opt-in and tested with synthetic HTTP; [Catalog R00 execution](docs/engine/SOLO_CATALOG_VALIDATION.json) qualifies ten offline cases. No live inference, model-quality winner or new joined release is claimed. Broader work remains in the [AI provider plan](docs/engine/AI_PROVIDER_PLAN.md).
+**IRGS 3.4.0 — in development:** the [Solo provider/action API](docs/engine/SOLO_PROVIDER_API.md) now supplies disabled-by-default scoped proposals, durable technical accounting and explicit acceptance through existing local/Rise Core handlers. The [direct OpenAI adapter](docs/engine/OPENAI_ADAPTER_REVIEW.md) is opt-in and tested with synthetic HTTP; Catalog R00 execution qualifies ten offline cases. No live inference, model-quality winner or new joined release is claimed. Broader work remains in the [AI provider plan](docs/engine/AI_PROVIDER_PLAN.md).
 
-The [Solo lifecycle continuation](docs/engine/SOLO_LIFECYCLE_VALIDATION.json) fixes early cancellation, expired cached drafts and interfering duplicate-route requests, with durable dispatch admission and legacy uncertainty preserved.
+The Solo lifecycle continuation fixes early cancellation, expired cached drafts and interfering duplicate-route requests, with durable dispatch admission and legacy uncertainty preserved.
 
-[Engine offline responses](docs/engine/OFFLINE_RESPONSES_API.md) now render committed local/Rise actions, phases and received dialogue without an API key or network call. The Engine owns a bundled 338-variant library with 15 mixing recipes, editable player drafts and exact receipt fallback. Supported result APIs include local `presentation` automatically; [Engine-specific qualification](docs/engine/OFFLINE_RESPONSES_VALIDATION.json) records actual execution and remaining App integration.
+[Engine offline responses](docs/engine/OFFLINE_RESPONSES_API.md) now render committed local/Rise actions, phases and received dialogue without an API key or network call. The Engine owns a bundled 338-variant library with 15 mixing recipes, editable player drafts and exact receipt fallback. Supported result APIs include local `presentation` automatically; Engine-specific qualification records actual execution and remaining App integration.
 
-[Engine continuation/communication APIs](docs/engine/CONTINUATION_COMMUNICATION_API.md) now implement selected phased work/travel/observation, attributed local speech and explicitly fulfilled stock offers, plus reviewed technical charge reconciliation. [Executed task evidence](docs/engine/ENGINE_TASKS_VALIDATION.json) separates Core qualification from new App controls, general C2 mechanics and live/model-quality gates.
+[Engine continuation/communication APIs](docs/engine/CONTINUATION_COMMUNICATION_API.md) now implement selected phased work/travel/observation, attributed local speech and explicitly fulfilled stock offers, plus reviewed technical charge reconciliation. Executed task evidence separates Core qualification from new App controls, general C2 mechanics and live/model-quality gates.
 
 For the full runtime suite, use the private-fixture policy runner in DEVELOPMENT.md. The external historical-save fixture is excluded even when present.

@@ -63,10 +63,10 @@ unauthorized account rejection and refusal of raw-transfer authority.
 `test_world_draft` covers both selected profiles,
 source digest rejection, real non-Rise observation and saved continuation.
 `test_supported_intent` retains actual selected actions/refusals and immutable
-retry across both ordinary contexts. [HTTP qualification](../tools/qualify_ordinary_offer_http.py)
+retry across both ordinary contexts. HTTP qualification
 uses real App preview/create/prepare/execute and exact retry/reload in a synthetic
 temporary store, with zero provider calls. It is an API journey, not a completed
-browser setup journey. [Exact source and checks](OFFER_AND_DRAFT_VALIDATION.json)
+browser setup journey. Exact source and checks
 record the selected App/Catalog and their unchanged pins.
 
 Remaining: App review controls and compatible pins, separately selected Catalog

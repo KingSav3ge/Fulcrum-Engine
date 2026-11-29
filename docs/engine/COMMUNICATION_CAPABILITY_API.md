@@ -116,7 +116,7 @@ separate native semantics. See [selection, limits and evidence](OFFER_AND_DRAFT_
 ## Qualification and dependencies
 
 Run `python -B tools/qualify_communication_capabilities.py`; use `--output` to
-write [the execution record](COMMUNICATION_CAPABILITY_VALIDATION.json).
+write the execution record.
 Its 32 tests block provider transports and socket connections and use temporary
 synthetic saves. They exercise actual non-Rise quay speech and Rise offers,
 information boundaries, exact terms/status meanings, current authority rejection,
@@ -131,7 +131,7 @@ integrity verifies **364 source files**, Kira canon passes, and active
 local documentation links resolve. The dedicated 32 cases are included in the
 full suite and the 62-case regression; these counts are not additive.
 
-[Current component evidence](COMMUNICATION_COMPONENT_INTERACTION_VALIDATION.json)
+Current component evidence
 passes five Engine-owned HTTP checks against App
 `919427cf16cf72574a581d7e6f712e638740a1df` and Catalog
 `526404128830a99fe8ea5c2bce43b6ea7d45fe6f`, including actual phase start discovery

@@ -56,7 +56,7 @@ Four new Engine tests in `runtime/test_ordinary_communication.py` cover normal
 reviewed creation, legacy selection separation, actual accepted speech,
 unauthorized acceptance, evidence/time/stock boundaries, retry/reload, stale
 selection and co-location rejection. The temporary-host App HTTP executable
-[qualify_ordinary_communication_http.py](../tools/qualify_ordinary_communication_http.py)
+qualify_ordinary_communication_http.py
 uses starting-options/preview/create and communication prepare/execute against
 real selected sources. It verifies creation replay without reseeding, exact speech
 result replay, fresh-store reload and zero provider calls:
@@ -70,7 +70,7 @@ python -B tools/qualify_ordinary_communication_http.py
 
 The working Engine runtime was tested atop parent
 `abe6c479c8ec8b642cd6686e19e54cf0a543f506`; published code is identified by
-its containing commit and [source hashes/results](ORDINARY_START_COMMUNICATION_VALIDATION.json).
+its containing commit and source hashes/results.
 App `b3a53cfd11bbd3745253520b4e8ed6718c826ab8` and Catalog
 `fd2e84586431f3b516d48ce7936d80f5496abb85` were selected by explicit root
 overrides. App's committed Engine/Catalog gitlinks remain respectively

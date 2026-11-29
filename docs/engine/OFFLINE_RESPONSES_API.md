@@ -4,7 +4,7 @@ For cross-campaign contracts and the new exact 750-system/250-draft depot, use [
 
 The Engine bundles its own validated text library and renders actual Core results locally. It needs no API key, provider account, network connection, Catalog installation or inference budget. Supported action APIs return a `presentation` field automatically; presentation changes no world state, elapsed time, stock, accepted intention or outcome.
 
-The Engine library contains **338 variants in 86 families, with 15 mixing recipes**: 285 system responses and 53 player draft templates. It retains Catalog's 325 authored variants and adds 13 Engine variants for phase progress, attributed speech, offer status and exact authored scene drafts. Source attribution, commit and hashes are preserved in [provenance](../fulcrum/data/responses/PROVENANCE.json). The [Engine bank](../fulcrum/data/responses/engine_routine_v1.json) and [formatter](../fulcrum/runtime/routine_format.py) ship independently of Catalog.
+The Engine library contains **338 variants in 86 families, with 15 mixing recipes**: 285 system responses and 53 player draft templates. It retains Catalog's 325 authored variants and adds 13 Engine variants for phase progress, attributed speech, offer status and exact authored scene drafts. Source attribution, commit and hashes are preserved in [provenance](../../FulcrumEngine/data/responses/PROVENANCE.json). The [Engine bank](../../FulcrumEngine/data/responses/engine_routine_v1.json) and [formatter](../../FulcrumEngine/runtime/routine_format.py) ship independently of Catalog.
 
 ## Result API
 
@@ -55,4 +55,4 @@ python -B tools/qualify_offline_responses.py --output engine/OFFLINE_RESPONSES_V
 python -B -m unittest discover -s IRGS_3_3/runtime -q
 ```
 
-The [execution record](OFFLINE_RESPONSES_VALIDATION.json) covers all 338 variants and all 15 recipes, default result adoption, unsuccessful outcomes, editable drafts, actor/privacy checks, stale scope, replay/restart, phase information timing, offer fulfillment, literal fallback and forbidden provider/network access. Tests use synthetic temporary saves. Catalog's 132 prior test executions describe its own delivery; Engine evidence is reported separately. App display/adapters, updated component pins and joined qualification remain with their respective owners.
+The execution record covers all 338 variants and all 15 recipes, default result adoption, unsuccessful outcomes, editable drafts, actor/privacy checks, stale scope, replay/restart, phase information timing, offer fulfillment, literal fallback and forbidden provider/network access. Tests use synthetic temporary saves. Catalog's 132 prior test executions describe its own delivery; Engine evidence is reported separately. App display/adapters, updated component pins and joined qualification remain with their respective owners.

@@ -8,7 +8,7 @@ The real Catalog delivery at `58ce55672bdd75076b94882bd8715a1d2a1f383a` matches 
 
 The reconstructed original is 533,064,680 bytes with SHA-256 `51246eb6898a228f42f0794ed19ce69af275a2a4661c0fb6a1d3baebe3efc773`, freshly verified against the actual delivery. Complete byte preservation includes the database and ancillary source assets; the ten reader collections remain a partial view of that full archive. This establishes source identity, not historical truth, expanded rights or campaign adoption.
 
-See [executed delivery checks and remaining gates](HISTORICAL_DETAILS_DELIVERY_VALIDATION.json) for exact inputs, record counts, failure cases, legacy compatibility and the isolated App boundary check.
+See executed delivery checks and remaining gates for exact inputs, record counts, failure cases, legacy compatibility and the isolated App boundary check.
 
 ## Manifest v1
 

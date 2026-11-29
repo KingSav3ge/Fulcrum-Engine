@@ -9,9 +9,9 @@ component version **3.4.2** remain unchanged from the accepted Engine product
 `cc450a6f00a249d2169cdacdfc9c4b1e03f67cc8`.
 
 Use [API 1](START_READINESS_API.md), the executable
-[inspection tool](../tools/inspect_start_adoption.py), its
-[actual response examples](START_ADOPTION_INSPECTION.json) and the
-[execution summary](START_ADOPTION_VALIDATION.json). These are Engine-owned
+inspection tool, its
+actual response examples and the
+execution summary. These are Engine-owned
 handoff tooling and evidence; App/Catalog adoption remains with those owners.
 
 ## Exact sources inspected

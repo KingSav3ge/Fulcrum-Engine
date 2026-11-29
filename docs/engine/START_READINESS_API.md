@@ -58,7 +58,7 @@ Other existing people cannot borrow Henry's context or the fictional courier
 opening. Content digests participate in the starting review; changed pack bytes
 cannot pass an old selection or change between review and installation.
 
-The Henry pack is [original technical configuration with citations](../fulcrum/data/henry_1415_observation.json).
+The Henry pack is [original technical configuration with citations](../../FulcrumEngine/data/henry_1415_observation.json).
 Dan Spencer's two research summaries support the broad embarkation setting but
 record conflicting boarding dates. Initialization does not choose a room, berth,
 barge or ship, or copy later departure/landing into the world. The exact place,
@@ -110,13 +110,13 @@ Views contain no full templates, raw saves, hidden resources or dependency hashe
 
 The initial API was published early at
 `ea3b9a24f3254b4e230469b31843abad6c25fdf2`, with ten new cases and 57 focused
-regressions passing. [Final Engine qualification](START_READINESS_VALIDATION.json)
+regressions passing. Final Engine qualification
 now records **33 dedicated cases**; the full runtime runs **773**, with **772
 passes and one prescribed private-save exclusion**. Shared (35), phase (28),
 communication (32), original pinned R00 (10), Engine integrity (367 source files)
 and Kira canon checks pass. The 33 cases are included in the full suite.
 
-Real [App HTTP qualification](START_INTERACTION_VALIDATION.json) passes three
+Real App HTTP qualification passes three
 checks for starting metadata, default/new/existing-mode separation, Henry
 creation and two actual observations (20 seconds each), durable result lookup,
 changed replay rejection and reload/continuation. It selects App
@@ -124,7 +124,7 @@ changed replay rejection and reload/continuation. It selects App
 `3f921252e50a0976cb88321b6ff8249a5f12466d` explicitly. Their source and pins are
 unchanged; this is candidate compatibility, not joined/UI release qualification.
 
-The [complete delivery record](START_DELIVERY_VALIDATION.json) records the
+The complete delivery record records the
 existing App suite against this candidate: **229 run, 219 pass, three failures,
 seven Windows skips**. The three assertions require empty knowledge at historical
 creation, conflicting with the new sourced calendar receipt. All three pass
@@ -149,7 +149,7 @@ travel expansion follows this bounded start increment.
 
 [The current handoff](START_ADOPTION_HANDOFF.md) provides concrete pre-creation
 and continuing-view call recipes, actual Engine JSON examples and a repeatable
-six-context App probe. [Fresh evidence](START_ADOPTION_VALIDATION.json) selects
+six-context App probe. Fresh evidence selects
 App `d8e6884` and Catalog `43b3e34` without changing their code, pins or historical
 consumer identities. It reproduces the coordinator's App adoption gaps and an
 additional hardcoded elapsed-axis label in the App's saved result. Engine

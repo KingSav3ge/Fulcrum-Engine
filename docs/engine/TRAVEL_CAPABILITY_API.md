@@ -54,7 +54,7 @@ cover attemptable projection/privacy, actual origin rejection and competing acto
 claims, paused household and goods, partial progress, resume, rule-change rejection,
 failed save, arrival notice, reload, exact replay and restore fencing. Existing
 native process and phase tests cover additional dependency and lifecycle paths.
-[The HTTP executable](../tools/qualify_travel_http.py) uses ordinary App review and
+The HTTP executable uses ordinary App review and
 creation, actual process prepare/accept, 100-second partial progress, pause,
 resume, arrival, retry and Store reload without provider calls. It selects Engine
 and Catalog explicitly and uses temporary synthetic state:
@@ -66,7 +66,7 @@ PYTHONPATH=/workspace/IRGS-APP-WEB/IRGS_Web:/workspace/IRGS-Engine/IRGS_3_3/runt
 python -B tools/qualify_travel_http.py
 ```
 
-[Execution evidence](TRAVEL_CAPABILITY_VALIDATION.json) identifies the exact
+Execution evidence identifies the exact
 candidate source hashes, App/Catalog checkouts and App's committed pins. Browser,
 Windows, package, independent Catalog current-set acceptance and coordinator
 operation/dependency capture remain separate. This selected travel path does not

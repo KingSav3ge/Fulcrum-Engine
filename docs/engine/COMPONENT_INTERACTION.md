@@ -2,7 +2,7 @@
 
 ## Communication delivery check — 26 October 2026
 
-[Current candidate evidence](COMMUNICATION_COMPONENT_INTERACTION_VALIDATION.json)
+Current candidate evidence
 passes five Engine-owned HTTP checks against App
 `919427cf16cf72574a581d7e6f712e638740a1df` and Catalog
 `526404128830a99fe8ea5c2bce43b6ea7d45fe6f`. Current App start discovery and
@@ -33,7 +33,7 @@ App still commits Engine `2f9476c6090878257d17cab3ad3a83a7ce18a5dc` and Catalog
 those exact pointers after pulling, leaving App clean. The candidate checks
 instead set `IRGS_ENGINE_ROOT` and `IRGS_CATALOG_ROOT` to the independent latest
 checkouts. Imported module paths and source hashes are recorded in
-[the execution report](COMPONENT_INTERACTION_VALIDATION.json). An override tests
+the execution report. An override tests
 compatibility; it does not update a pin or authorize joined release integration.
 
 ## Repeat the Engine-side checks

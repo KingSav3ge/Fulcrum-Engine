@@ -45,7 +45,7 @@ The conflict-complex entity denotes the historical dispute. It does not mark eve
 
 ## Historical review and remaining work
 
-The [review and research queue](../provenance/century_of_conflict/HISTORICAL_REVIEW.md) states the bounded evidentiary claims, known contradictions and priorities. The machine-readable [inventory](../provenance/century_of_conflict/opening_inventory.json) lists every entry and its sources. Rebuild authored content with `python -B tools/build_century_starts.py`; this preserves 1415 and does not refresh release hashes or qualify its own output.
+The review and research queue states the bounded evidentiary claims, known contradictions and priorities. The machine-readable inventory lists every entry and its sources. Rebuild authored content with `python -B tools/build_century_starts.py`; this preserves 1415 and does not refresh release hashes or qualify its own output.
 
 The user-supplied Thorndike chapter remains an attributed, dated synthesis. Its racial/national generalizations, speculative nickname explanation, broad force totals and simplified territorial/treaty claims are not adopted. Modern institutional references check selected chronology and legal distinctions. Neither this comparison nor a passing loader authenticates the entire earlier Historical Grand Archive.
 
@@ -53,4 +53,4 @@ No public-domain or reuse permission is inferred for the proprietary game collec
 
 ## Qualification
 
-See [CENTURY_STARTS_VALIDATION.json](../CENTURY_STARTS_VALIDATION.json) for current executed checks, source identities, the integration base and evidence limits. These are synthetic temporary-save checks; no existing campaign was opened or migrated. Operation observation remains scoped evidence, not certification of every branch or historical realism.
+See CENTURY_STARTS_VALIDATION.json for current executed checks, source identities, the integration base and evidence limits. These are synthetic temporary-save checks; no existing campaign was opened or migrated. Operation observation remains scoped evidence, not certification of every branch or historical realism.

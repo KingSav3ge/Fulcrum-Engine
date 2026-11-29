@@ -1,6 +1,6 @@
 # Shared Engine systems — API 1
 
-Target: IRGS 3.4.0 development. This API uses one authoritative Core and its existing owners, selected rules and handlers across supported campaigns. It requires no App/Catalog checkout, API token, provider account or inference budget. It implements the [current work order](../docs/history/COORDINATOR_WORK_ORDER.md); it does not complete all DEV/C2 mechanics.
+Target: IRGS 3.4.0 development. This API uses one authoritative Core and its existing owners, selected rules and handlers across supported campaigns. It requires no App/Catalog checkout, API token, provider account or inference budget. It implements the current work order; it does not complete all DEV/C2 mechanics.
 
 ## Public contracts
 
@@ -59,7 +59,7 @@ Scene capabilities come from the actor's actual received map and location. Hidde
 
 ## Offline neutral response runtime
 
-The Engine bundles Catalog's **exact** `irgs-response-depot-v1` schema-2 content: **750 system responses and 250 editable drafts**, 127 families and 32 mixing recipes. [Source provenance](../fulcrum/data/responses/depot_v1/SOURCE.json) pins Catalog commit `94b8ca6d976da48b3c6ca65e014b28c6d9a120c2` and SHA-256 `8b397ae8cd72cf5ed59c330c0572e34922579726740edbeed9fca957044a6ae4`. Runtime intake verifies that hash. Engine owns `response_depot.py` selection and the compatible formatter; Catalog owns the authored text. The previous Engine 338-variant library and compatibility API remain preserved under their original identities.
+The Engine bundles Catalog's **exact** `irgs-response-depot-v1` schema-2 content: **750 system responses and 250 editable drafts**, 127 families and 32 mixing recipes. [Source provenance](../../FulcrumEngine/data/responses/depot_v1/SOURCE.json) pins Catalog commit `94b8ca6d976da48b3c6ca65e014b28c6d9a120c2` and SHA-256 `8b397ae8cd72cf5ed59c330c0572e34922579726740edbeed9fca957044a6ae4`. Runtime intake verifies that hash. Engine owns `response_depot.py` selection and the compatible formatter; Catalog owns the authored text. The previous Engine 338-variant library and compatibility API remain preserved under their original identities.
 
 Shared result APIs return `presentation` using the neutral depot. Every committed composition includes the exact receipt anchor; substitutions cannot rewrite outcomes, negation, testimony or accepted intentions. Missing/corrupt templates or unavailable formatting retain the exact literal receipt; drafts retain actual authored wording where available, and public status retains honest unresolved/unavailable text. No fallback calls a provider. `render_usage` records zero rendering provider calls/model tokens; it does not refund earlier optional inference.
 
@@ -67,6 +67,6 @@ Only authored library content is cached. Views/receipts are recomputed from the 
 
 ## Evidence and remaining work
 
-Run `python -B tools/qualify_shared_systems.py --output engine/SHARED_SYSTEMS_VALIDATION.json`, then the full Engine runtime suite and component checks. [The execution record](SHARED_SYSTEMS_VALIDATION.json) names each test, exact source hashes and scope. Actual shared execution is independently tested in a non-Rise authored scene and a Rise world, with consequential transfer, blocked movement, selected elapsed time, explicit acceptance, temporary host CAS/restart/restore and zero provider dispatch. A fresh process completes a non-Rise action while provider/App/Catalog imports are forbidden.
+Run `python -B tools/qualify_shared_systems.py --output engine/SHARED_SYSTEMS_VALIDATION.json`, then the full Engine runtime suite and component checks. The execution record names each test, exact source hashes and scope. Actual shared execution is independently tested in a non-Rise authored scene and a Rise world, with consequential transfer, blocked movement, selected elapsed time, explicit acceptance, temporary host CAS/restart/restore and zero provider dispatch. A fresh process completes a non-Rise action while provider/App/Catalog imports are forbidden.
 
 All 1,000 variants render with four synthetic themes and all 32 recipes render with full and required-only facts. This proves content portability; it establishes no historical-court, fantasy, space or modern campaign mechanics. The evidence does not qualify new App controls/pins, a joined release, general freeform/combat, NPC decisions, sustained institutions, live models or production token savings. Broader DEV milestones remain open.

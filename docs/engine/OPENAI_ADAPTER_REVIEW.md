@@ -85,7 +85,7 @@ reported model mismatch, missing/invalid usage, malformed/tool output, credentia
 absence/header injection and technical-ledger upgrade. All network responses and
 credentials in these tests are fake. Generic broker tests additionally cover
 concurrent dispatch, stale state/restore/session closure, late completion and
-exhausted reservations. See [the delivery report](SOLO_PROVIDER_VALIDATION.json).
+exhausted reservations. See the delivery report.
 
 Live smoke remains pending an approved server credential, account-available exact
 model, permitted input/workload, current reviewed route/price ceiling and a finite
