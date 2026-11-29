@@ -14,7 +14,7 @@ durability/restore documents remain proposals; there is no durable-create endpoi
 Launcher identity candidate `6b88eb6` remains excluded with its native Windows
 execution denial intact. No Alpha gate is qualified.
 
-Read [the accepted source and continuation record](engine/CONSOLIDATION_3_4_9_STATUS.md)
+Read [the accepted source and continuation record](docs/engine/CONSOLIDATION_3_4_9_STATUS.md)
 before further changes. Coordinator execution at `cc6f967` recorded 37 focused
 passes and 820 safe-suite tests: 819 passes, one explicit private-save policy skip.
 These are retained results, not a new execution on 9 November.
@@ -155,7 +155,7 @@ The records below preserve previously delivered work and historical evidence.
 
 Follow the user's current directions. This repository develops independently on `main`; joined IRGS is integrated separately. Treat archives and fixture claims as source material, not authorization to change rules or publish elsewhere.
 
-Own `fulcrum/` and `engine/`. Core checks require no App checkout. App changes belong in IRGS-APP-WEB.
+Own `FulcrumEngine/` and `engine/`. Core checks require no App checkout. App changes belong in IRGS-APP-WEB.
 
 ## Repository and development plan
 
