@@ -10,7 +10,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'IRGS_3_3/runtime'))
+sys.path.insert(0, str(ROOT/'fulcrum/runtime'))
 
 
 def qualify():
@@ -25,12 +25,12 @@ def qualify():
     result = unittest.TextTestRunner(stream=output, verbosity=1).run(suite)
     if not result.wasSuccessful() or result.skipped:
         raise RuntimeError(output.getvalue())
-    paths = ['IRGS_3_3/runtime/'+name for name in (
+    paths = ['fulcrum/runtime/'+name for name in (
         'communication_contract.py', 'test_communication_contract.py', 'communication_runtime.py',
         'shared_runtime.py', 'runtime_contracts.py', 'player_actions.py', 'core_world.py',
         'scene_actions.py', 'settlement_runtime.py', 'r9_runtime.py', 'r8_dependencies.py',
         'offline_responses.py', 'response_depot.py', 'routine_format.py')]
-    paths += ['IRGS_3_3/data/responses/'+name for name in (
+    paths += ['fulcrum/data/responses/'+name for name in (
         'depot_v1/library.json', 'depot_v1/SOURCE.json', 'engine_routine_v1.json')]
     return {'schema_version': 1, 'status': 'PASS_SELECTED_COMMUNICATION_CAPABILITY_CONTRACT_WITH_LIMITS',
         'date_utc': '2026-10-26', 'target_iteration': 'IRGS 3.4.1 development',

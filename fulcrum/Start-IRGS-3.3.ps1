@@ -79,7 +79,7 @@ function Test-IrgsPython([string]$Command, [string[]]$Prefix) {
 }
 
 function Resolve-IrgsPython {
-    # A Python packaged with WorldWard (runtime\python beside IRGS_3_3, or beside the App
+    # A Python packaged with WorldWard (runtime\python beside fulcrum, or beside the App
     # folder in the standalone App) comes first. It must still pass the 3.12+ probe.
     $roots = @(Split-Path $PSScriptRoot -Parent)
     if ($AppRoot) { $roots += (Split-Path $AppRoot -Parent) }
@@ -111,7 +111,7 @@ function Resolve-IrgsPython {
 
 function Start-IrgsWebsite([int]$HostPort, [bool]$OpenBrowser, [int]$WaitSeconds) {
     $suiteFolder = $PSScriptRoot
-    $hostFolder = Join-Path (Split-Path $suiteFolder -Parent) 'IRGS_Web'
+    $hostFolder = Join-Path (Split-Path $suiteFolder -Parent) 'app'
     if ($AppRoot) { $hostFolder = $AppRoot }
     $hostEntry = Join-Path $hostFolder 'server.py'
     $suitePython = Resolve-IrgsPython

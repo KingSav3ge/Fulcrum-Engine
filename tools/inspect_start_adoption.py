@@ -28,10 +28,10 @@ def inspect(app, catalog):
     initialize(app, catalog)
     catalog = catalog.resolve()
     fixture = importlib.import_module('player_start_evaluation')
-    assert Path(fixture.__file__).resolve() == catalog/'IRGS_Catalog/player_start_evaluation.py'
-    baseline = fixture.load_fixture(catalog/'IRGS_Catalog')
+    assert Path(fixture.__file__).resolve() == catalog/'catalog/player_start_evaluation.py'
+    baseline = fixture.load_fixture(catalog/'catalog')
     # Evaluator/oracle data never enters actor input or a presentation packet.
-    inputs = {key:fixture.export_actor_input(key,catalog/'IRGS_Catalog')
+    inputs = {key:fixture.export_actor_input(key,catalog/'catalog')
               for key in ('john-1415-existing','new-1415-default','new-1415-quay')}
     api = MODULES['start_readiness']; server = MODULES['server']
     core = MODULES['core_world'].CoreWorld
@@ -152,14 +152,14 @@ def inspect(app, catalog):
             # R00 stays an independently selected existing Core slice. Only the
             # fixture setup's choices enter creation; no evaluator oracle is used.
             solo=importlib.import_module('solo_evaluation'); solo.validate_fixture()
-            choices=json.loads((catalog/'IRGS_Catalog/evaluation/solo_r00_v1/evaluator_only/setup.json').read_bytes())['choices']
+            choices=json.loads((catalog/'catalog/evaluation/solo_r00_v1/evaluator_only/setup.json').read_bytes())['choices']
             setup=importlib.import_module('settlement_setup')
             code,rise=http('/api/rise/create',{'name':'Synthetic adoption R00','choices':choices,
                 'review_digest':setup.preview(choices)['review_digest'],'request_id':'adoption-r00'})
             assert code==200,rise
             code,view=http('/api/playthrough/'+rise['id']); assert code==200
             assert view['play_readiness']['status']=='supported_slice'
-            rise_input=fixture.export_actor_input('rise-r00',catalog/'IRGS_Catalog')
+            rise_input=fixture.export_actor_input('rise-r00',catalog/'catalog')
             for index,action in enumerate(rise_input['actions']):
                 code,result=http('/api/rise/action',{'id':rise['id'],'actor':'founder','revision':view['revision'],
                     'action':action,'request_id':'adoption-r00-'+str(index)})
@@ -172,8 +172,8 @@ def inspect(app, catalog):
             host.shutdown(); host.server_close(); thread.join(timeout=5)
     failed=[c for c in checks if not c['passed']]
     app_preview=importlib.import_module('start_preview')
-    assert Path(app_preview.__file__).resolve()==app.resolve()/'IRGS_Web/start_preview.py'
-    manifest=catalog/'IRGS_Catalog/evaluation/player_starts_v1/manifest.json'
+    assert Path(app_preview.__file__).resolve()==app.resolve()/'app/start_preview.py'
+    manifest=catalog/'catalog/evaluation/player_starts_v1/manifest.json'
     return {'schema_version':1,'status':'BLOCKED_CONSUMER_ADOPTION' if failed else 'PROBED_APP_BOUNDARIES_AGREE_WITH_LIMITS',
         'date':'2026-10-26','target_iteration':'IRGS 3.4.2 development','sources':SOURCES,
         'engine_api_schema':api.SCHEMA_VERSION,'engine_product_reference':'cc450a6f00a249d2169cdacdfc9c4b1e03f67cc8',

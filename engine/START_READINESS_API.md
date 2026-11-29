@@ -58,7 +58,7 @@ Other existing people cannot borrow Henry's context or the fictional courier
 opening. Content digests participate in the starting review; changed pack bytes
 cannot pass an old selection or change between review and installation.
 
-The Henry pack is [original technical configuration with citations](../IRGS_3_3/data/henry_1415_observation.json).
+The Henry pack is [original technical configuration with citations](../fulcrum/data/henry_1415_observation.json).
 Dan Spencer's two research summaries support the broad embarkation setting but
 record conflicting boarding dates. Initialization does not choose a room, berth,
 barge or ship, or copy later departure/landing into the world. The exact place,

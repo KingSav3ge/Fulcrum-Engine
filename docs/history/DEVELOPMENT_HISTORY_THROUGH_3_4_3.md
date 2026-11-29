@@ -11,7 +11,7 @@ validation below retain their original scope. No unified import or version
 increase is performed by this instruction update.
 
 Current coordinated edition: **3.4.3**; previous release: **3.3.3**.
-See [version policy](VERSION_POLICY.md). Earlier baseline tables and execution
+See [version policy](../VERSION_POLICY.md). Earlier baseline tables and execution
 records below retain their original tested development identities.
 
 Current guide: 26 October 2026. Owner: `KingSav3ge/IRGS-Engine/main`.
@@ -20,11 +20,11 @@ Start with [CHAT_CONTINUATION.md](CHAT_CONTINUATION.md), then the stable DEV lis
 
 ## Current adoption support delivery — 26 October 2026
 
-[The executable adoption probe](tools/inspect_start_adoption.py) and
-[Engine call recipe](engine/START_ADOPTION_HANDOFF.md) now reproduce the current
+[The executable adoption probe](../../tools/inspect_start_adoption.py) and
+[Engine call recipe](../../engine/START_ADOPTION_HANDOFF.md) now reproduce the current
 App boundaries against explicitly selected Engine/Catalog sources. No Engine
 runtime correction is indicated; runtime/data, schema and release hashes are
-unchanged from accepted `cc450a6`. [Fresh evidence](engine/START_ADOPTION_VALIDATION.json)
+unchanged from accepted `cc450a6`. [Fresh evidence](../../engine/START_ADOPTION_VALIDATION.json)
 records 33 real HTTP requests across six contexts, safe Henry observation/retry/
 reload and R00 execution, alongside blocked preview/context adoption and the
 newly isolated App result-axis label bug. App's three old expectations still
@@ -32,7 +32,7 @@ fail. No consumer pin, Catalog baseline identity or version is changed.
 
 ## Current delivered start contract — 26 October 2026
 
-[Start readiness API 1](engine/START_READINESS_API.md) now separates dated reference,
+[Start readiness API 1](../../engine/START_READINESS_API.md) now separates dated reference,
 character eligibility, presentation, declaration mode and selected playable slices.
 The explicitly selected sourced Henry V embarkation context resolves a real Core
 observation; John and other unestablished existing starts remain declaration-only
@@ -40,14 +40,14 @@ with held playable context. New historical worlds receive a sourced initial Juli
 calendar checkpoint without an hour or automatic calendar advancement. Views and
 restores do not reseed templates, and exact player testimony remains intact.
 
-[Engine evidence](engine/START_READINESS_VALIDATION.json): 33 dedicated cases pass;
+[Engine evidence](../../engine/START_READINESS_VALIDATION.json): 33 dedicated cases pass;
 full runtime 773 run, 772 pass, one prescribed private-save skip. Shared (35), phase
 (28), communication (32), original pinned R00 (10), Engine integrity and Kira canon
-pass. [Three actual HTTP checks](engine/START_INTERACTION_VALIDATION.json) pass
+pass. [Three actual HTTP checks](../../engine/START_INTERACTION_VALIDATION.json) pass
 against App `00634b15f2d8d4a8626d3eb3cb0a139559ac1fcc` and Catalog
 `3f921252e50a0976cb88321b6ff8249a5f12466d`, with their committed pins unchanged.
 
-[Handoff limits](engine/START_DELIVERY_VALIDATION.json): the existing App suite runs
+[Handoff limits](../../engine/START_DELIVERY_VALIDATION.json): the existing App suite runs
 229 cases, with 219 passes, three old empty-knowledge expectation failures and seven
 Windows skips. App must adopt the new mode/context/calendar contract and update
 those assertions; corresponding cases pass on its original Engine pin. Catalog
@@ -72,7 +72,7 @@ Do not report the empty historical-character starts as a completed gameplay loop
 
 ## Coordinated 3.4.2 preparation
 
-Read [the coordinator selection](COORDINATED_3_4_2.md). Current edition headings
+Read [the coordinator selection](../releases/COORDINATED_3_4_2.md). Current edition headings
 supersede dated delivery identities below; preserve their original source and tests.
 
 ## Prior qualified baseline and scope
@@ -98,7 +98,7 @@ prior results, not tests newly executed by this guide update.
 
 Later guide-only commits do not alter this qualified source set. Preserve
 independent content/schema versions and historical evidence. See
-[shared scope](IRGS_SYSTEMS_SCOPE.md), [continuation](CHAT_CONTINUATION.md) and
+[shared scope](../IRGS_SYSTEMS_SCOPE.md), [continuation](CHAT_CONTINUATION.md) and
 [the work order](COORDINATOR_WORK_ORDER.md).
 
 ## Completed foundation and current interfaces
@@ -112,28 +112,28 @@ independent content/schema versions and historical evidence. See
 - App consumes existing Engine receipt/draft interfaces and selected Catalog
   semantic drafts; joined integration and packaging of that set are complete.
 
-Read [shared API](engine/SHARED_SYSTEMS_API.md),
-[continuation/communication API](engine/CONTINUATION_COMMUNICATION_API.md),
-[provider API](engine/SOLO_PROVIDER_API.md), [roadmap](ROADMAP.md),
-[DEV criteria](DEVELOPMENT_LIST.md) and [dated records](CONTINUATION_STATUS.md).
+Read [shared API](../../engine/SHARED_SYSTEMS_API.md),
+[continuation/communication API](../../engine/CONTINUATION_COMMUNICATION_API.md),
+[provider API](../../engine/SOLO_PROVIDER_API.md), [roadmap](../ROADMAP.md),
+[DEV criteria](../DEVELOPMENT_LIST.md) and [dated records](../CONTINUATION_STATUS.md).
 Current App usage does not imply every Engine API already has player controls.
 
 ## Next bounded increment
 
 The selected observation/Rise work phase contract is delivered in
-[phase API v1](engine/PHASE_CAPABILITY_API.md), initially published at
+[phase API v1](../../engine/PHASE_CAPABILITY_API.md), initially published at
 `8ab620099090413ed706aa70894065544347fbf3`. Its
-[execution record](engine/PHASE_CAPABILITY_VALIDATION.json) qualifies actor-safe
+[execution record](../../engine/PHASE_CAPABILITY_VALIDATION.json) qualifies actor-safe
 options/status/commands, actual dependency reads and rejection, competing
 stock/actor claims, pause/resume/cancel, mandatory CAS and restart/restore.
 It is additive to the already integrated shared-response baseline. App now
 supports selected phase starts/continuation. New communication controls/pins and
 coordinator exact-set qualification remain a separate handoff.
 
-**Completed 26 October:** [communication capabilities v1](engine/COMMUNICATION_CAPABILITY_API.md)
+**Completed 26 October:** [communication capabilities v1](../../engine/COMMUNICATION_CAPABILITY_API.md)
 now exposes received participant/source and offer contracts, exact testimony and
 terms, role-dependent command attempts and sanitized atomic host results. Shared
-actor views include `communications`. [32 new cases](engine/COMMUNICATION_CAPABILITY_VALIDATION.json)
+actor views include `communications`. [32 new cases](../../engine/COMMUNICATION_CAPABILITY_VALIDATION.json)
 qualify non-Rise speech, Rise conserved fulfillment, rejection, distinct closure
 statuses, competing frontiers and restart/restore. A reproduced legacy receipt
 leak is closed: forwarding words conveys no private offer terms or audience.
@@ -153,7 +153,7 @@ adapter. Broader DEV-06–DEV-17/C2 scope remains open.
 ## Check the Engine
 
 For current App/Catalog interoperability, use the independently owned checkout
-selectors and [Engine-side checker](engine/COMPONENT_INTERACTION.md):
+selectors and [Engine-side checker](../../engine/COMPONENT_INTERACTION.md):
 `python -B tools/qualify_component_interaction.py --app-root ../IRGS-APP-WEB --catalog-root ../IRGS-Catalog`.
 It needs loopback sockets and records exact sources while preserving App pins and
 Catalog's original consumer identities. This qualification does not add a Core

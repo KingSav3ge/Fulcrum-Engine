@@ -45,9 +45,9 @@ def initialize(app, catalog):
             raise ValueError('Select clean App/Catalog checkouts; preserve their independent work')
     SELECTED['app']['committed_pins'] = {name: git(app, 'rev-parse', 'HEAD:'+name)
                                        for name in ('Engine', 'Catalog')}
-    os.environ['IRGS_ENGINE_ROOT'] = str(ENGINE/'IRGS_3_3')
-    os.environ['IRGS_CATALOG_ROOT'] = str(catalog/'IRGS_Catalog')
-    sys.path[:0] = [str(app/'IRGS_Web'), str(ENGINE/'IRGS_3_3/runtime'), str(catalog/'IRGS_Catalog')]
+    os.environ['IRGS_ENGINE_ROOT'] = str(ENGINE/'fulcrum')
+    os.environ['IRGS_CATALOG_ROOT'] = str(catalog/'catalog')
+    sys.path[:0] = [str(app/'app'), str(ENGINE/'fulcrum/runtime'), str(catalog/'catalog')]
     imports = {'engine': ('core_world', 'phase_contract', 'communication_contract', 'communication_runtime',
                           'shared_runtime', 'response_depot',
                           'offline_responses', 'runtime_contracts', 'starting_selection',
@@ -65,7 +65,7 @@ def initialize(app, catalog):
     fixture = MODULES['response_depot_compatibility']
     EVIDENCE['fixture'] = fixture.validate_fixture()
     EVIDENCE['original_fixture_consumers'] = fixture.load_fixture()['consumers']
-    EVIDENCE['fixture_identity_preserved'] = hashlib.sha256((catalog/'IRGS_Catalog'/fixture.FIXTURE/'manifest.json').read_bytes()).hexdigest()
+    EVIDENCE['fixture_identity_preserved'] = hashlib.sha256((catalog/'catalog'/fixture.FIXTURE/'manifest.json').read_bytes()).hexdigest()
     EVIDENCE['qualification_script_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
@@ -177,7 +177,7 @@ class ComponentInteractionTests(unittest.TestCase):
     def test_catalog_and_engine_runtime_intake_the_same_exact_depot_and_drafts_submit_nothing(self):
         formatter, library = MODULES['local_presentation']._catalog()
         engine_bytes = MODULES['response_depot'].DEPOT.read_bytes()
-        catalog_bytes = (Path(SELECTED['catalog']['root'])/'IRGS_Catalog/responses/depot_v1/library.json').read_bytes()
+        catalog_bytes = (Path(SELECTED['catalog']['root'])/'catalog/responses/depot_v1/library.json').read_bytes()
         self.assertEqual(engine_bytes, catalog_bytes)
         self.assertEqual(formatter.validate_library(library)['variants'], 1000)
         for context in ('rise', 'quay'):

@@ -321,7 +321,7 @@ import builtins, json, tempfile
 from pathlib import Path
 original_import=builtins.__import__
 def restricted(name,*args,**kwargs):
-    if name.split('.')[0] in ('solo_provider','openai_proposals','IRGS_Catalog','IRGS_Web'):
+    if name.split('.')[0] in ('solo_provider','openai_proposals','catalog','app'):
         raise AssertionError('Forbidden runtime dependency: '+name)
     return original_import(name,*args,**kwargs)
 builtins.__import__=restricted

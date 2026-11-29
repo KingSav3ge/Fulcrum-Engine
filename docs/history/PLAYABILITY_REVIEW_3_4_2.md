@@ -6,7 +6,7 @@ Chromium UI and public HTTP requests. This assessment implements the user's requ
 to run IRGS, evaluate necessary work and update the three development chats.
 It changes no game rules and imports no user save. The supplied known-view export
 was a diagnostic reference; its contents are not republished or treated as a save.
-See [executed evidence](PLAYABILITY_EVIDENCE_3_4_2.json).
+See [executed evidence](../validation/PLAYABILITY_EVIDENCE_3_4_2.json).
 
 ## Findings
 

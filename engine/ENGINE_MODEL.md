@@ -54,7 +54,7 @@ These answers define the mechanic. Familiar concepts such as succession, trade, 
 
 ## Implementation references
 
-- [Core 3.3 release scope](../IRGS_3_3/SUITE_RELEASE.md) describes supported behavior and operational limits.
+- [Core 3.3 release scope](../fulcrum/SUITE_RELEASE.md) describes supported behavior and operational limits.
 - [Applied Engine specification](Core/IRGS_Core_3_3_3_E_C2.md) reconciles the inherited Core with C2 requirements.
 - [C1/C2 incorporation register](C1_C2_INCORPORATION.md) distinguishes foundations, partial coverage and missing implementation.
 - [C2 contracts and acceptance inventory](design/C2/README.md) define the required implementation evidence; their 121 cases are requirements, not a claim that all have passed.

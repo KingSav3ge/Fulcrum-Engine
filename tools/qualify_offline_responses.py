@@ -9,7 +9,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ROOT / 'IRGS_3_3/runtime'
+RUNTIME = ROOT / 'fulcrum/runtime'
 sys.path.insert(0, str(RUNTIME))
 
 
@@ -29,11 +29,11 @@ def qualify():
     if not result.wasSuccessful() or result.skipped:
         raise RuntimeError(log.getvalue())
     library = load_library()
-    paths = [*('IRGS_3_3/runtime/' + name for name in (
+    paths = [*('fulcrum/runtime/' + name for name in (
         'offline_responses.py', 'routine_format.py', 'test_offline_responses.py',
         'scene_actions.py', 'settlement_runtime.py', 'solo_actions.py',
         'process_runtime.py', 'communication_runtime.py')),
-        'IRGS_3_3/data/responses/engine_routine_v1.json', 'IRGS_3_3/data/responses/PROVENANCE.json']
+        'fulcrum/data/responses/engine_routine_v1.json', 'fulcrum/data/responses/PROVENANCE.json']
     return {'schema_version': 1, 'status': 'PASS_OFFLINE_ENGINE_RESPONSES_WITH_LIMITS',
         'target_iteration': 'IRGS 3.4.0 — in development',
         'library': validate_library(library),

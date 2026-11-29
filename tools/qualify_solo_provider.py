@@ -14,7 +14,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'IRGS_3_3/runtime'))
+sys.path.insert(0, str(ROOT / 'fulcrum/runtime'))
 from core_world import CoreWorld
 from irgs_reference import canon
 from settlement_runtime import location
@@ -168,12 +168,12 @@ def qualify(catalog_root):
             assert '"'+forbidden+'"' not in serialized_inputs
         return {'schema_version': 1, 'status': 'PASS_OFFLINE_ENGINE_CATALOG_WITH_LIMITS',
             'target_iteration': 'IRGS 3.4.0 — in development', 'catalog_commit': CATALOG_COMMIT,
-            'engine_sources_sha256': {name: hashlib.sha256((ROOT/'IRGS_3_3/runtime'/name).read_bytes()).hexdigest()
+            'engine_sources_sha256': {name: hashlib.sha256((ROOT/'fulcrum/runtime'/name).read_bytes()).hexdigest()
                 for name in ('core_world.py', 'settlement_runtime.py', 'scene_actions.py',
                              'solo_provider.py', 'solo_actions.py', 'r9_runtime.py', 'r8_dependencies.py',
                              'offline_responses.py', 'routine_format.py', 'process_runtime.py',
                              'communication_runtime.py', 'runtime_contracts.py')},
-            'engine_response_data_sha256': {name: hashlib.sha256((ROOT/'IRGS_3_3/data/responses'/name).read_bytes()).hexdigest()
+            'engine_response_data_sha256': {name: hashlib.sha256((ROOT/'fulcrum/data/responses'/name).read_bytes()).hexdigest()
                 for name in ('engine_routine_v1.json', 'PROVENANCE.json')},
             'manifest_sha256': MANIFEST_SHA256, 'loader_sha256': LOADER_SHA256,
             'fixture': validated, 'operation': RISE_OPERATION, 'cases': records,
@@ -188,7 +188,7 @@ def qualify(catalog_root):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--catalog-root', type=Path, required=True, help='Pinned IRGS_Catalog directory')
+    parser.add_argument('--catalog-root', type=Path, required=True, help='Pinned catalog directory')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     result = qualify(args.catalog_root)
