@@ -109,65 +109,103 @@ function Resolve-IrgsPython {
         "In a WorldWard folder you can instead run tools\fetch_windows_python.cmd to add a packaged Python.")
 }
 
+function Stop-IrgsPreviousHost([int]$HostPort, [string]$LiveFolder) {
+    # Every launch starts a fresh host. Stop an earlier WorldWard host only: the one this
+    # launcher recorded, or the listener on this port once it answers as an IRGS host.
+    # Either way its command line must name server.py; other programs are never stopped.
+    $ids = @()
+    $metadataPath = Join-Path $LiveFolder 'host_process.json'
+    if (Test-Path -LiteralPath $metadataPath) {
+        try { $ids += [int]((Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json).process_id) } catch { }
+    }
+    if ((Get-IrgsHostState $HostPort) -eq 'Ready') {
+        try {
+            $ids += [int](Get-NetTCPConnection -LocalPort $HostPort -State Listen -ErrorAction Stop |
+                Select-Object -First 1 -ExpandProperty OwningProcess)
+        } catch { }
+    }
+    $stopped = $false
+    foreach ($id in ($ids | Where-Object { $_ -gt 0 } | Select-Object -Unique)) {
+        $process = Get-CimInstance Win32_Process -Filter "ProcessId = $id" -ErrorAction SilentlyContinue
+        if ($process -and $process.CommandLine -like '*server.py*') {
+            Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+            $stopped = $true
+        }
+    }
+    Remove-Item -LiteralPath $metadataPath -Force -ErrorAction SilentlyContinue
+    if ($stopped) {
+        $deadline = [DateTime]::UtcNow.AddSeconds(10)
+        while ((Get-IrgsHostState $HostPort) -ne 'Stopped' -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 200 }
+        Write-Host 'Stopped an earlier WorldWard host.'
+    }
+}
+
 function Start-IrgsWebsite([int]$HostPort, [bool]$OpenBrowser, [int]$WaitSeconds) {
     $suiteFolder = $PSScriptRoot
     $hostFolder = Join-Path (Split-Path $suiteFolder -Parent) 'app'
     if ($AppRoot) { $hostFolder = $AppRoot }
     $hostEntry = Join-Path $hostFolder 'server.py'
+    $liveFolder = Join-Path $suiteFolder 'live'
     $suitePython = Resolve-IrgsPython
     $mutex = New-Object System.Threading.Mutex($false, "Local\IRGS-Core-3.3-Port-$HostPort")
     $held = $false
+    $hostProcess = $null
+    $metadataPath = Join-Path $liveFolder 'host_process.json'
     try {
         try { $held = $mutex.WaitOne(45000) }
         catch [System.Threading.AbandonedMutexException] { $held = $true }
         if (-not $held) { throw 'IRGS is already starting in another window. Please try again shortly.' }
-        $state = Get-IrgsHostState $HostPort
-        if ($state -eq 'Occupied') {
+        [System.IO.Directory]::CreateDirectory($liveFolder) | Out-Null
+        Stop-IrgsPreviousHost $HostPort $liveFolder
+        if ((Get-IrgsHostState $HostPort) -ne 'Stopped') {
             throw "Another application is using port $HostPort. IRGS has left it running. Close that application or choose a different IRGS port, then try again."
         }
         Confirm-IrgsRelease $suitePython $suiteFolder
-        # Verification may take time; recheck before deciding to launch.
-        $state = Get-IrgsHostState $HostPort
-        if ($state -eq 'Occupied') {
+        if ((Get-IrgsHostState $HostPort) -ne 'Stopped') {
             throw "Another application is using port $HostPort. IRGS has left it running. Close that application or choose a different IRGS port, then try again."
         }
+        $stamp = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff') + "-$PID"
+        $stdout = Join-Path $liveFolder "host-$stamp-stdout.log"
+        $stderr = Join-Path $liveFolder "host-$stamp-stderr.log"
+        # The host shares this console, so closing this window ends it. It also ends itself
+        # when no WorldWard page has checked in for two minutes.
+        $arguments = @('-B', ('"' + $hostEntry + '"'), '--port', [string]$HostPort, '--exit-when-idle', '120')
+        $hostProcess = Start-Process -FilePath $suitePython -ArgumentList $arguments -WorkingDirectory $hostFolder `
+            -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+        $deadline = [DateTime]::UtcNow.AddSeconds($WaitSeconds)
+        $state = 'Stopped'
+        do {
+            $state = Get-IrgsHostState $HostPort
+            if ($state -eq 'Ready') { break }
+            $hostProcess.Refresh()
+            if ($hostProcess.HasExited) { break }
+            Start-Sleep -Milliseconds 250
+        } while ([DateTime]::UtcNow -lt $deadline)
         if ($state -ne 'Ready') {
-            $liveFolder = Join-Path $suiteFolder 'live'
-            [System.IO.Directory]::CreateDirectory($liveFolder) | Out-Null
-            $stamp = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff') + "-$PID"
-            $stdout = Join-Path $liveFolder "host-$stamp-stdout.log"
-            $stderr = Join-Path $liveFolder "host-$stamp-stderr.log"
-            $arguments = @('-B', ('"' + $hostEntry + '"'), '--port', [string]$HostPort)
-            $hostProcess = Start-Process -FilePath $suitePython -ArgumentList $arguments -WorkingDirectory $hostFolder `
-                -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
-            $deadline = [DateTime]::UtcNow.AddSeconds($WaitSeconds)
-            $state = 'Stopped'
-            do {
-                $state = Get-IrgsHostState $HostPort
-                if ($state -eq 'Ready') { break }
-                $hostProcess.Refresh()
-                if ($hostProcess.HasExited) { break }
-                Start-Sleep -Milliseconds 250
-            } while ([DateTime]::UtcNow -lt $deadline)
-            if ($state -ne 'Ready') {
-                throw "IRGS did not become ready. No running application was stopped. Details are in $stderr"
-            }
-            $metadataPath = Join-Path $liveFolder 'host_process.json'
-            $metadataTemp = $metadataPath + '.tmp'
-            $metadata = @{entry = $hostEntry; process_id = $hostProcess.Id; port = $HostPort} | ConvertTo-Json
-            [System.IO.File]::WriteAllText($metadataTemp, $metadata, (New-Object System.Text.UTF8Encoding($false)))
-            Move-Item -LiteralPath $metadataTemp -Destination $metadataPath -Force
-            Write-Host 'IRGS is ready. It will keep running after this window closes.'
-        } else {
-            Write-Host 'IRGS is already running. Reusing the existing website.'
+            throw "IRGS did not become ready. Details are in $stderr"
         }
-        $url = "http://127.0.0.1:$HostPort"
-        if ($OpenBrowser) { Start-Process -FilePath $url }
-        Write-Host $url
+        $metadataTemp = $metadataPath + '.tmp'
+        $metadata = @{entry = $hostEntry; process_id = $hostProcess.Id; port = $HostPort} | ConvertTo-Json
+        [System.IO.File]::WriteAllText($metadataTemp, $metadata, (New-Object System.Text.UTF8Encoding($false)))
+        Move-Item -LiteralPath $metadataTemp -Destination $metadataPath -Force
+    } catch {
+        if ($null -ne $hostProcess -and -not $hostProcess.HasExited) { Stop-Process -Id $hostProcess.Id -Force -ErrorAction SilentlyContinue }
+        throw
     } finally {
         if ($held) { $mutex.ReleaseMutex() }
         $mutex.Dispose()
     }
+    $url = "http://127.0.0.1:$HostPort"
+    if ($OpenBrowser) { Start-Process -FilePath $url }
+    Write-Host "WorldWard is running at $url"
+    Write-Host 'Close this window (or press Ctrl+C) to stop it. It also stops by itself about two minutes after the last WorldWard tab closes.'
+    try {
+        $hostProcess.WaitForExit()
+    } finally {
+        if (-not $hostProcess.HasExited) { Stop-Process -Id $hostProcess.Id -Force -ErrorAction SilentlyContinue }
+        Remove-Item -LiteralPath $metadataPath -Force -ErrorAction SilentlyContinue
+    }
+    Write-Host 'WorldWard has stopped.'
 }
 
 # Dot-sourcing exposes the read-only probe for launcher fixture tests.
