@@ -210,7 +210,7 @@ Library L12 indexes all 29 supplied character boards by exact filename and subje
 
 Use the enlarged primary portrait and matched body views for identity. Treat crowded miniature vignettes as less reliable for precise anatomy, prop count, text and attachment geometry. Do not canonize a generated quote, depicted purchase, family scene or training result solely from the board. Similar generated faces across named boards must remain distinct characters.
 
-**Current dedicated shield image:** Coopian shield — current inaccurate draft. It supersedes competing character-board shield vignettes as the user's identified current image, while remaining subordinate to written corrections. Preserve compatible silhouette, five-band/direct-painted-heraldry intent, timber curvature, relief geometry and wearer-relative handle relation. Do not claim that every band, attachment or fit panel is already accurate.
+**Current dedicated shield image:** [Coopian shield — current inaccurate draft](references/Coopian_Shield_Current_Inaccurate_Draft.png). It supersedes competing character-board shield vignettes as the user's identified current image, while remaining subordinate to written corrections. Preserve compatible silhouette, five-band/direct-painted-heraldry intent, timber curvature, relief geometry and wearer-relative handle relation. Do not claim that every band, attachment or fit panel is already accurate.
 
 ### Revised rear harness and release requirement
 
@@ -253,7 +253,7 @@ No campaign adoption or automatic migration is performed by this maintenance rev
 
 Compared bidirectionally with the supplied v0.3 archive and the recovered v0.4 documents. Retain the later explicit S14 shield correction, all historical trial outcomes, stable actor/item handles, approved-design boundaries and every acceptance specification. The corrected package selects Core 3.2 maintenance R3 and SCL 1.0 by exact hashes; Military 1.2 and its catalogue retain their proposed status. No default Historical/Fantasy numbers, held content or current campaign quantities are activated.
 
-The three AST project specifications remain separate. The reference index preserves all 29 concept-board identities against their separate original archive; the current imperfect shield PNG is included unchanged. Source v0.4's image observations and prior verification receipts remain reported evidence. R1 performs document, dependency, source-preservation and bounded reference-fixture checks only. See [the review and CMRR record](CMRR_Chat_Continuity_v0_5.md) and fresh verification evidence.
+The three AST project specifications remain separate. The reference index preserves all 29 concept-board identities against their separate original archive; the current imperfect shield PNG is included unchanged. Source v0.4's image observations and prior verification receipts remain reported evidence. R1 performs document, dependency, source-preservation and bounded reference-fixture checks only. See [the review and CMRR record](CMRR_Chat_Continuity_v0_5.md) and [fresh verification evidence](verification/RESULTS_v0_5.json).
 
 No save, latest character-sheet registry or campaign transcript is imported. Current locations, wounds, appointments, purse, possession, completed construction and open player decisions remain with the running game. This maintenance revision changes documentation and receiving references only. Outcome-changing quantitative gaps and live playtesting remain open.
 

@@ -53,11 +53,11 @@ This package rebuilds the entire three-document AST reference set and supplies t
 
 Accounted removals from the distribution: the former full R1 review, its paragraph-change register, obsolete package/receiving manifests and previous verification receipt are superseded by the current review, delta register, manifest/binding and fresh results. They remain in the unchanged source package. No rule function, source fact, acceptance case or unique visual identity is removed. Source pins and preservation fixtures remain included. Older editions are not packaged as active alternatives.
 
-Continuity_Source_Pins.json pins the input package and documents. Continuity_Paragraph_Reconciliation.json lists every changed paragraph. Source historical identity suffixes remain unchanged; changing a document edition is not a live actor/item ID migration.
+[Continuity_Source_Pins.json](verification/Continuity_Source_Pins.json) pins the input package and documents. [Continuity_Paragraph_Reconciliation.json](verification/Continuity_Paragraph_Reconciliation.json) lists every changed paragraph. Source historical identity suffixes remain unchanged; changing a document edition is not a live actor/item ID migration.
 
 ## Verification and limits
 
-RESULTS_v0_5.json records fresh suite results and extraction evidence. The inherited suite checks exact providers, all 123 Core procedures, domain/owner maps, content readiness, local links, all 75 inherited case rows, historical arithmetic and bounded accounting/agency examples. The new suite exercises deterministic cadence/coalescing, OOC freeze, long-scene retention, ordinary dialogue, coverage gaps, duplicate views, exact quote provenance, failed saves, privacy, corrections, unchanged exports and open choices.
+[RESULTS_v0_5.json](verification/RESULTS_v0_5.json) records fresh suite results and extraction evidence. The inherited suite checks exact providers, all 123 Core procedures, domain/owner maps, content readiness, local links, all 75 inherited case rows, historical arithmetic and bounded accounting/agency examples. The new suite exercises deterministic cadence/coalescing, OOC freeze, long-scene retention, ordinary dialogue, coverage gaps, duplicate views, exact quote provenance, failed saves, privacy, corrections, unchanged exports and open choices.
 
 These executable examples check a narrow reference journal and output contracts. They are not a deployed ChatGPT runtime, not all cases in a live campaign, and not proof of perfect recall or calibrated game balance. The user-visible adapter must still be selected in the play chat. No other chat or project instruction was changed remotely.
 
