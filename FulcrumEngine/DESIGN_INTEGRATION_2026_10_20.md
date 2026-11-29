@@ -110,7 +110,7 @@ The original supplied Stage-One patch contains no actual Core-resolved first tur
 
 ## Evidence and remaining gates
 
-Exact current counts and run identities belong to results/completion_audit.json, current runtime/HTTP logs including results/stage1_all_web_tests.txt, results/gameplay_ui_tests.txt, dependency certification, saved-state preservation and package verification evidence. Counts from the supplied audit or earlier local runs remain historical evidence of their own source identity. They are not repeated here as proof of the final assembled release.
+Exact current counts and run identities belong to [results/completion_audit.json](results/completion_audit.json), current runtime/HTTP logs including [results/stage1_all_web_tests.txt](results/stage1_all_web_tests.txt), [results/gameplay_ui_tests.txt](results/gameplay_ui_tests.txt), dependency certification, saved-state preservation and package verification evidence. Counts from the supplied audit or earlier local runs remain historical evidence of their own source identity. They are not repeated here as proof of the final assembled release.
 
 This is not a full Stage-One completion or calibrated HYW simulation. Remaining gates include general freeform adjudication, grounded NPC reaction, supported narration, live calendar advancement, durable epoch archives, actual family/skills Life-Path creation, complete service contracts, general autonomous historical institutions and operational conditional-history execution. Research remains necessary for AST's named start chronology, detailed 1415 local openings, complete inventories/authority, causal event dependencies, calibrated conditions and the other 36 starts.
 

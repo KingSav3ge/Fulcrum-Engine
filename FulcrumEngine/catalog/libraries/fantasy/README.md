@@ -2,7 +2,7 @@
 
 Open [the complete v2.0 guide](IRGS_Fantasy_Content_Library_v2_0_Candidate.md). Its proposed status, original numerical scope and setting/profile activation gates are preserved.
 
-**Selected engine:** [Fantasy Slim 1.2](../../genres/fantasy/source/IRGS_Fantasy_Engine_Slim_v1_2_Core3_2.md). **Parent:** [Core 3.2](../shared/IRGS_Core_Engine_v3_2.md). **Normative shared catalogue:** [SCL 1.0](../shared/IRGS_Shared_Content_Registry_v1_0.json). **Receiving contract:** [binding](../../genres/fantasy/source/IRGS_Fantasy_Binding_v1_2_Core3_2.json).
+**Selected engine:** [Fantasy Slim 1.2](../IRGS_Fantasy_Engine_Slim_v1_2_Core3_2.md). **Parent:** [Core 3.2](../Core/IRGS_Core_Engine_v3_2.md). **Normative shared catalogue:** [SCL 1.0](../Core/IRGS_Shared_Content_Registry_v1_0.json). **Receiving contract:** [binding](../IRGS_Fantasy_Binding_v1_2_Core3_2.json).
 
 The unchanged guide, 111-row crosswalk, native projection with 61 adapters/168 payloads/twelve proposed templates, 93-section reconciliation and forty acceptance cases are included. The native projection is read-only supporting data, not another shared registry or state ledger.
 

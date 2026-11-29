@@ -20,7 +20,7 @@ At checkpoints, the play chat must distinguish a confirmed file save from text p
 
 The package contains no actual current campaign save, retrospective day reconstruction or new numerical combat model. Existing AST historical facts, source status, shield correction, action bands, model gaps and all 75 inherited acceptance specifications are retained. The requested recording procedure is a prospective presentation change; other inherited proposals remain proposals.
 
-[The receiving binding](AST_Receiving_Binding_v0_5.json) pins the adapter and bundled providers. [The reconciliation record](CMRR_Chat_Continuity_v0_5.md) accounts for the changes. Verification results identify the scripted checks and their limits.
+[The receiving binding](AST_Receiving_Binding_v0_5.json) pins the adapter and bundled providers. [The reconciliation record](CMRR_Chat_Continuity_v0_5.md) accounts for the changes. [Verification results](verification/RESULTS_v0_5.json) identify the scripted checks and their limits.
 
 To repeat the checks with Python 3.12 or later, standard library only, run:
 

@@ -631,7 +631,7 @@ This 1.0 consolidates the 0.1 operating selections and makes the additional inte
 
 ## 19. Worked acceptance cases, validation and version policy
 
-The companion validation report distinguishes numerical regression, worked acceptance cases, proposed repairs and remaining calibration. The seven-source audit preserves original section/line provenance. The original 0.1 audit is retained as prior design evidence; it is not relabeled as an independently repeated historical review.
+The companion [validation report](roman_republic_v1_0/IRGS_Roman_Validation_Report_v1_0.md) distinguishes numerical regression, worked acceptance cases, proposed repairs and remaining calibration. The [seven-source audit](roman_republic_v1_0/Source_Audit.md) preserves original section/line provenance. The original 0.1 audit is retained as prior design evidence; it is not relabeled as an independently repeated historical review.
 
 | Acceptance case | Required result |
 |---|---|

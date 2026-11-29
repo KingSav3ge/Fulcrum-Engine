@@ -2,7 +2,7 @@
 
 The 29 original concept boards remain in their separate [source archive](https://chatgpt.com/api/library/files/libfile_0ba5aeea67a8819180dc8f1b04c47a7f/download). They are not bundled in this engine package. Each record below identifies an exact archive member; `Visual_Reference_Map.json` supplies its SHA-256. Access to that archive is required for exact character likeness work. No network availability or renewed image QA is claimed by this package.
 
-The current imperfect shield image is bundled. Its older three-matching-straps depiction remains superseded by S14: two ordinary arm straps plus one smaller over-bracer connection. Engineering performance remains unresolved.
+The [current imperfect shield image](Coopian_Shield_Current_Inaccurate_Draft.png) is bundled. Its older three-matching-straps depiction remains superseded by S14: two ordinary arm straps plus one smaller over-bracer connection. Engineering performance remains unresolved.
 
 <a id="ast-vis-01"></a>
 ## AST-VIS-01
