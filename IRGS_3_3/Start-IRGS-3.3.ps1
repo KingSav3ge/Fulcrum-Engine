@@ -79,6 +79,17 @@ function Test-IrgsPython([string]$Command, [string[]]$Prefix) {
 }
 
 function Resolve-IrgsPython {
+    # A Python packaged with WorldWard (runtime\python beside IRGS_3_3, or beside the App
+    # folder in the standalone App) comes first. It must still pass the 3.12+ probe.
+    $roots = @(Split-Path $PSScriptRoot -Parent)
+    if ($AppRoot) { $roots += (Split-Path $AppRoot -Parent) }
+    foreach ($root in $roots) {
+        $packaged = Join-Path $root 'runtime\python\python.exe'
+        if (Test-Path -LiteralPath $packaged) {
+            $path = Test-IrgsPython $packaged @()
+            if ($path) { return $path }
+        }
+    }
     $bundled = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
     if (Test-Path -LiteralPath $bundled) { return $bundled }
     $candidates = @(
@@ -94,7 +105,8 @@ function Resolve-IrgsPython {
     }
     throw ("IRGS needs Python 3.12 or newer, and none was found. No host was started.`n" +
         "Install Python from https://www.python.org/downloads/ and tick 'Add python.exe to PATH', " +
-        "then run Start-IRGS.cmd again. The Microsoft Store 'python' shortcut alone is not enough.")
+        "then run Start-IRGS.cmd again. The Microsoft Store 'python' shortcut alone is not enough. " +
+        "In a WorldWard folder you can instead run tools\fetch_windows_python.cmd to add a packaged Python.")
 }
 
 function Start-IrgsWebsite([int]$HostPort, [bool]$OpenBrowser, [int]$WaitSeconds) {
