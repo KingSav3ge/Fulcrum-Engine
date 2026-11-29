@@ -17,14 +17,14 @@ def run(command):
 
 def verify(component):
     if component == 'engine':
-        core = ROOT / 'fulcrum'
+        core = ROOT / 'FulcrumEngine'
     else:
-        sys.path.insert(0, str(ROOT / 'app'))
+        sys.path.insert(0, str(ROOT / 'WorldWard'))
         from engine_paths import ENGINE_ROOT
         core = ENGINE_ROOT
     checks = {'engine': json.loads(run([sys.executable, '-B', str(core / 'runtime/irgs.py'), 'verify']))}
     if component == 'app':
-        checks['app'] = json.loads(run([sys.executable, '-B', str(ROOT / 'app/app_integrity.py')]))
+        checks['app'] = json.loads(run([sys.executable, '-B', str(ROOT / 'WorldWard/app_integrity.py')]))
         if (ROOT / '.gitmodules').exists():
             expected = run(['git', 'rev-parse', 'HEAD:Engine']).strip()
             actual = run(['git', '-C', str(ROOT / 'Engine'), 'rev-parse', 'HEAD']).strip()

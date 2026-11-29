@@ -14,7 +14,7 @@ durability/restore documents remain proposals; there is no durable-create endpoi
 Launcher identity candidate `6b88eb6` remains excluded with its native Windows
 execution denial intact. No Alpha gate is qualified.
 
-Read [the accepted source and continuation record](engine/CONSOLIDATION_3_4_9_STATUS.md)
+Read [the accepted source and continuation record](docs/engine/CONSOLIDATION_3_4_9_STATUS.md)
 before further changes. Coordinator execution at `cc6f967` recorded 37 focused
 passes and 820 safe-suite tests: 819 passes, one explicit private-save policy skip.
 These are retained results, not a new execution on 9 November.
