@@ -1,7 +1,7 @@
 """Stress-test the people model on generated settlements.
 
 Usage: python -B tools/stress_people.py [--households 120] [--days 365] [--seed 7]
-       [--harvest 100] [--no-trader] [--stores-days 0]
+       [--harvest 100] [--no-trader] [--stores-days 0] [--labour labour-1]
 Reports population, deaths and causes, hunger, relief given, and run time.
 """
 import argparse
@@ -17,15 +17,23 @@ import people  # noqa: E402
 import settlement_gen  # noqa: E402
 
 
-def run(households, days, seed, harvest, trader, stores_days):
+def run(households, days, seed, harvest, trader, stores_days, labour=None):
     cast = settlement_gen.generate(seed, households)
     cast['conditions'] = {'harvest_percent': harvest, 'trader': trader}
+    if labour:
+        cast['rules'] = {'labour': labour}
     if stores_days is not None:
         for h in cast['households'].values():
             h['stock']['barley'] = h['stock']['barley'] * stores_days // 45
     w = people.build(cast)
     start = time.time()
-    people.advance(w, days * 86400)
+    under5 = collections.Counter()
+    for _ in range(days):
+        people.advance(w, 86400)
+        for h in w['households']:
+            if people.living(w, h):
+                under5[h, 'days'] += 1
+                under5[h, 'short'] += people.food_days_x10(w, h) < 50
     elapsed = time.time() - start
     counts = w['decision_counts']
     dead = [p for p in w['people'].values() if not p['alive']]
@@ -35,7 +43,30 @@ def run(households, days, seed, harvest, trader, stores_days):
             'health': dict(collections.Counter(p['health'] for p in w['people'].values())),
             'households_under_5_days_food': sum(people.food_days_x10(w, h) < 50 for h in w['households'] if people.living(w, h)),
             'notices': dict(collections.Counter(n['kind'] for n in w['notices'])),
-            'decisions_per_kind': dict(counts)}
+            'decisions_per_kind': dict(counts),
+            'margin': margin(w, under5),
+            'labour': w.get('labour', {}).get('stats', {})}
+
+
+def margin(w, under5):
+    """How far above bare survival households live: days under 5 days of food, money, and bad debts."""
+    by_class = collections.defaultdict(lambda: [0, 0, []])
+    worst = 0
+    for h, v in w['households'].items():
+        days = under5[h, 'days']
+        if not days:
+            continue
+        c = by_class[v.get('wealth_class', 'new')]
+        c[0] += days
+        c[1] += under5[h, 'short']
+        c[2].append(w['stocks'][h].get('money', 0))
+        worst = max(worst, 100 * under5[h, 'short'] // days)
+    return {'percent_of_days_under_5_days_food': {k: round(100 * v[1] / v[0], 1) for k, v in by_class.items()},
+            'median_money_at_end': {k: sorted(v[2])[len(v[2]) // 2] for k, v in by_class.items()},
+            'households_over_10_percent_of_days_short': sum(
+                1 for h in w['households'] if under5[h, 'days'] and 10 * under5[h, 'short'] > under5[h, 'days']),
+            'worst_household_percent_short': worst,
+            'bad_debts': sum(1 for d in w['credit'].values() if d['bad'])}
 
 
 if __name__ == '__main__':
@@ -46,5 +77,6 @@ if __name__ == '__main__':
     a.add_argument('--harvest', type=int, default=100)
     a.add_argument('--no-trader', action='store_true')
     a.add_argument('--stores-days', type=int)
+    a.add_argument('--labour', help='opt-in labour rule profile, for example labour-1')
     args = a.parse_args()
-    print(json.dumps(run(args.households, args.days, args.seed, args.harvest, not args.no_trader, args.stores_days), indent=1))
+    print(json.dumps(run(args.households, args.days, args.seed, args.harvest, not args.no_trader, args.stores_days, args.labour), indent=1))

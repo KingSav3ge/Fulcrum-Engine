@@ -16,6 +16,7 @@ import animals
 import construction
 import demography
 import governance
+import labour
 import materials
 import production
 
@@ -83,6 +84,7 @@ def build(cast=None):
             w['households'][hid]['wealth_class'] = h['wealth_class']
     animals.build(w, cast)
     governance.build(w)
+    labour.build(w, cast)
     for hid, seeds in cast.get('seed_stock', {}).items():
         w['stocks']['seed:' + hid] = dict(seeds)
     for hid, h in cast['households'].items():
@@ -161,7 +163,8 @@ def living(w, household):
 
 
 def daily_need(w, household):
-    return sum(materials.daily_need(w['people'][p]['need']) for p in living(w, household))
+    eaters = labour.diners(w, household) if w.get('labour') else living(w, household)
+    return sum(materials.daily_need(w['people'][p]['need']) for p in eaters)
 
 
 def food_kcal(w, account):
@@ -172,7 +175,9 @@ def food_kcal(w, account):
 def food_days_x10(w, household):
     """Days of food a household holds, in tenths of a day."""
     need = daily_need(w, household)
-    return 10 * food_kcal(w, household) // need if need else 0
+    if not need:  # nobody eats here: no one left, or (labour-1) everyone is in service and eats at the employer's table
+        return 10 ** 6 if living(w, household) else 0
+    return 10 * food_kcal(w, household) // need
 
 
 def related(w, a, b):
@@ -190,7 +195,10 @@ def _in_hours(hour, span):
 
 def _meal(w, household):
     home = w['households'][household]['home']
-    present = [p for p in living(w, household) if w['people'][p]['location'] == home and p not in w['away']]
+    # Everyone in the settlement comes home to eat; a herder out from 06:00 to 18:00 still takes both meals.
+    present = labour.diners(w, household) if labour.profile(w) else [p for p in living(w, household) if p not in w['away']]
+    for p in present:
+        w['people'][p]['location'] = home
     if not present:
         return
     needs = [w['people'][p]['need'] for p in present]
@@ -225,6 +233,8 @@ def _work(w, person, hour, routine):
     if p.get('repairing', 0) > 0 and _in_hours(hour, [8, 17]):
         p['repairing'] = max(0, p['repairing'] - HOUR)
         p['location'] = home
+        return
+    if labour.profile(w) and labour.work_hour(w, person, hour):
         return
     hired = w['households'][p['household']].get('hired_by')
     if hired and hired[0] == person and _in_hours(hour, [8, 16]) and p['health'] == 'well':
@@ -264,8 +274,12 @@ def _work(w, person, hour, routine):
     if work is None:
         p['location'] = job['workplace'] if job['workplace'] != 'home' else home
         return
+    if labour.profile(w) and work == 'forage' and job['work'] != 'forage' and not foraging_day:
+        labour.note_idle(w, person)  # their own trade had nothing for them this hour
     spec = materials.data()['gathering'][work]
     if any(w['stocks'][p['household']].get(tool, 0) < 1 for tool in spec['tools']):
+        if labour.profile(w):
+            labour.note_idle(w, person)
         p['location'] = home
         return
     area = 'woods' if foraging_day else job['workplace']
@@ -889,6 +903,8 @@ def _day_end(w):
     """Health after a day of eating (adopted hunger and starvation steps, with warnings)."""
     _spoil_and_diet(w)
     production.upkeep_day(w)
+    if labour.profile(w):
+        labour.day_end(w)
     s = materials.data()['starvation']
     weak_after = materials.data()['hunger']['weak_after_days']
     for person, p in w['people'].items():
@@ -940,6 +956,8 @@ def _hour(w):
         _regrow(w)
         _ripen(w)
         _morning(w)
+        if labour.profile(w):
+            labour.morning(w)
     spec = materials.data()['trader']
     if (hour == 10 and (w['seconds'] // DAY) % 7 == 3
             and w['layout'].get('tier') in ('village', 'town')):

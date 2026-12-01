@@ -590,3 +590,80 @@ replayable chance draw.
   them, and the decision.
 - **The treasury:** takes a twentieth of market sales and fines from caught
   thieves, and sells the commons store's surplus over 60 days at market.
+
+### The labour market and a living margin (needs C3.2 and C3.13, 1 December 2026)
+
+**Fix: herders now eat.** Herders work 06:00 to 18:00 and were missing both
+mealtimes, which caused every hungry day in the stress runs (about 4,200
+person-days a year in a 120-household town). Everyone in the settlement now comes
+home to eat. In famine runs the first deaths moved from day 199 to day 220.
+
+**Decisions (user, 1 December 2026):**
+
+- **Hiring: day labour plus servants** (option B of three).
+- **Wages are paid in the setting's money, never food,** unless the agreement for
+  a day's task was itself for food or other goods (the existing work-for-food rule,
+  `desperate-1`). **Servants are fed by their masters.**
+- **Those who cannot work** are provided for by kin, with a supplement from the
+  steward's stores. If that is not enough, they may go to an almshouse, if one has
+  room.
+
+**Profile `labour-1`** (opt-in: `rules.labour = "labour-1"`; without it nothing
+changes). Code in `runtime/labour.py`, numbers in `data/labour.json`.
+
+- **The hiring call**, each morning at 06:00. Adults whose own work stood idle for
+  3 or more hours the day before offer a day's work, those from households with
+  under 20 days of food first. Households already foraging because they are short
+  keep foraging for themselves. Officers, children and elders never seek work.
+- **Who hires:** a household whose outstanding work (ripe crops to bring in,
+  tending due so far, sowing with seed in hand, and its own building projects)
+  would take its own farmers more than 3 days. It takes up to 4 labourers a day,
+  only while it holds the cash to pay them. Labourers work 08:00 to 16:00 in the
+  employer's fields and projects with the employer's tools, and go home when the
+  work runs out.
+- **Wages:** 6 kg of barley's worth a day, 8 kg at harvest, paid at day's end in
+  money, pro rata for the hours worked. Fractions of a coin carry over to the next
+  payment. Wages not covered stay owed.
+- **Servants:** each comfortable household keeps 1 and each wealthy household 2,
+  taken monthly from unmarried adults of poor households that keep at least one
+  other able adult at home. A servant eats at the master's table and works the
+  master's fields and projects, or gathers for the household. Wages are 1.5 kg of
+  barley's worth a day, paid in money every 91 days. A servant who cannot be paid
+  is let go.
+- **Care,** weekly, for households with no adult able to work and under 12 days
+  of food. Kin give what they can while keeping 20 days of their own. The steward's
+  commons store tops up the rest to 12 days, giving food that keeps. If they still
+  hold under 5 days and an almshouse has room (12 places), they move in, and the
+  treasury buys their food at published prices from households with over 40 days.
+
+**Numbers Claude set, for review:** the wage figures (the wage decision is
+still open), 3 idle hours, 20 days, 3 days of outstanding work, 4 labourers, the
+servant quota, wage and quarter day, unmarried servants from households that keep
+another worker, 12 days of care, 5 days for the almshouse, and the treasury
+paying for the almshouse.
+
+**Results** (one year, ordinary harvest, compared with the same settlement without
+the profile; all runs conserve every stock):
+
+| Settlement | Poor households: days under 5 days of food | Households over 10% of days short | Bad debts | Poor households' money at year end (median) |
+| --- | --- | --- | --- | --- |
+| Hamlet, 20 households | 26.6% → 13.0% | 7 → 3 of 20 | 4 → 2 | 0 → 8 farthings |
+| Village, 64 households | 21.2% → 6.5% | 10 → 5 of 64 | 9 → 3 | 0 → 13 farthings |
+| Town, 124 households | 17.5% → 2.7% | 24 → 7 of 124 | 23 → 4 | 0 → 320 farthings |
+| Town, 266 households | 9.6% → 2.2% | 29 → 9 of 266 | 23 → 5 | 0 → 233 farthings |
+| Town, 313 households | 10.1% → 1.8% | 35 → 11 of 313 | 31 → 10 | 0 → 343 farthings |
+
+- In a year at 70% harvest (124 households), poor households' short days fall from
+  34.9% to 13.4% and bad debts from 63 to 29, but 15 people become weak from hunger
+  (none without the profile).
+- In a 40% famine the results are mixed across four seeds: two are better, two
+  worse. On seed 7 there are 18 deaths instead of 13, and 150 people become weak
+  instead of 13. The extra hunger falls mostly on modest households whose adults
+  have already gone weak. This is open for investigation.
+- Not yet met: the provisional target of no household short on more than 10% of
+  days. 7 of 124 households still are, mostly elders and large poor families.
+  Elders' homes that fall into disrepair spoil food twice as fast, and nobody
+  repairs them yet.
+- Day labour moves about 39,000 kg of barley's worth in wages a year in the
+  124-household town. The wealthy still keep most of their cash.
+- A year takes about 15% longer to simulate with the profile.
