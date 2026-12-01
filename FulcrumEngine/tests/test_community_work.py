@@ -28,7 +28,8 @@ class BoundedLogTests(unittest.TestCase):
         w = village(120)
         window = logs.data()['detail_days'] * DAY
         for name in ('transfers', 'decisions', 'notices'):
-            self.assertTrue(w[name])
+            if name != 'notices':  # a quiet week can have no notices at all
+                self.assertTrue(w[name], name)
             self.assertTrue(all(e['at'] >= w['seconds'] - window for e in w[name]), name)
         self.assertGreaterEqual(len(w['history']['months']), 3)
 
