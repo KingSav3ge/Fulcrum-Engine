@@ -9,6 +9,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+import abilities
 import cooking
 import materials
 
@@ -193,6 +194,9 @@ def craft_hour(w, person):
             options = proc['inputs_any']['grain']
             choice = max(options, key=lambda m: stock.get(m, 0))
             inputs[choice] = proc['input_g']
+        # Abilities-1: a skilled worker gets through more in the hour, using inputs in proportion.
+        pct = abilities.output_percent(p, abilities.skill_for('process', key))
+        inputs = {m: q * pct // 100 for m, q in inputs.items()}
         missing = {m: q - stock.get(m, 0) for m, q in inputs.items() if stock.get(m, 0) < q}
         for m, q in missing.items():
             procure(w, household, m, q * 4, why=f'bought {m} for the {p["job"]}\'s work')
@@ -205,10 +209,12 @@ def craft_hour(w, person):
             continue
         for m, q in inputs.items():
             P._consume(w, household, m, q)
-        P._produce(w, household, proc['output'], proc['output_g'])
+        made = proc['output_g'] * pct // 100
+        P._produce(w, household, proc['output'], made)
         for m, q in proc.get('byproducts', {}).items():
-            P._produce(w, household, m, q)
-        w['production'][proc['output']] = w['production'].get(proc['output'], 0) + proc['output_g']
+            P._produce(w, household, m, q * pct // 100)
+        w['production'][proc['output']] = w['production'].get(proc['output'], 0) + made
+        abilities.practice(w, person, abilities.skill_for('process', key), HOUR)
         return True
     return False
 
@@ -234,7 +240,7 @@ def _forge_hour(w, person, proc):
         for m, q in need.items():
             P._consume(w, household, m, q)
         work.update(item=item, seconds=0, needed=max(HOUR, recipe.get('iron', 0) * proc['labour_seconds_per_kg_iron'] // 1000))
-    work['seconds'] += HOUR
+    work['seconds'] += abilities.effective(w, person, 'process', 'forge', HOUR)
     if work['seconds'] >= work['needed']:
         P._produce(w, household, work['item'], 1)
         w['production'][work['item']] = w['production'].get(work['item'], 0) + 1
@@ -259,6 +265,19 @@ def wear(w, household, tools, seconds):
             P._consume(w, household, tool, 1)
             w['tool_demand'][tool] = w['tool_demand'].get(tool, 0) + 1
             P._record(w, P.living(w, household)[0], f'wore out a {tool}', f'tools-1: {hours} hours of use')
+
+
+def tool_worn(w, household, tool):
+    """How much of the tool in use is worn away, as an exact fraction of one whole item (0 to below 1).
+
+    Wear is tracked in whole seconds of use against the item's working life, so the
+    fraction is exact; only one item of a kind is worn at a time.
+    """
+    from fractions import Fraction
+    hours = materials.data()['items'].get(tool, {}).get('wear_hours')
+    if not hours or w['stocks'][household].get(tool, 0) < 1:
+        return Fraction(0)
+    return Fraction(w['tool_wear'].get(household, {}).get(tool, 0), hours * HOUR)
 
 
 def replace_tools(w):
@@ -345,7 +364,34 @@ def _gather_for_into(w, household, into, material, grams):
                 rate = g['play_g_per_hour']
                 P._produce(w, into, material, grams)
                 return -(-grams * HOUR // rate)
-    return 0
+    return _make_locally(w, household, into, material, grams)
+
+
+def _can_gather(w, household, material):
+    return any(g['output'] == material and not g.get('input') and not g.get('finite_per_area')
+               and all(_tool_at_hand(w, household, tool) for tool in g['tools'])
+               for g in materials.data()['gathering'].values())
+
+
+def _make_locally(w, household, into, material, grams):
+    """Rule local-supply-1: make a material from gathered inputs (lime burned from stone and fuel).
+    The inputs are gathered, then consumed; returns the labour it all costs, or 0 if it can't be made."""
+    P = _p()
+    spec = data().get('local_supply', {}).get(material)
+    if not spec:
+        return 0
+    inputs = {m: -(-g * grams // 1000) for m, g in spec['inputs_g_per_kg'].items()}
+    labour = -(-spec['labour_seconds_per_kg'] * grams // 1000)
+    if not all(_can_gather(w, household, m) for m in inputs):
+        return 0
+    account = 'kiln'  # inputs pass through the kiln and are burned there
+    w['stocks'].setdefault(account, {})
+    for m, g in inputs.items():
+        labour += _gather_for_into(w, household, account, m, g)
+    for m, g in inputs.items():
+        P._consume(w, account, m, g)
+    P._produce(w, into, material, grams)
+    return labour
 
 
 # ---------------------------------------------------------------- the handyman (handyman-1)
@@ -401,7 +447,7 @@ def handyman_hour(w, person):
             P._consume(w, payer, m, min(g, w['stocks'][payer].get(m, 0)))
     w['people'][person]['location'] = 'repair site'
     job['worked'] += HOUR
-    job['seconds_left'] -= HOUR
+    job['seconds_left'] -= abilities.effective(w, person, 'work', 'repair', HOUR)
     if job['seconds_left'] > 0:
         return True
     w['repair_jobs'].pop(0)

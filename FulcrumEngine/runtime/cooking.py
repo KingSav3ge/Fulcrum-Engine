@@ -1,7 +1,7 @@
 """Cooking: hearth meals at mealtime, fuel and the cook's hour, and weekly treats.
 
-Numbers and rule profiles are in data/cooking.json. A world's profile is fixed when it
-is built (w['cooking_profile']); a world or save without one keeps raw-1, the rule from
+Numbers and rule profiles are in data/cooking.json. A world's profile is chosen in its
+cast's rules (`rules: {"cooking": "cook-split-1"}`); a world or save without one keeps raw-1, the rule from
 before cooking existed, so old saves keep their meaning.
 
 At each meal, if the household has fuel and someone able to cook is at home, the
@@ -57,7 +57,7 @@ def _p():
 
 def profile(w):
     """The world's cooking profile: (name, settings)."""
-    name = w.get('cooking_profile', data()['default_profile'])
+    name = w.get('rules', {}).get('cooking') or data()['default_profile']
     return name, data()['profiles'][name]
 
 
@@ -166,8 +166,9 @@ def _basic(w, household, pot):
 
 # ---------------------------------------------------------------- fuel
 
-def starting_fuel(w):
-    """When a world is built under a cooking profile, a household with no fuel starts with a woodpile."""
+def build(w):
+    """Check the world's cooking profile; under a cooking profile, a household with no fuel starts with a woodpile."""
+    assert profile(w)[0] in data()['profiles'], profile(w)[0]
     if not enabled(w):
         return
     fuel = data()['fuel']

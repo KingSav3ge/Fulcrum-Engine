@@ -6,6 +6,7 @@ accumulates from the people who work on it. When both are complete the materials
 are consumed and the building joins the settlement's layout. Owners are a household
 or the community (paid from the treasury).
 """
+import abilities
 import buildings
 import materials
 
@@ -88,7 +89,7 @@ def work_hour(w, person, key):
     if project.get('gathering_left', 0) > 0:
         project['gathering_left'] -= HOUR
         return True
-    project['labour_left'] -= HOUR
+    project['labour_left'] -= abilities.effective(w, person, 'work', 'construction', HOUR)
     if project['labour_left'] <= 0:
         _finish(w, key)
     return True

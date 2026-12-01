@@ -211,7 +211,8 @@ def make_hay_hour(w, person):
     if hay_needed(w, hid) <= 0 or w['stocks'][hid].get('sickle', 0) < 1:
         return False
     w['people'][person]['location'] = 'meadow'
-    P._produce(w, hid, 'hay', materials.gather_yield('make_hay', HOUR))
+    import abilities
+    P._produce(w, hid, 'hay', abilities.effective(w, person, 'work', 'make_hay', materials.gather_yield('make_hay', HOUR)))
     import production
     production.wear(w, hid, ['sickle'], HOUR)
     return True
@@ -229,14 +230,16 @@ def herder_hour(w, person):
     hay_need = sum(species()[k].get('hay_g_per_day', 0) * len(h['born']) for k, h in herds.items()) * winter_days
     if grazing and w['stocks'][hid].get('hay', 0) < hay_need and w['stocks'][hid].get('sickle', 0) >= 1 and doy % 2 == 0:
         p['location'] = 'meadow'
-        P._produce(w, hid, 'hay', materials.gather_yield('make_hay', HOUR))
+        import abilities
+        P._produce(w, hid, 'hay', abilities.effective(w, person, 'work', 'make_hay', materials.gather_yield('make_hay', HOUR)))
         import production
         production.wear(w, hid, ['sickle'], HOUR)
         return True
     if not herds:
         return False
     p['location'] = 'pasture'
-    w['care_today'][hid] = w['care_today'].get(hid, 0) + HOUR
+    import abilities
+    w['care_today'][hid] = w['care_today'].get(hid, 0) + abilities.effective(w, person, 'work', 'herder', HOUR)
     return True
 
 

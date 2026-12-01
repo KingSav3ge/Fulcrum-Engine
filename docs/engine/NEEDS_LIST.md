@@ -46,10 +46,10 @@ that each agent has one section holding everything it owns. Background:
 
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
-| C1.1 | **Decimals and precision.** Keep whole base units underneath for exact conservation, give each material a declared precision (g, mg, ml, piece), and show decimals everywhere ("0.715 kg"). Track wear and condition as fractions of whole items. | Grams and ml (three decimals of kg and l); tools and animals are whole, and wear is hidden | P0 |
+| C1.1 | **Decimals and precision.** Keep whole base units underneath for exact conservation, give each material a declared precision (g, mg, ml, piece), and show decimals everywhere ("0.715 kg"). Track wear and condition as fractions of whole items. | Built on the engine branch (1 Dec): declared precision per material (g, ml, piece), exact decimals in every view, tool wear and building condition as fractions; player-local units with presets, renaming, custom and mixed units (user decision, 1 Dec) | P0 |
 | C1.2 | **The living world inside the Core.** The people simulation as Core state, with events, receipts, replay and atomic rejection; the player's household as player characters. | Separate state | P0 |
 | C1.3 | **Per-character knowledge.** Players and NPCs act only on what they saw, were told or inferred. | Core has actor-scoped records; the simulation is omniscient | P0 |
-| C1.4 | **Bounded logs and save size.** Rolling summaries for transfers, decisions and notices; full detail only for recent days and for what characters know. | A 120-household year leaves a 15 MB transfer log | P0 |
+| C1.4 | **Bounded logs and save size.** Rolling summaries for transfers, decisions and notices; full detail only for recent days and for what characters know. | **Done 1 Dec 2026 (`logs-1`):** last 7 days in full, then monthly summaries; a 120-household year saves at about 1 MB | P0 |
 | C1.5 | **Simulation detail by distance.** Hourly detail near the player, daily or weekly summaries elsewhere. | Everyone every hour | P1 |
 | C1.6 | **Geography and space.** A map with places, distances, terrain, rivers, woods, fields and pasture with real areas; travel by distance and road tier. | Named places with fixed walk times | P1 |
 | C1.7 | **Seasons, weather and climate.** A calendar and daily weather driving growth, grazing, spoilage, travel, illness and fuel; bad years. Figures come from ChatGPT (G1.17). | Fixed grazing season; scenario harvest percent | P1 |
@@ -62,9 +62,9 @@ that each agent has one section holding everything it owns. Background:
 
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
-| C2.1 | **Stats.** For example strength, endurance, agility, dexterity, health, wits, perception and presence, 0 to 100. Set by age, sex, heredity, nutrition and work; they change slowly and drive work, carrying, contests and recovery. The final list is the user's decision (U1); ChatGPT drafts options (G3.3). | None | P0 |
-| C2.2 | **Skills.** About 20, from farming and smithing to persuasion and brawling, 0 to 100. Gained by practice, teaching and apprenticeship, lost by disuse; they set output, quality, speed and odds. Training figures come from ChatGPT (G1.19). | None: every worker is equally able | P0 |
-| C2.3 | **More traits.** Courage, honesty, temper, ambition, piety, loyalty, curiosity and patience, alongside generosity, diligence, caution, sociability and pride. Inherited loosely and shaped by upbringing. | 5 traits | P0 |
+| C2.1 | **Stats.** For example strength, endurance, agility, dexterity, health, wits, perception and presence, 0 to 100. Set by age, sex, heredity, nutrition and work; they change slowly and drive work, carrying, contests and recovery. The final list is the user's decision (U1); ChatGPT drafts options (G3.3). | Built with 8 placeholder stats (`abilities-1`); the list waits for U1 | P0 |
+| C2.2 | **Skills.** About 20, from farming and smithing to persuasion and brawling, 0 to 100. Gained by practice, teaching and apprenticeship, lost by disuse; they set output, quality, speed and odds. Training figures come from ChatGPT (G1.19). | Built: 22 skills with practice, teaching and disuse; figures provisional (`abilities-1`) | P0 |
+| C2.3 | **More traits.** Courage, honesty, temper, ambition, piety, loyalty, curiosity and patience, alongside generosity, diligence, caution, sociability and pride. Inherited loosely and shaped by upbringing. | Built: 13 traits, inherited and shaped by upbringing (`abilities-1`) | P0 |
 | C2.4 | **Needs beyond food.** Rest, warmth and shelter, safety, company, faith, status. | Food, fatigue (Rise only), home condition | P1 |
 | C2.5 | **Health.** Injuries (location, severity, healing time), illness and contagion, chronic conditions, childbirth risk, nutrition beyond energy, ageing. The healer gives real care. | Hunger, illness from starvation, death by age | P1 |
 | C2.6 | **Mood and stress**, affecting work, choices, quarrels and health. | None | P1 |
@@ -83,7 +83,7 @@ that each agent has one section holding everything it owns. Background:
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
 | C3.1 | **Prices that move** with supply, demand, season and scarcity; haggling. | Fixed from the value table | P1 |
-| C3.2 | **A labour market**: day labourers, servants, seasonal hiring. | Desperate-only hiring; council pay | P0 |
+| C3.2 | **A labour market**: day labourers, servants, seasonal hiring. | Built as opt-in profile `labour-1` (1 Dec 2026): a daily hiring call, money wages with a harvest rate, servants; wage figures await the user | P0 |
 | C3.3 | **Land**: ownership, tenancy, rent, strips and common fields, clearing new land. | Household fields, no tenure | P1 |
 | C3.4 | **Soil and farming practice**: fertility, fallow, rotation, manure, ploughing with oxen, sowing seasons, pests. | Fixed yields, any time of year | P1 |
 | C3.5 | **Storage**: capacity limits, pests, theft risk, better keeping in good stores. | Unlimited stock | P1 |
@@ -94,13 +94,13 @@ that each agent has one section holding everything it owns. Background:
 | C3.10 | **Hunting, fishing and mining** with seasons and limits. | None | P2 |
 | C3.11 | **Finer goods and quality**: furniture, pottery, cloth grades, luxuries. | Basic goods | P2 |
 | C3.12 | **Loans and contracts** between people: interest where allowed, pledges, sureties, default and seizure. | Oren's deals, trader credit | P1 |
-| C3.13 | **A working steady state**: households above bare survival in ordinary years. | Forage days and bad debts are high | P0 |
+| C3.13 | **A working steady state**: households above bare survival in ordinary years. | With `labour-1`, poor households' short days fall from 17.5% to 2.7% and bad debts from 23 to 4 (124 households); a few elders and large families still fall short; mixed in famine | P0 |
 
 ### C4. Community, law and power
 
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
-| C4.1 | **Community work gets done**: work days and paid labourers, so community buildings are kept up and projects finish. | Community buildings decay to 0%; projects stall | P0 |
+| C4.1 | **Community work gets done**: work days and paid labourers, so community buildings are kept up and projects finish. | **Done 1 Dec 2026 (`workday-1`, `labour-hire-1`):** monthly work day and paid labourers keep community buildings up (all above 50% over 3 years) and projects finish; lime and gravel made locally, lead from the trader | P0 |
 | C4.2 | **Law and courts**: customs, accusation, evidence, the village court, fines, stocks, outlawry; the constable's role. | Fines for caught thieves | P1 |
 | C4.3 | **Taxes and dues**: rents, tithes, labour service, tolls, lords' and crown taxes, by setting. | Tithe and market toll | P1 |
 | C4.4 | **Outside authority**: lord, church and crown, with demands, visits and charters. | None | P1 |
@@ -164,7 +164,7 @@ engine and presents what the engine returns. Its current detailed tasks are in
 | E1.5 | **Council view**: offices, minutes, petitions. | P1 |
 | E1.6 | **What happened while you were away**, from the engine's summary (C6.6). | P0 |
 | E1.7 | **Time controls** in the interface (C6.7). | P0 |
-| E1.8 | **Settings**: difficulty, pacing (C6.10), accessibility. | P1 |
+| E1.8 | **Settings**: difficulty, pacing (C6.10), accessibility, and measurement units (presets, units per kind, renamed and custom units; engine side in `runtime/measures.py`). | P1 |
 | E1.9 | **Onboarding**: a guided first day. | P1 |
 | E1.10 | **Rise rules `rise-needs-3`** in setup, with Oren's offers and the new actions (from the current work order). | P0 |
 

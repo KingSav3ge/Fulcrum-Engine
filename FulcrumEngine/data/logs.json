@@ -1,0 +1,10 @@
+{
+ "schema_version": 1,
+ "id": "logs-1",
+ "status": "engineering setting set by Claude on 1 December 2026, for the user to review",
+ "detail_days": 7,
+ "month_days": 30,
+ "decision_cap": 20000,
+ "chronicle_kinds": ["birth", "death", "marriage", "institution", "bad_debt", "crime"],
+ "note": "Transfers, decisions, notices and crimes are kept in full for the last detail_days. Older entries fold into monthly summaries: transfers by reason and material (total quantity and count), decisions and other notices by kind (count), crimes by kind and whether caught. Notices of the chronicle kinds are kept in full for good. The stock ledger and lifetime decision counts are unaffected. decision_cap is a safety limit on full-detail decisions."
+}

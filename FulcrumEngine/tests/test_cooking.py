@@ -16,7 +16,7 @@ FAMILY = ('oren', 'sela', 'nell', 'pip')
 
 def world(profile, **stock_changes):
     cast = copy.deepcopy(GREYWATER)
-    cast['cooking_profile'] = profile
+    cast['rules'] = {'cooking': profile}
     for material, q in stock_changes.items():
         cast['households']['oren-home']['stock'][material] = q
     return people.build(cast)
@@ -25,7 +25,7 @@ def world(profile, **stock_changes):
 class CookingTests(unittest.TestCase):
     def test_worlds_without_a_profile_keep_the_old_rule(self):
         w = people.build()
-        self.assertEqual(w['cooking_profile'], 'raw-1')
+        self.assertEqual(cooking.profile(w)[0], 'raw-1')
         people.advance(w, 2 * DAY)
         self.assertNotIn('cooked', w)
         self.assertFalse(any(d['decision'].startswith('cooked') for d in w['decisions']))
@@ -70,7 +70,7 @@ class CookingTests(unittest.TestCase):
         self.assertEqual(sum(w['people'][p]['today_kcal'] for p in FAMILY), 0)
 
     def test_raw_meat_cannot_be_eaten_uncooked_even_with_the_split(self):
-        value, cook = cooking.plan({'cooking_profile': 'cook-split-1', 'stocks': {'h': {}}}, 'h', [], 7)
+        value, cook = cooking.plan({'rules': {'cooking': 'cook-split-1'}, 'stocks': {'h': {}}}, 'h', [], 7)
         self.assertIsNone(cook)
         self.assertEqual(value['fresh_meat'], 0)
         self.assertEqual(value['barley'], 50)

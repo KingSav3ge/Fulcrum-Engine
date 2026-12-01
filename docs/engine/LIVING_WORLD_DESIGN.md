@@ -56,6 +56,72 @@ All stock is a whole number in a base unit, so the Core keeps exact conservation
 Displays convert to sensible units (kg, tonnes). A "portion" or "bundle" is a
 display convenience defined in grams, never a separate unit.
 
+### Decimals and precision (C1.1, 1 December 2026)
+
+Built on the engine branch; the finer-precision choice below is open for the user.
+
+- **Declared precision.** Every material in `data/materials.json` declares its
+  `precision`, the smallest amount the engine tracks. Stock is still a whole number
+  of that amount, so conservation stays exact. Today every material keeps the
+  precision it already had: grams for masses, millilitres for liquids, pieces for
+  tools, animals and coins. The validator rejects a material without one, or with
+  one that doesn't suit its kind.
+- **Decimals everywhere.** Amounts are shown as exact decimals of a display unit,
+  never rounded: 715 g is "0.715 kg", 500 ml is "0.5 l", 2,500,001 g is
+  "2.500001 t". Views (`runtime/goods.py`) give each amount as base units, decimal
+  text and unit, so the apps never do their own arithmetic.
+- **Wear as fractions.** The wear on the tool in use, already tracked in seconds
+  of use, is shown as a fraction of a whole item: two sickles with the one in use
+  38% worn show as "1.62 pieces". A tool still breaks only when its working life
+  is used up, and then one whole piece leaves stock, exactly as before. Building
+  condition is shown the same way (0 to 1). Animals stay whole; they have no
+  condition yet.
+- **No change to the simulation.** Nothing here alters what people do or how much
+  they eat; only how amounts are recorded and shown.
+
+**Numbers set by Claude, for the user to review:** wear and condition shown to four
+decimals (0.01%), cut down rather than rounded up.
+
+**Precision underneath (user, 1 December 2026):** measurements are not fixed; they
+can be taken from or added to in any quantity. The engine keeps grams, millilitres
+and pieces underneath; a typed amount in any unit is turned into the nearest whole
+base unit, and the difference is reported. `mg` stays declared but unused.
+
+### Player-local measurement (user, 1 December 2026)
+
+WorldWard shows amounts in each player's own measurement system, and players can
+change in their settings which unit is used for what, and what each unit is called,
+including mixtures like the Canadian kilometres, feet, inches and pounds.
+Built in `runtime/measures.py` with unit definitions and presets in
+`data/measures.json`. Display and entry only: stock and outcomes are unchanged.
+
+- **Units:** metric (mg to t, ml and l, mm to km, m², ha, km²), US customary,
+  British imperial (stone, imperial pints and gallons, bushels), teaspoons,
+  tablespoons and the 250 ml metric cup, dozens, acres and square feet. Every
+  conversion uses the exact legal definition (1 lb = 453.59237 g, 1 in = 25.4 mm).
+- **Player settings** (every part optional, kept by the app per player):
+  - a **preset**: metric (default), Canadian everyday mix, US customary, British imperial;
+  - the **units for each kind** of measure (mass, volume, count, length, area),
+    several at once ("5 lb 3 oz", "5 ft 10 in"), and **size bands** (feet and inches
+    under a kilometre, kilometres above);
+  - **names** for any unit ("lbs" for lb, "klick" for km);
+  - **custom units** of their own ("sack" = 50 kg);
+  - **decimals** shown for conversions that aren't exact (default 2), and symbols
+    ("5 lb") or names ("5 pounds").
+- **Exactness:** an amount that converts exactly is shown exactly ("0.715 kg");
+  one that doesn't (grams into pounds) is rounded for display only.
+- **Entry:** players can type amounts in any unit of the right kind, by symbol,
+  name, their own name or a custom unit; a bare number is read in their first unit.
+
+**Presets set by Claude, for the user to review:**
+
+| Preset | Weight | Liquids | Length | Area |
+| --- | --- | --- | --- | --- |
+| Metric (default) | kg, t from 1,000 kg | l | m, km from 1 km | m², ha from 1 ha |
+| Canadian mix | lb and oz | ml, l from 1 l | ft and in, km from 1 km | acres |
+| US customary | lb and oz, short tons from 2,000 lb | qt and fl oz, gal from 1 gal | ft and in, mi from 1 mi | sq ft, acres from 1 acre |
+| British imperial | lb and oz, st and lb from 1 st, long tons | pints, gallons from 1 gal | yd and ft, mi from 1 mi | acres |
+
 ### Food and eating
 
 | Food | Energy |
@@ -591,6 +657,265 @@ replayable chance draw.
 - **The treasury:** takes a twentieth of market sales and fines from caught
   thieves, and sells the commons store's surplus over 60 days at market.
 
+### The labour market and a living margin (needs C3.2 and C3.13, 1 December 2026)
+
+**Fix: herders now eat.** Herders work 06:00 to 18:00 and were missing both
+mealtimes, which caused every hungry day in the stress runs (about 4,200
+person-days a year in a 120-household town). Everyone in the settlement now comes
+home to eat. In famine runs the first deaths moved from day 199 to day 220.
+
+**Decisions (user, 1 December 2026):**
+
+- **Hiring: day labour plus servants** (option B of three).
+- **Wages are paid in the setting's money, never food,** unless the agreement for
+  a day's task was itself for food or other goods (the existing work-for-food rule,
+  `desperate-1`). **Servants are fed by their masters.**
+- **Those who cannot work** are provided for by kin, with a supplement from the
+  steward's stores. If that is not enough, they may go to an almshouse, if one has
+  room.
+
+**Profile `labour-1`** (opt-in: `rules.labour = "labour-1"`; without it nothing
+changes). Code in `runtime/labour.py`, numbers in `data/labour.json`.
+
+- **The hiring call**, each morning at 06:00. Adults whose own work stood idle for
+  3 or more hours the day before offer a day's work, those from households with
+  under 20 days of food first. Households already foraging because they are short
+  keep foraging for themselves. Officers, children and elders never seek work.
+- **Who hires:** a household whose outstanding work (ripe crops to bring in,
+  tending due so far, sowing with seed in hand, and its own building projects)
+  would take its own farmers more than 3 days. It takes up to 4 labourers a day,
+  only while it holds the cash to pay them. Labourers work 08:00 to 16:00 in the
+  employer's fields and projects with the employer's tools, and go home when the
+  work runs out.
+- **Wages:** 6 kg of barley's worth a day, 8 kg at harvest, paid at day's end in
+  money, pro rata for the hours worked. Fractions of a coin carry over to the next
+  payment. Wages not covered stay owed.
+- **Servants:** each comfortable household keeps 1 and each wealthy household 2,
+  taken monthly from unmarried adults of poor households that keep at least one
+  other able adult at home. A servant eats at the master's table and works the
+  master's fields and projects, or gathers for the household. Wages are 1.5 kg of
+  barley's worth a day, paid in money every 91 days. A servant who cannot be paid
+  is let go.
+- **Care,** weekly, for households with no adult able to work and under 12 days
+  of food. Kin give what they can while keeping 20 days of their own. The steward's
+  commons store tops up the rest to 12 days, giving food that keeps. If they still
+  hold under 5 days and an almshouse has room (12 places), they move in, and the
+  treasury buys their food at published prices from households with over 40 days.
+
+**Numbers Claude set, for review:** the wage figures (the wage decision is
+still open), 3 idle hours, 20 days, 3 days of outstanding work, 4 labourers, the
+servant quota, wage and quarter day, unmarried servants from households that keep
+another worker, 12 days of care, 5 days for the almshouse, and the treasury
+paying for the almshouse.
+
+**Results** (one year, ordinary harvest, compared with the same settlement without
+the profile; all runs conserve every stock):
+
+| Settlement | Poor households: days under 5 days of food | Households over 10% of days short | Bad debts | Poor households' money at year end (median) |
+| --- | --- | --- | --- | --- |
+| Hamlet, 20 households | 26.6% → 13.0% | 7 → 3 of 20 | 4 → 2 | 0 → 8 farthings |
+| Village, 64 households | 21.2% → 6.5% | 10 → 5 of 64 | 9 → 3 | 0 → 13 farthings |
+| Town, 124 households | 17.5% → 2.7% | 24 → 7 of 124 | 23 → 4 | 0 → 320 farthings |
+| Town, 266 households | 9.6% → 2.2% | 29 → 9 of 266 | 23 → 5 | 0 → 233 farthings |
+| Town, 313 households | 10.1% → 1.8% | 35 → 11 of 313 | 31 → 10 | 0 → 343 farthings |
+
+- In a year at 70% harvest (124 households), poor households' short days fall from
+  34.9% to 13.4% and bad debts from 63 to 29, but 15 people become weak from hunger
+  (none without the profile).
+- In a 40% famine the results are mixed across four seeds: two are better, two
+  worse. On seed 7 there are 18 deaths instead of 13, and 150 people become weak
+  instead of 13. The extra hunger falls mostly on modest households whose adults
+  have already gone weak. This is open for investigation.
+- Not yet met: the provisional target of no household short on more than 10% of
+  days. 7 of 124 households still are, mostly elders and large poor families.
+  Elders' homes that fall into disrepair spoil food twice as fast, and nobody
+  repairs them yet.
+- Day labour moves about 39,000 kg of barley's worth in wages a year in the
+  124-household town. The wealthy still keep most of their cash.
+- A year takes about 15% longer to simulate with the profile.
+
+**Direction (user, 1 December 2026):** settlements have good and bad periods, and
+going hungry from time to time was not uncommon. Hunger in bad years is acceptable.
+Relationships should shape who gets through: people who like their neighbours give
+to them. The target for C3.13 is therefore a margin in ordinary years, not the
+absence of hunger in bad ones.
+
+### Stats, skills and traits (`abilities-1`, built 1 December 2026, PROVISIONAL)
+
+Needs C2.1 to C2.3. Built in `runtime/abilities.py` with every number in
+`data/abilities.json`. **Nothing here is adopted yet.** The stat list is user
+decision U1: on 1 December 2026 the user chose to wait for ChatGPT's stat options
+(G3.3), so the eight stats below are placeholders. Every other figure was set by
+Claude to make the system work and is for the user to review; training figures
+should later come from ChatGPT's research (G1.19).
+
+- **Stats (placeholder list, 0 to 100):** strength, endurance, agility,
+  dexterity, health, wits, perception and presence.
+  - Each person has an adult *potential*: a mean of 50 with a spread of about 12,
+    a strength offset of +6 for men and -6 for women (Claude's figure), and half
+    of it inherited from the parents.
+  - Current stats follow an age curve: about 35% of potential at 5, 70% at 13,
+    full from 20, then slow decline (physical stats from 35, fine handwork from
+    50, the mind from 60).
+  - Heavy work raises strength and endurance by 6. Crafts raise dexterity by 6.
+    Hunger (3 or more hungry days in a week) lowers strength, endurance and health
+    by 5, starvation by 15, and illness lowers health by 20.
+  - Stats move one point at a time toward that target, checked weekly: gaining
+    a point takes 14 days, losing one takes 10 days (5 when hungry, 2 when
+    starving).
+- **Skills (22, 0 to 100):** farming, herding, foraging, woodcraft, thatching,
+  milling, baking, brewing, carpentry, smithing, masonry, dairying, butchery,
+  tanning, weaving, building, healing, letters, trading, persuasion, brawling
+  and stealth. Each names its governing stats and the work it is used for.
+  - **Output:** work gives `100% + 0.6% per skill point above 65 + 0.2% per
+    point of governing stats above 50`, kept between 50% and 150%. A beginner
+    with average stats works at about 61%, a master at about 121%. The reference
+    of 65 is set so that the average generated worker in their own trade works at
+    100%, as before (measured: 101% on two 120-household villages). Gathering
+    output, farm labour, hay, herding care, building labour, repairs, crafts
+    (with inputs used in proportion) and smithing time all follow it.
+  - **Learning:** the next point costs `48 hours x 1.045^skill` of practice. At
+    about 1,500 working hours a year, that is about 20 after a year, 35 after
+    three, 50 after about six and the high 70s after twenty or more.
+    Practice counts at 70% plus 0.6% per point of wits, adjusted by curiosity,
+    patience and ambition.
+  - **Disuse:** after 90 days unused, a skill loses a point every 60 days, down
+    to 60% of its best.
+  - **Children:** from 8 to 15, children practise 2 hours a day at the trade of
+    the household's most skilled working adult; a better teacher teaches faster.
+    From 6 to 12, where a teacher lives and is well, they also learn letters for
+    2 hours a day. This gives the teacher a real effect (part of C2.13).
+  - **Starting casts:** everyone from 8 has some farming and foraging, and each
+    adult has their trade's skill from years of work since 14.
+  - **Authored values:** stats, skills or traits written in a cast are kept, and
+    only missing ones are filled in.
+- **Traits (13, 0 to 100):** generosity, diligence, caution, sociability and
+  pride, plus courage, honesty, temper, ambition, piety, loyalty, curiosity and
+  patience.
+  - Children take half from the average of their parents (with noise) and half
+    from chance.
+  - At 13, each trait moves 20% of the way toward the household's grown-ups
+    (upbringing).
+  - **Used now:**
+    - Only people with honesty under 45 steal.
+    - Loyalty adds or removes up to 10 points of willingness to help kin and
+      friends.
+    - Curiosity, patience and ambition speed learning.
+    - Stealth lowers the odds of a thief being caught, and the sharpest watcher's
+      perception raises them (15 hundredths of a percent per point).
+  - **Waiting for later work:** courage and temper wait for contests (C5.1),
+    piety for faith (C2.12), and ambition's goals for C2.10.
+- **Starting values** use replayable draws keyed to the cast, so the same cast
+  always gives the same people.
+- **For the app:** `abilities.describe(world, person)` gives labelled stats,
+  skills with bands (novice to master) and traits for the household and people
+  views (E1.1, E1.2). `abilities.carry_limit_g(person)` scales the carry limit
+  by strength and endurance, ready for transport (C3.6).
+
+**What the simulation shows (stress runs, 120 households, one year, seed 7 and
+seed 5).** These were compared with the same runs before abilities-1:
+
+- Deaths, final health and population were unchanged.
+- The number of households under 5 days of food at year end rose from 21 to 22
+  (seed 7) and from 12 to 15 (seed 5).
+- Food given between households rose by about 10%.
+- In a half-harvest year (seed 7) the households under 5 days fell from 103
+  to 93.
+- Run time rose by about 10 to 30% (15.5 to 20.1 s for seed 7). The new rules
+  take about a fifth of the hourly loop.
+- Thefts drop. In a 30-household famine with half stores there were 7 thefts
+  before abilities-1 and none after, because of the honesty limit. Theft still
+  happens in the 40-household famine test.
+- Non-farming households harvest more slowly (about 85% of a farmer's pace), so
+  two Greywater test timings moved from 12 to 14 days.
+- The 30-household famine test was on a knife-edge: it had 2 deaths before
+  abilities-1 and none after. It now uses half stores, where the rules give 26
+  deaths before abilities-1 and 28 after.
+
+### Small saves and community work (1 December 2026)
+
+**Bounded logs (`logs-1`)** in `runtime/logs.py` and `data/logs.json`. An
+engineering setting, not a game rule; the numbers are Claude's, for the user to
+review.
+- Transfers, decisions, notices and crimes are kept in full for the last **7 days**.
+- Older entries fold into **monthly summaries** (30-day months): transfers by reason
+  and material (total quantity and count), decisions and other notices by kind,
+  crimes by kind and whether the thief was caught.
+- Births, deaths, marriages, new offices, defaults and crimes are kept in full for
+  good in a **chronicle**.
+- The stock ledger, lifetime decision counts and every person's state are
+  unchanged. Totals for any reason over the whole run stay available.
+- **Result:** a year of a 120-household village saves at about **1 MB instead of
+  15.6 MB**; three years about 1.5 MB; a year of a 1,258-person town about 2.4 MB.
+
+**Community work: a monthly work day and paid labourers (`workday-1`,
+`labour-hire-1`)** in `runtime/community.py` and `data/production.json`
+(`community_work`). **Adopted by the user, 1 December 2026** (monthly work day plus
+paid labourers). The day of the month, the hours, the food threshold, the hiring
+limit and the 50% line below are Claude's numbers, for the user to review.
+- **The work day:** on day 20 of each 30 (five days after the council meets) the
+  leader calls a work day if a community building is below 70% or a community
+  project is open. Each household holding at least 5 days of food sends its most
+  diligent able adult, unpaid, from 8 to 16. People building their own home are
+  excused.
+- **Paid labourers:** on other days, while a community project is open or a
+  community building has fallen below 50%, and the treasury can pay, the leader
+  hires up to 4 able adults from households with under 20 days of food (or poor
+  households). The treasury pays each in money, never food (user rule, 1 December
+  2026: wages are in the currency unless a task was agreed for goods): a
+  labourer's day wage, the published value of 6 kg of barley (1½d in the medieval
+  English setting), for the hours worked, at the end of the working day. The
+  monthly work day is unpaid. If the work is done,
+  they go back to their own work and are paid only for the hours worked.
+- **The work:** the repair already under way, then the worst community building
+  below 70%, then open community projects. A repair spends the building's yearly
+  upkeep materials and labour in proportion to the condition restored, like a home
+  repair: the treasury buys what it lacks, and the worker gathers what can be
+  gathered (paid in labour time). A building the handyman was queued for but hasn't
+  begun can be taken over.
+- If no one can supply a material, the building can't be repaired; the leader
+  records why and tries again a month later.
+
+**Lime, gravel and lead (`local-supply-1`). User decision, 1 December 2026:**
+local work for lime and gravel, the trader for lead. The figures are Claude's, for
+the user and research (G1.4, G1.6) to review.
+- **Gravel** is dug like stone or earth, with a spade: about 250 kg an hour.
+- **Lime** is burned in a kiln from gathered stone and brushwood: about 1.8 kg of
+  stone and 1 kg of brushwood per kg of lime, plus 3 minutes of kiln work per kg.
+  Whoever needs lime gathers the inputs and burns it, paying in labour time.
+- **Lead** comes only from outside: the trader brings 5 kg a visit (more for larger
+  places), and while the trader is there the treasury buys what community repairs
+  need, as far as it can pay.
+
+**Results (stress runs, seed 7, with all of the above):**
+- 120 households, 1 year: all 33 community buildings kept up, averaging 71% at the
+  end of the year (before: 31 of 33 fell to 1%).
+- 120 households, 3 years: average 72%, none below 50%. Before this change the
+  3-year run crashed (see Fixed).
+- 1,258-person town, 1 year: 52 community buildings averaging 71%, none below 50%;
+  its council's dairy and pigsty were built.
+- 15-household hamlet, 2 years: 7 community buildings averaging 76%.
+- Projects: before, four council projects stalled all year. Now approved projects
+  finish, but in the 120-household village the council started none this year:
+  it deferred them because the treasury couldn't pay.
+- Food: an ordinary year has 13 deaths before and after. A famine year (half
+  harvest, no trader) has 309 deaths against 299 before, about 3% more; the work
+  day and lime burning take some labour from food. In a harder famine (no
+  harvest, 30 households) the first deaths now come between day 240 and 280
+  rather than before day 200.
+- A 1,258-person town runs a year in about 60 to 67 s.
+
+**Fixed:** at the weekly market, a purchase too small to count as food (a gram of
+milk) wasn't credited to its seller, so the stall's books drifted by a gram and a
+later market crashed. This crashed every three-year run of the 120-household
+village.
+
+**Known gaps:**
+- The treasury is small: market tolls and fines only. Council building projects
+  are often deferred for want of money.
+- Community buildings still have no effect when run down.
+- The work day doesn't yet weigh food against upkeep in a famine beyond the 5-day
+  rule.
 ### Cooked meals (`cook-split-1`, user, 1 December 2026)
 
 `runtime/cooking.py` and `data/cooking.json`. Asked for by the user: food parts were
@@ -609,6 +934,8 @@ then asked for the split above (`cook-split-1`). The other profiles,
 `cook-half-1` (every staple at half value raw) and `cook-variety-1` (energy
 unchanged), are kept for comparison. Worlds and saves built without a profile keep
 **`raw-1`**, the old rule, and behave exactly as before.
+A world opts in through its cast's rules (`"rules": {"cooking": "cook-split-1"}`),
+or `tools/stress_people.py --cooking cook-split-1`.
 
 **Hearth meals.** At each mealtime, if the household has fuel and someone able to
 cook is at home, the staples the meal uses, and any vegetables, go into one pot.
