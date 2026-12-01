@@ -9,6 +9,7 @@ The engine decides; nothing here is chosen by AI or by chance.
 """
 import copy
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import materials
@@ -25,7 +26,9 @@ def _json(name):
     return json.loads((DATA / name).read_text(encoding='utf-8'))
 
 
+@lru_cache(maxsize=1)
 def jobs():
+    """Occupations and routine, shared and read-only."""
     return _json('jobs.json')
 
 
@@ -57,6 +60,9 @@ def build(cast=None):
                 'harvest_needed': plan['labour_seconds']['harvest'], 'harvest_worked': 0,
                 'sow_needed': plan['labour_seconds']['sow'], 'sow_worked': 0}
     w['stocks']['trader'] = {}
+    w['trader_scale'] = cast.get('trader_scale', 1)
+    # Scenario conditions for stress tests and campaigns (defaults: an ordinary year).
+    w['conditions'] = {'harvest_percent': 100, 'trader': True, **cast.get('conditions', {})}
     for pid, p in cast['people'].items():
         w['people'][pid] = {**copy.deepcopy(p), 'alive': True, 'location': w['households'][p['household']]['home'],
                             'health': 'well', 'days_starving': 0, 'days_ill_starving': 0, 'recovery_days': 0,
@@ -115,7 +121,7 @@ def daily_need(w, household):
 
 def food_kcal(w, account):
     return sum(materials.kcal(m, q) for m, q in w['stocks'][account].items()
-               if q and 'food' in materials.model()['materials'][m])
+               if q and 'food' in materials.data()['materials'][m])
 
 
 def food_days_x10(w, household):
@@ -168,7 +174,7 @@ def _work(w, person, hour, routine):
     if work is None:
         p['location'] = job['workplace'] if job['workplace'] != 'home' else home
         return
-    spec = materials.model()['gathering'][work]
+    spec = materials.data()['gathering'][work]
     if any(w['stocks'][p['household']].get(tool, 0) < 1 for tool in spec['tools']):
         p['location'] = home
         return
@@ -205,7 +211,7 @@ def _farm(w, person, seconds):
         if f['harvest_worked'] >= f['harvest_needed']:
             plan = materials.crop_plan(f['crop'], f['area_m2'])
             care = max(25, min(100, f['tended'] * 100 // f['tend_needed']))
-            crop = plan['harvest_g'] * care // 100
+            crop = plan['harvest_g'] * care // 100 * w['conditions']['harvest_percent'] // 100
             _produce(w, household, plan['seed'], crop)
             f.update(state='empty', harvest_worked=0, tended=0, sow_worked=0)
             _record(w, person, f'harvested {materials.display(plan["seed"], crop)} of {f["crop"]}',
@@ -233,10 +239,11 @@ def _farm(w, person, seconds):
 
 def _trader(w):
     """The travelling trader buys surplus building materials for grain at the published values."""
-    spec = materials.model()['trader']
-    values = materials.model()['value_in_barley']['per_kg']
-    _produce(w, 'trader', 'barley', spec['grain_brought_g'])
-    wants = dict(spec['buys_up_to_g'])  # the market town's demand this visit is finite
+    spec = materials.data()['trader']
+    values = materials.data()['value_in_barley']['per_kg']
+    scale = w.get('trader_scale', 1)  # a larger settlement draws a proportionally larger market
+    _produce(w, 'trader', 'barley', spec['grain_brought_g'] * scale)
+    wants = {m: q * scale for m, q in spec['buys_up_to_g'].items()}  # finite demand each visit
     for household in sorted((h for h in w['households'] if w['households'][h]['auto'] and living(w, h)),
                             key=lambda h: food_days_x10(w, h)):
         credit, sold = 0, {}
@@ -267,6 +274,31 @@ def _trader(w):
     for material, q in list(w['stocks']['trader'].items()):
         if q:
             _consume(w, 'trader', material, q)  # the trader leaves with goods and unsold grain
+
+
+def _steward_care(w, household, asker, need):
+    """Rule community-care-1: when kin and friends don't help, the steward gives a day of food
+    from the steward's household if it holds over 10 days. A duty, not generosity."""
+    stewards = [p for p, v in w['people'].items() if v['alive'] and v['job'] == 'steward']
+    if not stewards:
+        return False
+    steward = stewards[0]
+    source = w['people'][steward]['household']
+    if source == household or food_days_x10(w, source) < 100:
+        _record(w, steward, 'could not give relief', 'community-care-1: ' +
+                ('the steward\'s own household' if source == household else 'holds under 10 days of food'), to=household)
+        return False
+    remaining = need
+    for material in materials.foods(w['stocks'][source]):
+        if remaining <= 0:
+            break
+        grams = min(w['stocks'][source][material], materials.grams_for_kcal(material, remaining))
+        _move(w, source, household, material, grams, f'{w["people"][steward]["name"]} gives relief')
+        remaining -= materials.kcal(material, grams)
+    w['affinity'][asker][steward] = min(100, w['affinity'][asker].get(steward, 0) + 5)
+    _record(w, steward, 'gave relief', f'community-care-1: no kin or friend helped {w["people"][asker]["name"]}; '
+            'the steward holds over 10 days of food', to=household)
+    return True
 
 
 def _morning(w):
@@ -325,6 +357,8 @@ def _morning(w):
                     f'{rule}: ' + ('holds under 5 days of food' if not spare else f'willingness {willing} under 60'), to=household)
             w['affinity'][asker][giver] = max(-100, w['affinity'][asker].get(giver, 0) - 3)
         if not helped:
+            helped = _steward_care(w, household, asker, need)
+        if not helped:
             h['forage_today'] = True
             _record(w, asker, 'household forages today', f'{rule}: under a day of food and no help found')
 
@@ -341,8 +375,8 @@ def _regrow(w):
 
 def _day_end(w):
     """Health after a day of eating (adopted hunger and starvation steps, with warnings)."""
-    s = materials.model()['starvation']
-    weak_after = materials.model()['hunger']['weak_after_days']
+    s = materials.data()['starvation']
+    weak_after = materials.data()['hunger']['weak_after_days']
     for person, p in w['people'].items():
         if not p['alive'] or p['player']:
             continue
@@ -384,8 +418,9 @@ def _hour(w):
         _regrow(w)
         _ripen(w)
         _morning(w)
-    spec = materials.model()['trader']
-    if hour == spec['arrives_hour'] and (w['seconds'] // DAY) % spec['every_days'] == spec['every_days'] - 1:
+    spec = materials.data()['trader']
+    if (w['conditions']['trader'] and hour == spec['arrives_hour']
+            and (w['seconds'] // DAY) % spec['every_days'] == spec['every_days'] - 1):
         _trader(w)
     for household, h in w['households'].items():
         if h['auto'] and hour in routine['meals']:

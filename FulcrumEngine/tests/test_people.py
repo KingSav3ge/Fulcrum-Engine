@@ -1,5 +1,6 @@
 """Phase 2 of the living world: people with families, jobs, routines and their own supplies."""
 import _engine_path  # noqa: F401  (puts FulcrumEngine/runtime on the import path)
+import collections
 import copy
 import json
 import unittest
@@ -106,3 +107,42 @@ class PeopleModelTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class GeneratedSettlementTests(unittest.TestCase):
+    def test_generation_is_seeded_sized_and_well_formed(self):
+        import settlement_gen
+        a, b = settlement_gen.generate(3, 40), settlement_gen.generate(3, 40)
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, settlement_gen.generate(4, 40))
+        self.assertEqual(len(a['households']), 40)
+        self.assertGreater(len(a['people']), 80)
+        self.assertEqual(sum(p['job'] == 'steward' for p in a['people'].values()), 1)
+        w = people.build(a)
+        for pid, p in w['people'].items():
+            for tool in settlement_gen.TOOLS[p['job']]:
+                self.assertGreaterEqual(w['stocks'][p['household']].get(tool, 0), 1)
+        lone_elders = [p for p, v in w['people'].items() if v['age'] >= 60 and not w['kin'][p] and not w['affinity'][p]]
+        self.assertEqual(lone_elders, [], 'every elder has kin or friends')
+
+    def test_a_hundred_households_live_a_year_without_deaths(self):
+        import settlement_gen
+        w = people.build(settlement_gen.generate(7, 100))
+        people.advance(w, 365 * DAY)
+        self.assertTrue(all(p['alive'] for p in w['people'].values()))
+        people.validate(w)
+
+    def test_famine_kills_with_warnings_and_the_steward_runs_out(self):
+        import settlement_gen
+        cast = settlement_gen.generate(5, 30)
+        cast['conditions'] = {'harvest_percent': 0, 'trader': False}
+        w = people.build(cast)
+        people.advance(w, 200 * DAY)
+        kinds = collections.Counter(n['kind'] for n in w['notices'])
+        self.assertGreater(kinds['death'], 0)
+        warned = {n['about']: n['at'] for n in w['notices'] if n['kind'] == 'death_warning'}
+        for n in w['notices']:
+            if n['kind'] == 'death':
+                self.assertLess(warned[n['about']], n['at'], 'every death was warned of first')
+        self.assertLessEqual(kinds['death'], kinds['ill'])
+        people.validate(w)

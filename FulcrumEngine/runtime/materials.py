@@ -26,6 +26,11 @@ def model():
     return copy.deepcopy(_load())
 
 
+def data():
+    """The validated material model, shared and read-only: never modify it."""
+    return _load()
+
+
 def _int(value, name, *, allow_none=False):
     if value is None and allow_none:
         return

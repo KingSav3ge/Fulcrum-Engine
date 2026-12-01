@@ -1,0 +1,163 @@
+"""Seeded settlement generator for the people model.
+
+Builds a cast of any size with realistic pre-industrial households: couples with
+children, extended families with an elder, single adults, widowed elders,
+siblings sharing a home. It also creates married-out kin links between households,
+friendships and rivalries, a job mix, the tools each job needs, stored food and
+fields sized to need. The same seed always gives the same settlement. Generation
+uses its own seeded random source; play-time contests use chance.py.
+"""
+import random
+
+import materials
+
+GIVEN_F = ['Ada', 'Agnes', 'Alys', 'Beatrix', 'Cecily', 'Edith', 'Elin', 'Emma', 'Hawise', 'Isabel', 'Joan',
+           'Juliana', 'Mabel', 'Margery', 'Matilda', 'Maud', 'Mira', 'Nell', 'Petronel', 'Rose', 'Sela', 'Sybil',
+           'Wenna', 'Avice', 'Christina', 'Denise', 'Ellen', 'Gunnora', 'Idonea', 'Lettice']
+GIVEN_M = ['Adam', 'Alan', 'Bram', 'Colin', 'Edmund', 'Geoffrey', 'Gilbert', 'Hamon', 'Henry', 'Hugh', 'Jory',
+           'John', 'Martin', 'Nicholas', 'Oren', 'Osbert', 'Pip', 'Ralph', 'Reginald', 'Robert', 'Roger', 'Simon',
+           'Tam', 'Thomas', 'Walter', 'William', 'Wulfric', 'Elias', 'Fulk', 'Lambert']
+SURNAMES = ['Ash', 'Brook', 'Cotter', 'Dale', 'Fenn', 'Ford', 'Green', 'Hayward', 'Hill', 'Holt', 'Lane', 'Marsh',
+            'Mill', 'Moor', 'Reed', 'Rowe', 'Shaw', 'Thatcher', 'Wade', 'Well', 'Wood', 'Wright', 'Croft', 'Hythe',
+            'Lea', 'Stone', 'Thorn', 'Warren', 'Weald', 'Yew']
+SHAPES = [('nuclear', 55), ('extended', 15), ('single', 10), ('widowed', 8), ('siblings', 7), ('old_couple', 5)]
+ADULT_JOBS = [('farmer', 55), ('woodcutter', 10), ('forager', 12), ('hurdler', 8), ('thatcher', 8), ('farmer', 7)]
+TOOLS = {'farmer': ['spade', 'sickle'], 'woodcutter': ['axe'], 'hurdler': ['billhook'], 'thatcher': ['sickle'],
+         'forager': ['knife'], 'steward': [], 'elder': [], 'child': []}
+CYCLE_KCAL_PER_100M2 = None
+
+
+def _pick(rng, weighted):
+    total = sum(w for _, w in weighted)
+    point = rng.randrange(total)
+    for value, weight in weighted:
+        if point < weight:
+            return value
+        point -= weight
+    return weighted[-1][0]
+
+
+def _need(age, job):
+    if age < 5:
+        return 'small_child'
+    if age < 13:
+        return 'child'
+    if age >= 60:
+        return 'elder'
+    return 'adult_heavy' if job in ('woodcutter', 'hurdler') else 'adult'
+
+
+def _traits(rng):
+    return {t: max(0, min(100, int(rng.gauss(50, 18)))) for t in
+            ('generosity', 'diligence', 'caution', 'sociability', 'pride')}
+
+
+def generate(seed, households, *, name=None):
+    """A cast for people.build() with about `households` homes."""
+    assert type(households) is int and households >= 1
+    rng = random.Random(f'fulcrum-settlement:{seed}')
+    cast = {'schema_version': 1, 'id': f'generated:{seed}:{households}', 'name': name or f'Settlement {seed}',
+            'status': 'generated fictional cast', 'areas': {}, 'households': {}, 'people': {}, 'kin': [],
+            'affinity': [], 'fields': {}}
+    count = 0
+
+    def person(hid, sex, age, job=None):
+        nonlocal count
+        count += 1
+        pid = f'p{count}'
+        given = rng.choice(GIVEN_F if sex == 'f' else GIVEN_M)
+        if job is None:
+            job = 'child' if age < 13 else 'elder' if age >= 65 else _pick(rng, ADULT_JOBS)
+        cast['people'][pid] = {'name': f'{given} {cast["households"][hid]["surname"]}', 'age': age, 'sex': sex,
+                               'job': job, 'need': _need(age, job), 'traits': _traits(rng), 'household': hid}
+        return pid
+
+    for n in range(households):
+        hid = f'h{n + 1}'
+        surname = rng.choice(SURNAMES)
+        cast['households'][hid] = {'name': f'the {surname} household', 'home': 'village', 'surname': surname, 'stock': {}}
+        shape = _pick(rng, SHAPES)
+        members = []
+        if shape in ('nuclear', 'extended'):
+            a = rng.randint(20, 45)
+            husband, wife = person(hid, 'm', a + rng.randint(0, 6)), person(hid, 'f', a)
+            cast['kin'].append([husband, wife, 'spouse'])
+            members += [husband, wife]
+            children = [person(hid, rng.choice('mf'), rng.randint(0, min(16, a - 18))) for _ in range(rng.choice([0, 1, 2, 2, 3, 3, 4, 5]))]
+            for c in children:
+                cast['kin'] += [[husband, c, 'parent'], [wife, c, 'parent']]
+            for i, c in enumerate(children):
+                cast['kin'] += [[c, d, 'sibling'] for d in children[i + 1:]]
+            members += children
+            if shape == 'extended':
+                elder = person(hid, rng.choice('mf'), rng.randint(62, 80))
+                cast['kin'].append([elder, rng.choice([husband, wife]), 'parent'])
+                members.append(elder)
+        elif shape == 'single':
+            members.append(person(hid, rng.choice('mf'), rng.randint(18, 60)))
+        elif shape == 'widowed':
+            members.append(person(hid, rng.choice('mf'), rng.randint(60, 82)))
+        elif shape == 'siblings':
+            a, b = person(hid, rng.choice('mf'), rng.randint(16, 40)), person(hid, rng.choice('mf'), rng.randint(16, 40))
+            cast['kin'].append([a, b, 'sibling'])
+            members += [a, b]
+        else:
+            a, b = person(hid, 'm', rng.randint(60, 75)), person(hid, 'f', rng.randint(58, 72))
+            cast['kin'].append([a, b, 'spouse'])
+            members += [a, b]
+        cast['households'][hid]['members'] = members
+    # One steward: the most cautious adult of middle age.
+    adults = [p for p, v in cast['people'].items() if 30 <= v['age'] < 60]
+    if adults:
+        steward = max(adults, key=lambda p: cast['people'][p]['traits']['caution'])
+        cast['people'][steward]['job'] = 'steward'
+        cast['people'][steward]['need'] = 'adult'
+    # Married-out kin: siblings living in other households.
+    grown = [p for p, v in cast['people'].items() if 18 <= v['age'] < 60]
+    for _ in range(len(cast['households']) // 3):
+        a, b = rng.sample(grown, 2) if len(grown) >= 2 else (None, None)
+        if a and cast['people'][a]['household'] != cast['people'][b]['household']:
+            cast['kin'].append([a, b, 'sibling'])
+    # Elders living apart have a grown child in another household.
+    for p, v in cast['people'].items():
+        if v['age'] >= 60:
+            elsewhere = [q for q in grown if cast['people'][q]['household'] != v['household']
+                         and 18 <= v['age'] - cast['people'][q]['age'] <= 45]
+            if elsewhere:
+                cast['kin'].append([p, rng.choice(elsewhere), 'parent'])
+    # Friendships and rivalries between everyone over 16.
+    seen = set()
+    social = [p for p, v in cast['people'].items() if v['age'] >= 16]
+    for p in social:
+        grown_pool = social
+        for _ in range(rng.randint(2, 4)):
+            q = rng.choice(grown_pool)
+            key = tuple(sorted((p, q)))
+            if q != p and key not in seen:
+                seen.add(key)
+                cast['affinity'].append([p, q, rng.randint(20, 70)])
+        if rng.random() < 0.25:
+            q = rng.choice(grown_pool)
+            key = tuple(sorted((p, q)))
+            if q != p and key not in seen:
+                seen.add(key)
+                cast['affinity'].append([p, q, -rng.randint(10, 40)])
+    # Stores, tools and fields sized to each household.
+    cycle_kcal = materials.crop_plan('barley', 100)['harvest_g'] * materials.data()['materials']['barley']['food']['kcal_per_kg'] // 1000
+    for hid, h in cast['households'].items():
+        need = sum(materials.daily_need(cast['people'][p]['need']) for p in h['members'])
+        h['stock']['barley'] = materials.grams_for_kcal('barley', need * rng.randint(30, 60))
+        for p in h['members']:
+            for tool in TOOLS[cast['people'][p]['job']]:
+                h['stock'][tool] = h['stock'].get(tool, 0) + 1
+        if any(cast['people'][p]['job'] == 'farmer' for p in h['members']):
+            area = -(-need * 30 * 13 // 10 * 100 // cycle_kcal // 50) * 50
+            cast['fields'][hid] = [{'area_m2': area, 'crop': 'barley', 'sown_day': -rng.randint(0, 29)}]
+        del h['members'], h['surname']
+    people_n = len(cast['people'])
+    cast['areas'] = {'village': {'forage_g': 0}, 'commons': {'forage_g': 0},
+                     'woods': {'forage_g': 6000 * people_n, 'regrow_g_per_day': 300 * people_n},
+                     'reedbed': {'forage_g': 1500 * people_n, 'regrow_g_per_day': 80 * people_n},
+                     'fields': {'forage_g': 2000 * people_n, 'regrow_g_per_day': 100 * people_n}}
+    cast['trader_scale'] = max(1, people_n // 11)
+    return cast
