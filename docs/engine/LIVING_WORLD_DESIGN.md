@@ -667,3 +667,9 @@ the profile; all runs conserve every stock):
 - Day labour moves about 39,000 kg of barley's worth in wages a year in the
   124-household town. The wealthy still keep most of their cash.
 - A year takes about 15% longer to simulate with the profile.
+
+**Direction (user, 1 December 2026):** settlements have good and bad periods, and
+going hungry from time to time was not uncommon. Hunger in bad years is acceptable.
+Relationships should shape who gets through: people who like their neighbours give
+to them. The target for C3.13 is therefore a margin in ordinary years, not the
+absence of hunger in bad ones.
