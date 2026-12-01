@@ -1,0 +1,194 @@
+"""Fulcrum material model: real units, food energy, recipes, gathering and crops.
+
+All quantities are whole numbers in base units (grams, pieces, millilitres), so
+the Core's exact stock conservation holds. Values come from data/materials.json
+(adopted authored approximations; see docs/engine/LIVING_WORLD_DESIGN.md).
+This module only computes; it never changes a world.
+"""
+import copy
+import json
+from functools import lru_cache
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parents[1] / 'data' / 'materials.json'
+KINDS = {'mass', 'count', 'volume'}
+
+
+@lru_cache(maxsize=1)
+def _load():
+    data = json.loads(DATA.read_text(encoding='utf-8'))
+    validate(data)
+    return data
+
+
+def model():
+    """A copy of the validated material model."""
+    return copy.deepcopy(_load())
+
+
+def _int(value, name, *, allow_none=False):
+    if value is None and allow_none:
+        return
+    assert type(value) is int and value >= 0, f'{name} must be a whole number of base units'
+
+
+def validate(data):
+    assert data['schema_version'] == 1 and data['base_units'] == {'mass': 'g', 'count': 'piece', 'volume': 'ml'}
+    materials = data['materials']
+    for key, m in materials.items():
+        assert m['kind'] in KINDS, key
+        if 'food' in m:
+            assert m['kind'] == 'mass'
+            _int(m['food']['kcal_per_kg'], key + ' kcal')
+        if m.get('item'):
+            assert m['kind'] == 'count' and key in data['items'], key
+    for key, value in data['daily_need_kcal'].items():
+        _int(value, key)
+        assert value > 0
+    assert data['meals_per_day'] >= 1
+    h = data['hunger']
+    assert 0 < h['weak_below'] < h['hungry_below'] < h['fed_at_least'] <= 100
+    for key, value in data['starvation'].items():
+        _int(value, key)
+    for key, s in data['structures'].items():
+        for material, grams in s['materials_g'].items():
+            assert material in materials and materials[material]['kind'] == 'mass', (key, material)
+            _int(grams, key + ' ' + material)
+        _int(s['labour_seconds'], key + ' labour')
+        assert all(tool in data['items'] for tool in s['tools']), key
+    for key, g in data['gathering'].items():
+        assert g['output'] in materials and (g.get('input') is None or g['input'] in materials), key
+        _int(g['real_g_per_hour'], key)
+        _int(g['play_g_per_hour'], key)
+        assert all(tool in data['items'] for tool in g['tools']), key
+    for key, item in data['items'].items():
+        assert key in materials and materials[key].get('item'), key
+        for material, grams in item['materials_g'].items():
+            assert material in materials, (key, material)
+            _int(grams, key + ' ' + material)
+        _int(item['wear_hours'], key + ' wear', allow_none=True)
+    for key, c in data['crops'].items():
+        assert c['seed'] in materials and 'food' in materials[c['seed']], key
+        for field in ('seed_g_per_100m2', 'real_days', 'play_days', 'real_yield_x', 'play_yield_x'):
+            _int(c[field], key + ' ' + field)
+        for value in c['labour_seconds_per_100m2'].values():
+            _int(value, key + ' labour')
+    _int(data['carry_limit_g_per_person'], 'carry limit')
+
+
+# ---------------------------------------------------------------- food
+
+def kcal(material, grams):
+    """Energy in whole kcal for grams of a food."""
+    food = _load()['materials'][material]['food']
+    return grams * food['kcal_per_kg'] // 1000
+
+
+def grams_for_kcal(material, energy):
+    """The fewest whole grams of a food that supply at least `energy` kcal."""
+    per_kg = _load()['materials'][material]['food']['kcal_per_kg']
+    return -(-energy * 1000 // per_kg)
+
+
+def daily_need(category):
+    return _load()['daily_need_kcal'][category]
+
+
+def meal_need(category):
+    """One meal's share of the day's need, in kcal (rounded up)."""
+    data = _load()
+    return -(-data['daily_need_kcal'][category] // data['meals_per_day'])
+
+
+def foods(stock):
+    """Food materials present in a stock, in data order."""
+    materials = _load()['materials']
+    return [m for m in materials if 'food' in materials[m] and stock.get(m, 0) > 0]
+
+
+def serve_meal(stock, categories, *, order=None):
+    """Plan one meal from a stock for people of the given need categories.
+
+    Returns {'consumed': {material: grams}, 'received_kcal': [per person],
+    'needed_kcal': [per person]}. Eats exactly the grams needed: a small household
+    never consumes a whole sack. When food is short, everyone present gets the same
+    fraction of their need. Does not change `stock`.
+    """
+    needed = [meal_need(c) for c in categories]
+    total_need = sum(needed)
+    available = {m: stock[m] for m in (order or foods(stock)) if stock.get(m, 0) > 0}
+    consumed, energy = {}, 0
+    for material, grams in available.items():
+        if energy >= total_need:
+            break
+        take = min(grams, grams_for_kcal(material, total_need - energy))
+        if take:
+            consumed[material] = take
+            energy += kcal(material, take)
+    energy = min(energy, total_need)
+    received = [energy * n // total_need if total_need else 0 for n in needed]
+    return {'consumed': consumed, 'received_kcal': received, 'needed_kcal': needed}
+
+
+def day_status(received_kcal, needed_kcal):
+    """'fed', 'underfed', 'hungry' or 'starving' for one day's intake."""
+    h = _load()['hunger']
+    percent = 100 * received_kcal // needed_kcal if needed_kcal else 100
+    if percent >= h['fed_at_least']:
+        return 'fed'
+    if percent >= h['hungry_below']:
+        return 'underfed'
+    if percent >= h['weak_below']:
+        return 'hungry'
+    return 'starving'
+
+
+# ---------------------------------------------------------------- building, gathering, crops
+
+def structure(key):
+    return copy.deepcopy(_load()['structures'][key])
+
+
+def item(key):
+    return copy.deepcopy(_load()['items'][key])
+
+
+def missing_for(key, stock, *, kind='structure'):
+    """What a stock lacks to build a structure or make an item: {material: grams or pieces}."""
+    recipe = structure(key) if kind == 'structure' else item(key)
+    lacking = {m: g - stock.get(m, 0) for m, g in recipe['materials_g'].items() if stock.get(m, 0) < g}
+    for tool in recipe.get('tools', []):
+        if stock.get(tool, 0) < 1:
+            lacking[tool] = 1
+    return lacking
+
+
+def gather_yield(work, seconds, *, play=True):
+    """Whole grams produced by `seconds` of a gathering job."""
+    g = _load()['gathering'][work]
+    rate = g['play_g_per_hour' if play else 'real_g_per_hour']
+    return rate * seconds // 3600
+
+
+def crop_plan(crop, area_m2, *, play=True):
+    """Seed, harvest, growing time and labour for a crop on an area."""
+    c = _load()['crops'][crop]
+    seed = c['seed_g_per_100m2'] * area_m2 // 100
+    return {'crop': crop, 'area_m2': area_m2, 'seed': c['seed'], 'seed_g': seed,
+            'harvest_g': seed * c['play_yield_x' if play else 'real_yield_x'],
+            'grow_seconds': c['play_days' if play else 'real_days'] * 86400,
+            'labour_seconds': {k: v * area_m2 // 100 for k, v in c['labour_seconds_per_100m2'].items()}}
+
+
+def display(material, quantity):
+    """A readable amount: '1.4 kg', '2 t', '3 pieces', '0.5 l'."""
+    kind = _load()['materials'][material]['kind']
+    if kind == 'count':
+        return f'{quantity} piece' + ('' if quantity == 1 else 's')
+    if kind == 'volume':
+        return f'{quantity / 1000:g} l' if quantity >= 1000 else f'{quantity} ml'
+    if quantity >= 1_000_000:
+        return f'{quantity / 1_000_000:.3g} t'
+    if quantity >= 1000:
+        return f'{quantity / 1000:.3g} kg'
+    return f'{quantity} g'

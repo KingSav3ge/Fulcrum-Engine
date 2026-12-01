@@ -1,0 +1,103 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-jobs-1",
+ "status": "authored fictional occupations for the living-world model",
+ "jobs": {
+  "steward": {
+   "label": "steward of the commons",
+   "work": null,
+   "duty": "steward",
+   "hours": [
+    8,
+    12
+   ],
+   "workplace": "commons",
+   "tools": []
+  },
+  "woodcutter": {
+   "label": "woodcutter",
+   "work": "fell_timber",
+   "hours": [
+    8,
+    14
+   ],
+   "workplace": "woods",
+   "tools": [
+    "axe"
+   ]
+  },
+  "thatcher": {
+   "label": "thatcher and reed-cutter",
+   "work": "cut_thatch",
+   "hours": [
+    8,
+    13
+   ],
+   "workplace": "reedbed",
+   "tools": [
+    "sickle"
+   ]
+  },
+  "hurdler": {
+   "label": "hurdle-maker",
+   "work": "cut_wattle",
+   "hours": [
+    8,
+    13
+   ],
+   "workplace": "woods",
+   "tools": [
+    "billhook"
+   ]
+  },
+  "farmer": {
+   "label": "farmer",
+   "work": "farm",
+   "hours": [
+    7,
+    12
+   ],
+   "workplace": "fields",
+   "tools": [],
+   "note": "sows, tends and harvests the household fields; forages when there is no field work"
+  },
+  "forager": {
+   "label": "forager",
+   "work": "forage",
+   "hours": [
+    7,
+    13
+   ],
+   "workplace": "woods",
+   "tools": []
+  },
+  "elder": {
+   "label": "elder (light work at home)",
+   "work": null,
+   "hours": [],
+   "workplace": "home",
+   "tools": []
+  },
+  "child": {
+   "label": "child",
+   "work": null,
+   "hours": [],
+   "workplace": "home",
+   "tools": []
+  }
+ },
+ "routine": {
+  "sleep": [
+   22,
+   6
+  ],
+  "meals": [
+   7,
+   18
+  ],
+  "social": [
+   18,
+   21
+  ]
+ }
+}

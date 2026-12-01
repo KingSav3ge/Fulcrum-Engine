@@ -1,0 +1,108 @@
+"""Phase 2 of the living world: people with families, jobs, routines and their own supplies."""
+import _engine_path  # noqa: F401  (puts FulcrumEngine/runtime on the import path)
+import copy
+import json
+import unittest
+
+import materials
+import people
+
+DAY = 86400
+
+
+class PeopleModelTests(unittest.TestCase):
+    def test_cast_builds_with_two_way_family_links_and_conserved_stock(self):
+        w = people.build()
+        self.assertEqual(len(w['people']), 11)
+        self.assertEqual(w['kin']['oren']['nell'], 'parent')
+        self.assertEqual(w['kin']['nell']['oren'], 'child')
+        self.assertEqual(w['kin']['nell']['pip'], 'sibling')
+        people.advance(w, 30 * DAY)
+        people.validate(w)  # every gram accounted for after a month
+
+    def test_the_same_start_lives_the_same_way(self):
+        a, b = people.build(), people.build()
+        people.advance(a, 20 * DAY)
+        people.advance(b, 20 * DAY)
+        self.assertEqual(json.dumps(a, sort_keys=True), json.dumps(b, sort_keys=True))
+
+    def test_meals_eat_real_grams_by_need(self):
+        w = people.build()
+        before = w['stocks']['oren-home']['barley']
+        people.advance(w, 8 * 3600)  # through the 07:00 meal
+        eaten = before - w['stocks']['oren-home']['barley']
+        need = sum(materials.meal_need(w['people'][p]['need']) for p in ('oren', 'sela', 'nell', 'pip'))
+        self.assertEqual(eaten, materials.grams_for_kcal('barley', need))
+        self.assertLess(w['people']['pip']['today_kcal'], w['people']['oren']['today_kcal'])
+
+    def test_jobs_produce_real_output_with_tools(self):
+        w = people.build()
+        timber = w['stocks']['oren-home']['timber']
+        people.advance(w, DAY)
+        # Oren works 08:00-14:00 felling timber at the play-scale rate.
+        self.assertEqual(w['stocks']['oren-home']['timber'] - timber, 6 * materials.gather_yield('fell_timber', 3600))
+        w2 = people.build()
+        w2['stocks']['oren-home']['axe'] = 0
+        w2['ledger']['opening']['axe'] -= 2
+        people.advance(w2, DAY)
+        self.assertEqual(w2['stocks']['oren-home']['timber'], timber, 'no axe, no timber')
+
+    def test_a_short_household_is_helped_by_an_adult_kin_or_friend(self):
+        w = people.build()
+        lost = w['stocks']['mira-home'].pop('barley') + w['stocks']['mira-home'].pop('forage')
+        w['ledger']['consumed']['barley'] = 25000
+        w['ledger']['consumed']['forage'] = 4000
+        self.assertEqual(lost, 29000)
+        people.advance(w, 7 * 3600)  # through the 06:00 decisions
+        gave = [d for d in w['decisions'] if d['decision'] == 'gave a day of food']
+        self.assertEqual(len(gave), 1)
+        self.assertGreaterEqual(w['people'][gave[0]['person']]['age'], people.ADULT_AGE)
+        self.assertGreater(w['affinity']['mira'][gave[0]['person']], 0)
+        self.assertGreaterEqual(people.food_kcal(w, 'mira-home'), people.daily_need(w, 'mira-home'))
+
+    def test_starvation_warns_then_harms_then_kills(self):
+        cast = json.loads((people.DATA / 'greywater_cast.json').read_text())
+        lone = {'schema_version': 1, 'id': 'lone', 'areas': {'commons': {'forage_g': 0}},
+                'households': {'h': {'name': 'Alone', 'home': 'commons', 'stock': {}}},
+                'people': {'kit': {**cast['people']['mira'], 'household': 'h'}}, 'kin': [], 'affinity': []}
+        w = people.build(lone)
+        people.advance(w, 30 * DAY)
+        kinds = [n['kind'] for n in w['notices']]
+        self.assertEqual(kinds, ['weak', 'ill', 'death_warning', 'death'])
+        days = [n['at'] // DAY for n in w['notices']]
+        self.assertEqual(days, [2, 5, 13, 15])
+        self.assertFalse(w['people']['kit']['alive'])
+        self.assertTrue(any(d['decision'] == 'died' for d in w['decisions']))
+
+    def test_fields_ripen_harvest_and_are_sown_again(self):
+        w = people.build()
+        people.advance(w, 12 * DAY)
+        harvests = [d for d in w['decisions'] if d['decision'].startswith('harvested')]
+        self.assertTrue(harvests)
+        people.advance(w, 30 * DAY)
+        self.assertTrue(any(d['decision'].startswith('sowed') for d in w['decisions']))
+        people.validate(w)
+
+    def test_trader_demand_is_finite_and_trade_is_conserved(self):
+        w = people.build()
+        people.advance(w, 7 * DAY)
+        trades = [d for d in w['decisions'] if d['decision'].startswith('traded')]
+        self.assertTrue(trades)
+        cap = materials.model()['trader']['buys_up_to_g']
+        bought = {}
+        for t in w['transfers']:
+            if t['to'] == 'trader':
+                bought[t['material']] = bought.get(t['material'], 0) + t['quantity']
+        for material, q in bought.items():
+            self.assertLessEqual(q, cap[material])
+        self.assertEqual(w['stocks']['trader'], {m: 0 for m in w['stocks']['trader']})
+
+    def test_greywater_reach_sustains_itself_for_half_a_year(self):
+        w = people.build()
+        people.advance(w, 180 * DAY)
+        self.assertTrue(all(p['alive'] for p in w['people'].values()))
+        self.assertTrue(all(people.food_days_x10(w, h) > 50 for h in w['households']))
+
+
+if __name__ == '__main__':
+    unittest.main()
