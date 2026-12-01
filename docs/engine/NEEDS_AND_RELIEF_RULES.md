@@ -92,6 +92,51 @@ available unchanged, so games created with it keep their original rules.
 - Withdrawing means cancelling at review: nothing is spent or lost.
 - No dice, injury or death.
 
+## R00 profile `rise-needs-3` (adopted 1 December 2026)
+
+Everything in `rise-needs-2`, plus the rules below. Earlier profiles stay
+available unchanged. The user chose the three rules; the numbers marked *set
+for the build* were chosen when implementing them and are shown on the setup
+review.
+
+### Foraging (breaks the hunger and debt deadlock; A4-G04)
+
+- **Forage at the clearing** (`forage`): with the household stores at the
+  clearing, 1 hour of work finds **1 portion** from a finite wild store of
+  **6 portions** (`wild-store`, a conserved account, not new grain).
+- Foraging is allowed while **hungry**; it is not allowed while tired or soaked.
+  It counts as work toward fatigue.
+- When the wild store is empty, the woods are foraged out.
+
+### Oren's own day (A4-G06)
+
+- Oren starts with **24 grain portions** (*set for the build*: with fewer he runs
+  short as early as the founder and could never spare any).
+- He eats from his own stock under the shared provision and hunger rule.
+- He works on his repair **4 hours a day**, starting **8 hours into each day**
+  (*set for the build*), and rests overnight. His repair takes **12 hours**, so he
+  finishes it on the third day if he stays fed. Hunger holds his work like
+  anyone's.
+- **His offer:** at the start of his working day, if your household's most
+  recent provision recorded a shortfall, he has no live deal with you, and after
+  giving 2 portions he would still have more than a day of food, he offers
+  **2 portions for 2 hours of work on his repair**. You hear the offer when you
+  are at the commons with him.
+  - **Accept Oren's offer** (`accept_deal`): the grain moves from his stores to
+    yours. The work is **due within 24 hours** (*set for the build*).
+  - **Decline Oren's offer** (`decline_deal`): nothing changes hands; he may
+    offer again later.
+  - **Work on Oren's repair** (`oren_work`): at the commons, up to 1 hour at a
+    time. It credits the deal and advances his repair. Hunger and fatigue apply.
+
+### Oren remembers (A4-G07)
+
+- If the owed work is not done when it falls due, the deal **lapses**. Oren
+  keeps the debt on record, makes **no further offers**, and **declines to move
+  to your camp** until the work is done.
+- Working it off afterwards settles the deal, and he stops holding it against you.
+- Nothing else is inferred: no theft, violence, gossip or price.
+
 ## Quay opening `quay-deadline-v1`
 
 A fourth 1415 quay variant, *A dispatch against the hour*. The three existing
@@ -108,7 +153,8 @@ variants are unchanged.
 
 ## Not covered
 
-- Crops, trade, foraging, illness, injury, death, NPC rest, or needs for
-  steward, Oren or Mira beyond the shared provision and hunger rule.
+- Crops, general trade, illness, injury or death; rest or needs for the
+  steward or Mira beyond the shared provision and hunger rule; any Oren
+  behaviour beyond `rise-needs-3`.
 - Needs at quay timescales beyond the single deadline.
 - Native Windows, live-provider and Alpha qualification remain open.

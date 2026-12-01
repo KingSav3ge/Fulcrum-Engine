@@ -26,7 +26,12 @@ ACTIONS = [
     ('rest', 'Rest', 'You and idle household members here rest: two hours with a completed shelter, otherwise four.'),
     ('request_relief', 'Ask Elin for relief', 'At the commons after a recorded shortfall; Elin decides, and relief is owed back as footpath upkeep.'),
     ('path_upkeep', 'Work on the footpath', 'At the clearing while relief is owed; up to one hour of upkeep, needing no materials.'),
-    ('ford_timber', 'Carry timber across the ford', 'From the clearing to Elin at the commons, 30 minutes; one bundle counts as an hour of upkeep. Hungry or tired, the bundle can be lost.')]
+    ('ford_timber', 'Carry timber across the ford', 'From the clearing to Elin at the commons, 30 minutes; one bundle counts as an hour of upkeep. Hungry or tired, the bundle can be lost.'),
+    # Opt-in reviewed profile rise-needs-3.
+    ('forage', 'Forage at the clearing', 'One hour of work, possible while hungry: find one portion in the finite wild store.'),
+    ('accept_deal', 'Accept Oren\u2019s offer', 'At the commons with Oren: take his grain now and owe the agreed hours of work on his repair.'),
+    ('decline_deal', 'Decline Oren\u2019s offer', 'Nothing changes hands; Oren may offer again later.'),
+    ('oren_work', 'Work on Oren\u2019s repair', 'At the commons while you owe Oren work; up to one hour, which also advances his repair.')]
 
 
 def household_of(s, actor):
@@ -135,6 +140,82 @@ def _steward_inspection(s, at):
     s['steward_inspection']['next_at'] += rules['inspection_interval_seconds']
 
 
+def _oren_on(s):
+    return _needs_on(s) and 'oren_routine' in s
+
+
+def _current_deal(s):
+    """Oren keeps at most one live deal with the founder household."""
+    live = [(k, d) for k, d in s.get('oren_deals', {}).items() if d['status'] in ('offered', 'open', 'lapsed')]
+    assert len(live) <= 1
+    return live[0] if live else (None, None)
+
+
+def _day_need(s, household):
+    model = s['settlement_model']
+    per_day = s['needs_rules']['oren_day_seconds'] // model['provision_interval_seconds']
+    return per_day * model['grain_per_person'] * len(s['households'][household]['members'])
+
+
+def _complete_shelter_like(s, key, project, end):
+    model = s['settlement_model']
+    h = project['household']
+    _consume(s, h, 'timber', project['timber'], 'project:' + key, 'accepted ' + project['kind'])
+    project['status'] = 'complete'
+    s['assets'][key] = {'kind': 'shelter', 'household': h, 'site': project['site'],
+        'places': model['shelter_places'], 'accepted_at': end, 'project': key}
+
+
+def _credit_deal(s, deal_key, seconds, end, at):
+    """Work done for Oren counts toward the deal and advances his repair."""
+    deal = s['oren_deals'][deal_key]
+    deal['worked_seconds'] += seconds
+    repair = s['projects']['oren-repair']
+    if repair['status'] != 'complete':
+        repair['worked'] = min(repair['duration'], repair['worked'] + seconds)
+        if repair['worked'] == repair['duration']:
+            _complete_shelter_like(s, 'oren-repair', repair, end)
+    if deal['worked_seconds'] >= deal['labour_seconds']:
+        late = deal['status'] == 'lapsed'
+        deal['status'] = 'settled_late' if late else 'settled'
+        deal['settled_at'] = end
+        notice(s, 'founder', at, f'oren-deal-settled:{deal_key}:{end}',
+               'Oren thanks you: the work you owed him is done.' + (' He no longer holds the lapse against you.' if late else ''))
+
+
+def _oren_day_start(s, at):
+    """Rule rise-needs-3: Oren rests overnight, takes up his repair and may offer a deal."""
+    rules = s['needs_rules']
+    now = s['elapsed_time']['seconds']
+    s['needs']['oren']['worked_since_rest'] = 0
+    repair = s['projects']['oren-repair']
+    if repair['status'] == 'held' and location(s, 'oren') == repair['site'] and not s['needs']['oren']['hungry']:
+        try:
+            _worker_free(s, 'oren', 'oren-repair')
+            if s['stocks']['oren-home'].get('timber', 0) >= repair['timber'] and s['stocks']['oren-home'].get('axe', 0) >= 1:
+                repair['status'] = 'active'
+        except AssertionError:
+            pass
+    founder_home = household_of(s, 'founder')
+    assessments = [a for a in s['provision']['assessments'].values() if a['household'] == founder_home]
+    latest = max(assessments, key=lambda a: a['at']) if assessments else None
+    _, deal = _current_deal(s)
+    spare = _free(s, 'oren-home', 'grain') - rules['deal_grain']
+    if (latest and latest['deficit'] > 0 and deal is None and 'oren' in s['needs']
+            and not s['needs']['oren']['hungry'] and spare > _day_need(s, 'oren-home')):
+        s['oren_deals'][f'deal:{now}'] = {'status': 'offered', 'grain': rules['deal_grain'],
+            'labour_seconds': rules['deal_labour_seconds'], 'worked_seconds': 0, 'offered_at': now,
+            'told': False, 'creditor': 'oren-home', 'debtor': founder_home, 'source_ref': rules['source_ref']}
+    s['oren_routine']['next_start'] += rules['oren_day_seconds']
+
+
+def _oren_day_end(s):
+    repair = s['projects']['oren-repair']
+    if repair['status'] == 'active':
+        repair['status'] = 'held'
+    s['oren_routine']['next_end'] += s['needs_rules']['oren_day_seconds']
+
+
 def _open_obligation(s, household):
     found = [o for o in s.get('relief_obligations', {}).values()
              if o['debtor'] == household and o['status'] == 'open']
@@ -190,6 +271,20 @@ def inspect_local(s, actor, at, key):
             messages.append(f'You owe Steward Elin {left // 60} minutes of footpath upkeep for relief grain.')
         if s['grants'].get('founding', {}).get('suspended_rights'):
             messages.append('Your temporary-dwelling right is suspended until the owed upkeep is done.')
+        if _oren_on(s):
+            deal_key, deal = _current_deal(s)
+            if deal and deal['status'] == 'offered' and site == 'commons' and location(s, 'oren') == 'commons':
+                if not deal['told']:
+                    deal['told'] = True
+                messages.append(f"Oren offers you {deal['grain']} grain portions now for {deal['labour_seconds'] // 3600} hours "
+                                'of work on his repair, due within a day of accepting.')
+            elif deal and deal['status'] == 'open':
+                left = deal['labour_seconds'] - deal['worked_seconds']
+                due = deal['due_at'] - s['elapsed_time']['seconds']
+                messages.append(f'You owe Oren {left // 60} minutes of work on his repair, due in {max(0, due) // 60} minutes.')
+            elif deal and deal['status'] == 'lapsed':
+                left = deal['labour_seconds'] - deal['worked_seconds']
+                messages.append(f'Oren remembers the work you did not do: you still owe him {left // 60} minutes.')
         soaked = s['needs'][actor].get('soaked_until', 0) - s['elapsed_time']['seconds']
         if soaked > 0:
             messages.append(f'You are soaked; you can start work again in {soaked // 60} minutes.')
@@ -217,17 +312,21 @@ def _advance(s, seconds, *, causal_at=None):
                           and s['needs'][p['worker']]['worked_since_rest'] < limit)
     if 'steward_inspection' in s:
         candidates.append(s['steward_inspection']['next_at'])
+    if _oren_on(s):
+        candidates += [s['oren_routine']['next_start'], s['oren_routine']['next_end']]
+        candidates += [d['due_at'] for d in s['oren_deals'].values() if d['status'] == 'open']
     end = min(candidates)
     assert end > now
     delta = end - now
     s['elapsed_time']['seconds'] = end
     advance_travel(s, delta, s['clock'] if causal_at is None else causal_at)
-    for key, project in s['projects'].items():
+    labour_done = []
+    for key, project in list(s['projects'].items()):
         if project['status'] != 'active': continue
         h = project['household']
         worker = project['worker']
-        if project['kind'] == 'upkeep':
-            # Footpath upkeep needs only its worker on site; no materials or tools.
+        if project['kind'] in ('upkeep', 'labour'):
+            # Footpath upkeep and work owed to Oren need only the worker on site.
             if location(s, worker) != project['site']:
                 project['status'] = 'held'; continue
         # Revocation or unavailable inputs holds only this project. Retain work.
@@ -257,13 +356,17 @@ def _advance(s, seconds, *, causal_at=None):
             elif _tired(s, worker):
                 project['status'] = 'held'
             continue
+        if project['kind'] == 'labour':
+            if project['worked'] == project['duration']:
+                project['status'] = 'complete'
+                labour_done.append((project['deal'], project['duration']))
+            elif _tired(s, worker):
+                project['status'] = 'held'
+            continue
         if project['worked'] != project['duration'] and _tired(s, worker):
             project['status'] = 'held'
         if project['worked'] == project['duration']:
-            _consume(s, h, 'timber', project['timber'], 'project:' + key, 'accepted ' + project['kind'])
-            project['status'] = 'complete'
-            s['assets'][key] = {'kind': 'shelter', 'household': h, 'site': project['site'],
-                'places': model['shelter_places'], 'accepted_at': end, 'project': key}
+            _complete_shelter_like(s, key, project, end)
     # Arrival is physical movement of existing people and goods, not new stock.
     for migration in s['migrations'].values():
         if migration['status'] == 'transit' and migration['arrive_at'] == end:
@@ -294,6 +397,21 @@ def _advance(s, seconds, *, causal_at=None):
         s['provision']['next_at'] += model['provision_interval_seconds']
     if 'steward_inspection' in s and end == s['steward_inspection']['next_at']:
         _steward_inspection(s, s['clock'] if causal_at is None else causal_at)
+    if _oren_on(s):
+        at = s['clock'] if causal_at is None else causal_at
+        for deal_key, seconds in labour_done:
+            _credit_deal(s, deal_key, seconds, end, at)
+        for deal_key, deal in s['oren_deals'].items():
+            if deal['status'] == 'open' and deal['due_at'] == end:
+                deal['status'] = 'lapsed'
+                deal['lapsed_at'] = end
+                notice(s, 'founder', at, f'oren-deal-lapsed:{deal_key}',
+                       'The day has passed without the work you promised Oren. He will remember it: no more deals, '
+                       'and no move to your camp, until you have done the work.')
+        if end == s['oren_routine']['next_end']:
+            _oren_day_end(s)
+        if end == s['oren_routine']['next_start']:
+            _oren_day_start(s, at)
     return delta
 
 
@@ -373,7 +491,8 @@ def operate_settlement_action(core, s, at, p):
         notice(s, 'oren', at, key + ':invitation', 'The founder describes an established camp at the clearing and invites your household to move there, retaining your goods and control of your labor.')
         # An authored local choice: Oren requires a completed repair and means
         # to move, and retains control of household labor and property.
-        ready = (s['projects']['oren-repair']['status'] == 'complete'
+        lapsed = _oren_on(s) and (_current_deal(s)[1] or {}).get('status') == 'lapsed'
+        ready = (not lapsed and s['projects']['oren-repair']['status'] == 'complete'
                  and s['stocks']['oren-home']['grain'] > s['households']['oren-home']['seed_reserve'])
         if ready:
             s['migrations']['oren-move'] = {'household': 'oren-home', 'members': ['oren'], 'from': site,
@@ -384,7 +503,8 @@ def operate_settlement_action(core, s, at, p):
             # The received refusal does not disclose private stock or project state.
             # No migration or continuing obligation is created; a later invitation
             # is a new explicit request and is evaluated against the then-current state.
-            message = 'You describe the camp. Oren declines to move at this time. No departure or labor agreement is made.'
+            message = ('You describe the camp. Oren declines: not while you still owe him the work you promised.' if lapsed else
+                       'You describe the camp. Oren declines to move at this time. No departure or labor agreement is made.')
     elif action == 'arrange_departure':
         # The founder cannot direct a now-player-controlled or absent person,
         # even when an earlier NPC agreement remains in history.
@@ -532,6 +652,70 @@ def operate_settlement_action(core, s, at, p):
             message = (f'You carry a timber bundle across the ford and Steward Elin takes it as an hour of footpath upkeep. '
                        + (f'{left // 60} minutes of upkeep remain.' if left else 'Your upkeep is complete.'))
             _restore_after_discharge(s, household, at, key + ':restore')
+    elif action == 'forage':
+        assert _oren_on(s), 'the reviewed rise-needs-3 profile is required'
+        rules = s['needs_rules']
+        assert site == 'clearing' and s['stock_accounts'][household]['site'] == 'clearing', 'forage at the clearing, with your stores there'
+        assert s['stocks']['wild-store'].get('grain', 0) >= rules['forage_grain'], 'the woods here are foraged out'
+        _worker_free(s, actor)
+        # Hunger does not prevent foraging; fatigue and being soaked do.
+        assert not _tired(s, actor), 'a tired person cannot forage until rested'
+        assert s['needs'][actor].get('soaked_until', 0) <= s['elapsed_time']['seconds'], 'a soaked person cannot forage yet'
+        remaining = rules['forage_seconds']
+        while remaining: remaining -= _advance(s, remaining, causal_at=at)
+        limit = rules['fatigue_work_seconds']
+        s['needs'][actor]['worked_since_rest'] = min(limit, s['needs'][actor]['worked_since_rest'] + rules['forage_seconds'])
+        s['stocks']['wild-store']['grain'] -= rules['forage_grain']
+        s['stocks'][household]['grain'] = s['stocks'][household].get('grain', 0) + rules['forage_grain']
+        s['relief_transfers'][key] = {'material': 'grain', 'quantity': rules['forage_grain'], 'from': 'wild-store',
+            'to': household, 'elapsed_seconds': s['elapsed_time']['seconds'], 'source_ref': rules['source_ref']}
+        left = s['stocks']['wild-store']['grain']
+        message = (f'You spend an hour foraging at the edge of the clearing and bring back {rules["forage_grain"]} portion to your stores. '
+                   + (f'The woods here could yield about {left} more.' if left else 'The woods here are now foraged out.'))
+    elif action in ('accept_deal', 'decline_deal'):
+        assert _oren_on(s), 'the reviewed rise-needs-3 profile is required'
+        from player_actions import _present
+        assert 'oren' not in core.player_ids(s) and _present(s, 'oren')
+        deal_key, deal = _current_deal(s)
+        assert deal and deal['status'] == 'offered' and deal['told'], 'Oren has made you no offer'
+        assert site == 'commons' and location(s, 'oren') == 'commons', 'answer Oren at the commons'
+        if action == 'decline_deal':
+            deal['status'] = 'declined'
+            message = 'You decline Oren\u2019s offer. Nothing changes hands.'
+        else:
+            assert _free(s, 'oren-home', 'grain') >= deal['grain'], 'Oren no longer has the grain to spare'
+            s['stocks']['oren-home']['grain'] -= deal['grain']
+            s['stocks'][household]['grain'] = s['stocks'][household].get('grain', 0) + deal['grain']
+            s['relief_transfers'][key] = {'material': 'grain', 'quantity': deal['grain'], 'from': 'oren-home',
+                'to': household, 'elapsed_seconds': s['elapsed_time']['seconds'], 'source_ref': deal['source_ref']}
+            deal['status'] = 'open'
+            deal['accepted_at'] = s['elapsed_time']['seconds']
+            deal['due_at'] = deal['accepted_at'] + s['needs_rules']['deal_due_seconds']
+            message = (f"You accept. Oren gives you {deal['grain']} grain portions, and you carry them to your stores. "
+                       f"You owe him {deal['labour_seconds'] // 3600} hours of work on his repair within a day.")
+    elif action == 'oren_work':
+        assert _oren_on(s), 'the reviewed rise-needs-3 profile is required'
+        deal_key, deal = _current_deal(s)
+        assert deal and deal['status'] in ('open', 'lapsed'), 'you owe Oren no work'
+        assert site == 'commons', 'Oren\u2019s repair is at the commons'
+        _can_work(s, actor)
+        unfinished = [k for k, p in s['projects'].items() if p['kind'] == 'labour'
+                      and p['deal'] == deal_key and p['status'] in ('held', 'paused')]
+        if unfinished:
+            project_key = unfinished[0]
+            _worker_free(s, actor, project_key)
+            s['projects'][project_key]['status'] = 'active'
+        else:
+            _worker_free(s, actor)
+            scheduled = sum(p['duration'] for p in s['projects'].values() if p['kind'] == 'labour' and p['deal'] == deal_key)
+            remaining = deal['labour_seconds'] - scheduled
+            assert remaining > 0, 'all owed work is already scheduled'
+            project_key = 'labour:' + key
+            s['projects'][project_key] = {'household': household, 'worker': actor, 'site': 'commons',
+                'kind': 'labour', 'duration': min(s['needs_rules']['labour_project_seconds'], remaining),
+                'worked': 0, 'timber': 0, 'axe': 0, 'status': 'active', 'deal': deal_key,
+                'source_ref': deal['source_ref'], 'authority': 'explicit-player-request'}
+        message = 'You begin work on Oren\u2019s repair. What you owe is settled only as the time is worked.'
     elif action == 'wait_hour':
         delta = _advance(s, 3600, causal_at=at)
         message = f'{delta} elapsed seconds pass. You retain control at this process boundary.'
@@ -551,7 +735,7 @@ def validate_settlement(s):
     assert set(s['stocks']) == set(s['stock_accounts']) and set(s['households']) <= set(s['stocks'])
     for account in set(s['stocks']) - set(s['households']):
         # Only a reviewed institution store may hold stock outside a household.
-        assert _needs_on(s) and account == 'steward-store'
+        assert _needs_on(s) and (account == 'steward-store' or (account == 'wild-store' and _oren_on(s)))
         assert s['stock_accounts'][account]['institution'] in s['organizations']
     if _needs_on(s):
         rules = s['needs_rules']
@@ -571,8 +755,15 @@ def validate_settlement(s):
                 assert not s['needs'][p['worker']]['hungry'] and not _tired(s, p['worker']), 'needs hold work'
             if p['kind'] == 'upkeep':
                 assert p['obligation'] in s['relief_obligations'] and p['timber'] == 0 and p['axe'] == 0
+            if p['kind'] == 'labour':
+                assert _oren_on(s) and p['deal'] in s['oren_deals'] and p['timber'] == 0 and p['axe'] == 0
+        if _oren_on(s):
+            _current_deal(s)
+            for d in s['oren_deals'].values():
+                assert d['status'] in ('offered', 'declined', 'open', 'settled', 'lapsed', 'settled_late')
+                assert 0 <= d['worked_seconds'] and (d['status'] in ('settled', 'settled_late')) == (d['worked_seconds'] >= d['labour_seconds'])
     else:
-        assert not any(p['kind'] == 'upkeep' for p in s['projects'].values())
+        assert not any(p['kind'] in ('upkeep', 'labour') for p in s['projects'].values())
     for h, household in s['households'].items():
         assert type(household['seed_reserve']) is int and household['seed_reserve'] >= 0
         assert s['stock_accounts'][h]['household'] == h
@@ -587,7 +778,7 @@ def validate_settlement(s):
     for h in s['households']:
         assert _free(s, h, 'timber') >= 0 and _free(s, h, 'axe') >= 0, 'finite shared reservations'
     for key, a in s['assets'].items():
-        assert s['projects'][a['project']]['kind'] != 'upkeep'
+        assert s['projects'][a['project']]['kind'] not in ('upkeep', 'labour')
         assert s['projects'][a['project']]['status'] == 'complete'
         assert 'project:' + key in s['material_flows']
     for m in s['migrations'].values():

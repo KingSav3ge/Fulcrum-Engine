@@ -58,7 +58,24 @@ NEEDS_RULES_2 = {**copy.deepcopy(NEEDS_RULES), 'id': NEEDS_PROFILE_2,
         'hungry or tired, the bundle is swept away and the founder arrives soaked, unable to work for 1 hour.'),
     'limits': NEEDS_RULES['limits'] + ['A suspension never moves goods or labour.',
                                        'The ford outcome follows the founder\'s condition on setting out; no dice.']}
-NEEDS_PROFILES = {NEEDS_PROFILE: NEEDS_RULES, NEEDS_PROFILE_2: NEEDS_RULES_2}
+NEEDS_PROFILE_3 = 'rise-needs-3'
+NEEDS_RULES_3 = {**copy.deepcopy(NEEDS_RULES_2), 'id': NEEDS_PROFILE_3,
+    'source_ref': 'adopted-user-rule:rise-needs-3:2026-12-01',
+    'forage_seconds': 3600, 'wild_store_grain': 6, 'forage_grain': 1,
+    'oren_grain': 24, 'oren_repair_seconds': 43200, 'oren_day_seconds': 86400,
+    'oren_work_start_seconds': 28800, 'oren_work_seconds': 14400,
+    'deal_grain': 2, 'deal_labour_seconds': 7200, 'deal_due_seconds': 86400, 'labour_project_seconds': 3600,
+    'summary': NEEDS_RULES_2['summary'] + (
+        ' Forage: at the clearing, 1 hour of work (allowed while hungry, not while tired) finds 1 portion from a '
+        'finite wild store of 6 portions. Oren: he eats from his own stock (24 portions) and works on his repair '
+        '4 hours a day, starting 8 hours into each day, finishing it in 3 days; he rests overnight. When your '
+        'household\'s latest provision recorded a shortfall and he would still have more than a day of spare grain, '
+        'he offers you 2 portions for 2 hours of work on his repair, once at a time. An accepted deal is due in 24 '
+        'hours; if it lapses unworked, Oren remembers: he refuses further deals and declines to move to your camp '
+        'until the work is done.'),
+    'limits': NEEDS_RULES_2['limits'] + ['Foraging moves existing wild stock; it creates no grain.',
+                                         'Oren decides only from his own stock, plan and deals.']}
+NEEDS_PROFILES = {NEEDS_PROFILE: NEEDS_RULES, NEEDS_PROFILE_2: NEEDS_RULES_2, NEEDS_PROFILE_3: NEEDS_RULES_3}
 FIELDS = {'template_id', 'founder_name', 'household_name', 'settlement_name',
           'region_name', 'date_label', 'company', 'permission', 'supplies'}
 
@@ -179,7 +196,8 @@ def initialize(choices, review_digest, campaign_id):
         'time_model': 'causal_only_no_elapsed_rule', 'channels': {
             'commons-local': {'mode': 'co_located', 'actors': ['founder', 'elin', 'oren']}}}
     account('founder-home', review['founder_household_stocks'])
-    account('oren-home', {'grain': 4, 'timber': 3, 'axe': 1})
+    oren_grain = NEEDS_PROFILES.get(c.get('needs_profile'), {}).get('oren_grain', 4)
+    account('oren-home', {'grain': oren_grain, 'timber': 3, 'axe': 1})
     if c['company'] == 'two_households':
         person('mira', 'Mira', 'mira-home')
         account('mira-home', {'grain': 8, 'timber': 3, 'axe': 1})
@@ -198,6 +216,15 @@ def initialize(choices, review_digest, campaign_id):
         s['organizations']['steward']['store'] = 'steward-store'
         s['relief_obligations'] = {}
         s['relief_transfers'] = {}
+        if 'wild_store_grain' in rules:
+            # Rule rise-needs-3: a finite wild store at the clearing, conserved like any account.
+            s['stocks']['wild-store'] = {'grain': rules['wild_store_grain']}
+            s['stock_accounts']['wild-store'] = {'institution': 'commons-woods', 'site': 'clearing', 'source_ref': rules['source_ref']}
+            s['organizations']['commons-woods'] = {'name': 'The woods at the clearing', 'active': True, 'source_ref': rules['source_ref']}
+            s['opening_stock']['grain'] += rules['wild_store_grain']
+            s['oren_routine'] = {'next_start': rules['oren_work_start_seconds'],
+                                 'next_end': rules['oren_work_start_seconds'] + rules['oren_work_seconds']}
+            s['oren_deals'] = {}
     s['households']['founder-home']['name'] = c['household_name']
     s['households']['oren-home']['name'] = 'Oren household'
     if 'mira-home' in s['households']: s['households']['mira-home']['name'] = 'Mira household'
@@ -205,6 +232,9 @@ def initialize(choices, review_digest, campaign_id):
     s['projects']['oren-repair'] = {'household': 'oren-home', 'worker': 'oren', 'site': 'commons',
         'kind': 'repair', 'duration': MODEL['repair_seconds'], 'worked': 0, 'timber': MODEL['repair_timber'],
         'status': 'active', 'source_ref': SOURCE, 'authority': 'own-household-standing-plan'}
+    if 'oren_routine' in s:
+        # Oren keeps his own working day: his repair waits for his first work window.
+        s['projects']['oren-repair'].update(duration=s['needs_rules']['oren_repair_seconds'], status='held')
     if c['permission'] == 'held':
         s['grants']['founding'] = {'issuer': 'steward', 'household': 'founder-home', 'site': 'clearing',
             'rights': ['camp', 'temporary_dwelling'], 'status': 'accepted', 'active': True,
