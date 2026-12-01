@@ -697,6 +697,15 @@
    "tools": [
     "axe"
    ]
+  },
+  "dig_gravel": {
+   "output": "gravel",
+   "real_g_per_hour": 250000,
+   "play_g_per_hour": 250000,
+   "tools": [
+    "spade"
+   ],
+   "note": "Claude's number (1 December 2026), for the user and research (G1.4) to review: about 250 kg of gravel dug and screened an hour, a little less than digging earth."
   }
  },
  "carry_limit_g_per_person": 25000,
@@ -1050,7 +1059,8 @@
    "dried_fish": 15000,
    "cheese": 10000,
    "iron": 20000,
-   "salt": 20000
+   "salt": 20000,
+   "lead": 5000
   },
   "purse_coins": 480,
   "note": "Brings food to sell and a purse to buy goods with, both for money at published prices; leaves with what is unsold.",
@@ -1069,7 +1079,8 @@
    "rye": 15000,
    "oats": 15000,
    "pulses": 15000
-  }
+  },
+  "note_lead": "Lead comes only from outside (user decision, 1 December 2026); 5 kg a visit is Claude's number for review."
  },
  "diet": {
   "note": "Meals mix what the household has: an equal share of the meal from each food group present (freshest food first within a group), topped up from whatever remains. A day eating from only one group is recorded as monotonous; no health effect is inferred yet. Spoilage is a daily loss in hundredths of a percent (spoil_bp_per_day): grain about 10% a year in store, greens 5% a day.",

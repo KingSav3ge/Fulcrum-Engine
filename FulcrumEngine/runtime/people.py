@@ -14,16 +14,17 @@ from pathlib import Path
 
 import abilities
 import animals
+import community
 import construction
 import demography
 import governance
 import labour
+import logs
 import materials
 import production
 
 DATA = Path(__file__).resolve().parents[1] / 'data'
 SCHEMA = 'fulcrum-people-1'
-DECISION_LIMIT = 1000
 ADULT_AGE = 16
 FORAGE_BELOW_X10 = 50  # a household with under 5 days of food forages instead of its usual work
 HOUR, DAY = 3600, 86400
@@ -86,6 +87,8 @@ def build(cast=None):
     animals.build(w, cast)
     governance.build(w)
     labour.build(w, cast)
+    logs.build(w)
+    community.build(w)
     for hid, seeds in cast.get('seed_stock', {}).items():
         w['stocks']['seed:' + hid] = dict(seeds)
     for hid, h in cast['households'].items():
@@ -132,7 +135,6 @@ def _record(w, who, decision, reason, **details):
     w['decisions'].append({'at': w['seconds'], 'person': who, 'decision': decision, 'reason': reason, **details})
     kind = decision.split(' ')[0]
     w['decision_counts'][kind] = w['decision_counts'].get(kind, 0) + 1
-    del w['decisions'][:-DECISION_LIMIT]
 
 
 def _notice(w, about, kind, text):
@@ -227,6 +229,8 @@ def _work(w, person, hour, routine):
     p = w['people'][person]
     job = jobs()['jobs'][p['job']]
     home = w['households'][p['household']]['home']
+    if community.hour(w, person, hour):
+        return
     foraging_day = w['households'][p['household']].get('forage_today') and p['need'] in ('adult', 'adult_heavy')
     working = (_in_hours(hour, job['hours']) or (foraging_day and _in_hours(hour, [7, 13]))) and p['health'] in ('well',)
     if not working:
@@ -473,6 +477,7 @@ def _trader(w):
                 _record(w, living(w, household)[0] if living(w, household) else household, 'defaulted on credit',
                         'credit-1: unpaid after 8 visits; the trader refuses further dealings and tells the steward')
                 _notice(w, household, 'bad_debt', f'{w["households"][household]["name"]} have defaulted on their debt to the trader.')
+    community.buy_from_trader(w)
     for material, q in list(w['stocks']['trader'].items()):
         if q:
             _consume(w, 'trader', material, q)  # the trader leaves with goods, money and unsold food
@@ -646,20 +651,21 @@ def _market(w):
         before = dict(w['stocks'][b])
         prefer = {materials.food_group(m) for m in offered} - held
         got = _buy_food(w, b, stall, want, prefer_groups=prefer, why='bought at market') if w['stocks'][b].get('money', 0) else 0
+        # Pay each seller for what was bought from their goods, in the order they brought them. This runs
+        # even when the food bought rounds to 0 kcal (a gram of milk), so the stall's account stays exact.
+        for material, rows in offered.items():
+            taken = w['stocks'][b].get(material, 0) - before.get(material, 0)
+            for row in rows:
+                if taken <= 0:
+                    break
+                part = min(taken, row[1])
+                row[1] -= part
+                taken -= part
+                takings = min(_price(w, material, part), w['stocks'][stall].get('money', 0))
+                toll = governance.toll(w, takings)
+                _pay(w, stall, 'treasury', toll, 'market toll')
+                _pay(w, stall, 'treasury' if row[0] == 'commons-store' else row[0], takings - toll, 'sold at market')
         if got:
-            # Pay each seller for what was bought from their goods, in the order they brought them.
-            for material, rows in offered.items():
-                taken = w['stocks'][b].get(material, 0) - before.get(material, 0)
-                for row in rows:
-                    if taken <= 0:
-                        break
-                    part = min(taken, row[1])
-                    row[1] -= part
-                    taken -= part
-                    takings = min(_price(w, material, part), w['stocks'][stall].get('money', 0))
-                    toll = governance.toll(w, takings)
-                    _pay(w, stall, 'treasury', toll, 'market toll')
-                    _pay(w, stall, 'treasury' if row[0] == 'commons-store' else row[0], takings - toll, 'sold at market')
             _record(w, living(w, b)[0], 'bought food at market',
                     'market rule: ' + ('short of food' if short else 'wants more than one kind of food'))
         if got < want:
@@ -953,6 +959,7 @@ def _day_end(w):
             _notice(w, person, 'weak', f'{p["name"]} is weak from hunger and cannot do heavy work.')
         elif p['health'] == 'weak' and status in ('fed', 'underfed'):
             p['health'] = 'well'
+    logs.roll(w)
 
 
 def _hour(w):
@@ -972,6 +979,7 @@ def _hour(w):
         _morning(w)
         if labour.profile(w):
             labour.morning(w)
+        community.morning(w)
     spec = materials.data()['trader']
     if (hour == 10 and (w['seconds'] // DAY) % 7 == 3
             and w['layout'].get('tier') in ('village', 'town')):
@@ -979,6 +987,8 @@ def _hour(w):
     if (w['conditions']['trader'] and hour == spec['arrives_hour']
             and (w['seconds'] // DAY) % spec['every_days'] == spec['every_days'] - 1):
         _trader(w)
+    if hour == community.spec()['hours'][1]:
+        community.pay_labourers(w)
     for household, h in w['households'].items():
         if h['auto'] and hour in routine['meals']:
             _meal(w, household)
@@ -1008,6 +1018,7 @@ def validate(w):
     assert w['schema'] == SCHEMA
     w.pop('_holders', None)  # a per-hour lookup index, not world state
     animals.validate(w)
+    logs.validate(w)
     totals = {}
     for account, stock in w['stocks'].items():
         for material, q in stock.items():

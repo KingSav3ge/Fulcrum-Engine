@@ -831,3 +831,88 @@ seed 5).** These were compared with the same runs before abilities-1:
 - The 30-household famine test was on a knife-edge: it had 2 deaths before
   abilities-1 and none after. It now uses half stores, where the rules give 26
   deaths before abilities-1 and 28 after.
+
+### Small saves and community work (1 December 2026)
+
+**Bounded logs (`logs-1`)** in `runtime/logs.py` and `data/logs.json`. An
+engineering setting, not a game rule; the numbers are Claude's, for the user to
+review.
+- Transfers, decisions, notices and crimes are kept in full for the last **7 days**.
+- Older entries fold into **monthly summaries** (30-day months): transfers by reason
+  and material (total quantity and count), decisions and other notices by kind,
+  crimes by kind and whether the thief was caught.
+- Births, deaths, marriages, new offices, defaults and crimes are kept in full for
+  good in a **chronicle**.
+- The stock ledger, lifetime decision counts and every person's state are
+  unchanged. Totals for any reason over the whole run stay available.
+- **Result:** a year of a 120-household village saves at about **1 MB instead of
+  15.6 MB**; three years about 1.5 MB; a year of a 1,258-person town about 2.4 MB.
+
+**Community work: a monthly work day and paid labourers (`workday-1`,
+`labour-hire-1`)** in `runtime/community.py` and `data/production.json`
+(`community_work`). **Adopted by the user, 1 December 2026** (monthly work day plus
+paid labourers). The day of the month, the hours, the food threshold, the hiring
+limit and the 50% line below are Claude's numbers, for the user to review.
+- **The work day:** on day 20 of each 30 (five days after the council meets) the
+  leader calls a work day if a community building is below 70% or a community
+  project is open. Each household holding at least 5 days of food sends its most
+  diligent able adult, unpaid, from 8 to 16. People building their own home are
+  excused.
+- **Paid labourers:** on other days, while a community project is open or a
+  community building has fallen below 50%, and the treasury can pay, the leader
+  hires up to 4 able adults from households with under 20 days of food (or poor
+  households). The treasury pays each in money, never food (user rule, 1 December
+  2026: wages are in the currency unless a task was agreed for goods): a
+  labourer's day wage, the published value of 6 kg of barley (1½d in the medieval
+  English setting), for the hours worked, at the end of the working day. The
+  monthly work day is unpaid. If the work is done,
+  they go back to their own work and are paid only for the hours worked.
+- **The work:** the repair already under way, then the worst community building
+  below 70%, then open community projects. A repair spends the building's yearly
+  upkeep materials and labour in proportion to the condition restored, like a home
+  repair: the treasury buys what it lacks, and the worker gathers what can be
+  gathered (paid in labour time). A building the handyman was queued for but hasn't
+  begun can be taken over.
+- If no one can supply a material, the building can't be repaired; the leader
+  records why and tries again a month later.
+
+**Lime, gravel and lead (`local-supply-1`). User decision, 1 December 2026:**
+local work for lime and gravel, the trader for lead. The figures are Claude's, for
+the user and research (G1.4, G1.6) to review.
+- **Gravel** is dug like stone or earth, with a spade: about 250 kg an hour.
+- **Lime** is burned in a kiln from gathered stone and brushwood: about 1.8 kg of
+  stone and 1 kg of brushwood per kg of lime, plus 3 minutes of kiln work per kg.
+  Whoever needs lime gathers the inputs and burns it, paying in labour time.
+- **Lead** comes only from outside: the trader brings 5 kg a visit (more for larger
+  places), and while the trader is there the treasury buys what community repairs
+  need, as far as it can pay.
+
+**Results (stress runs, seed 7, with all of the above):**
+- 120 households, 1 year: all 33 community buildings kept up, averaging 71% at the
+  end of the year (before: 31 of 33 fell to 1%).
+- 120 households, 3 years: average 72%, none below 50%. Before this change the
+  3-year run crashed (see Fixed).
+- 1,258-person town, 1 year: 52 community buildings averaging 71%, none below 50%;
+  its council's dairy and pigsty were built.
+- 15-household hamlet, 2 years: 7 community buildings averaging 76%.
+- Projects: before, four council projects stalled all year. Now approved projects
+  finish, but in the 120-household village the council started none this year:
+  it deferred them because the treasury couldn't pay.
+- Food: an ordinary year has 13 deaths before and after. A famine year (half
+  harvest, no trader) has 309 deaths against 299 before, about 3% more; the work
+  day and lime burning take some labour from food. In a harder famine (no
+  harvest, 30 households) the first deaths now come between day 240 and 280
+  rather than before day 200.
+- A 1,258-person town runs a year in about 60 to 67 s.
+
+**Fixed:** at the weekly market, a purchase too small to count as food (a gram of
+milk) wasn't credited to its seller, so the stall's books drifted by a gram and a
+later market crashed. This crashed every three-year run of the 120-household
+village.
+
+**Known gaps:**
+- The treasury is small: market tolls and fines only. Council building projects
+  are often deferred for want of money.
+- Community buildings still have no effect when run down.
+- The work day doesn't yet weigh food against upkeep in a famine beyond the 5-day
+  rule.

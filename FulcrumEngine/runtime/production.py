@@ -361,7 +361,34 @@ def _gather_for_into(w, household, into, material, grams):
                 rate = g['play_g_per_hour']
                 P._produce(w, into, material, grams)
                 return -(-grams * HOUR // rate)
-    return 0
+    return _make_locally(w, household, into, material, grams)
+
+
+def _can_gather(w, household, material):
+    return any(g['output'] == material and not g.get('input') and not g.get('finite_per_area')
+               and all(_tool_at_hand(w, household, tool) for tool in g['tools'])
+               for g in materials.data()['gathering'].values())
+
+
+def _make_locally(w, household, into, material, grams):
+    """Rule local-supply-1: make a material from gathered inputs (lime burned from stone and fuel).
+    The inputs are gathered, then consumed; returns the labour it all costs, or 0 if it can't be made."""
+    P = _p()
+    spec = data().get('local_supply', {}).get(material)
+    if not spec:
+        return 0
+    inputs = {m: -(-g * grams // 1000) for m, g in spec['inputs_g_per_kg'].items()}
+    labour = -(-spec['labour_seconds_per_kg'] * grams // 1000)
+    if not all(_can_gather(w, household, m) for m in inputs):
+        return 0
+    account = 'kiln'  # inputs pass through the kiln and are burned there
+    w['stocks'].setdefault(account, {})
+    for m, g in inputs.items():
+        labour += _gather_for_into(w, household, account, m, g)
+    for m, g in inputs.items():
+        P._consume(w, account, m, g)
+    P._produce(w, into, material, grams)
+    return labour
 
 
 # ---------------------------------------------------------------- the handyman (handyman-1)
