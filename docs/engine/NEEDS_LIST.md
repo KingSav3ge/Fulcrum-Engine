@@ -46,7 +46,7 @@ that each agent has one section holding everything it owns. Background:
 
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
-| C1.1 | **Decimals and precision.** Keep whole base units underneath for exact conservation, give each material a declared precision (g, mg, ml, piece), and show decimals everywhere ("0.715 kg"). Track wear and condition as fractions of whole items. | Grams and ml (three decimals of kg and l); tools and animals are whole, and wear is hidden | P0 |
+| C1.1 | **Decimals and precision.** Keep whole base units underneath for exact conservation, give each material a declared precision (g, mg, ml, piece), and show decimals everywhere ("0.715 kg"). Track wear and condition as fractions of whole items. | Built on the engine branch (1 Dec): declared precision per material (g, ml, piece), exact decimals in every view, tool wear and building condition as fractions. Open: finer precision (mg) for the user | P0 |
 | C1.2 | **The living world inside the Core.** The people simulation as Core state, with events, receipts, replay and atomic rejection; the player's household as player characters. | Separate state | P0 |
 | C1.3 | **Per-character knowledge.** Players and NPCs act only on what they saw, were told or inferred. | Core has actor-scoped records; the simulation is omniscient | P0 |
 | C1.4 | **Bounded logs and save size.** Rolling summaries for transfers, decisions and notices; full detail only for recent days and for what characters know. | A 120-household year leaves a 15 MB transfer log | P0 |

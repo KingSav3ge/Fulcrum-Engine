@@ -258,6 +258,19 @@ def wear(w, household, tools, seconds):
             P._record(w, P.living(w, household)[0], f'wore out a {tool}', f'tools-1: {hours} hours of use')
 
 
+def tool_worn(w, household, tool):
+    """How much of the tool in use is worn away, as an exact fraction of one whole item (0 to below 1).
+
+    Wear is tracked in whole seconds of use against the item's working life, so the
+    fraction is exact; only one item of a kind is worn at a time.
+    """
+    from fractions import Fraction
+    hours = materials.data()['items'].get(tool, {}).get('wear_hours')
+    if not hours or w['stocks'][household].get(tool, 0) < 1:
+        return Fraction(0)
+    return Fraction(w['tool_wear'].get(household, {}).get(tool, 0), hours * HOUR)
+
+
 def replace_tools(w):
     """Each morning, households missing a tool their work needs try to buy one."""
     P = _p()

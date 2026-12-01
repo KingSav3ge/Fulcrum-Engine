@@ -56,6 +56,42 @@ All stock is a whole number in a base unit, so the Core keeps exact conservation
 Displays convert to sensible units (kg, tonnes). A "portion" or "bundle" is a
 display convenience defined in grams, never a separate unit.
 
+### Decimals and precision (C1.1, 1 December 2026)
+
+Built on the engine branch; the finer-precision choice below is open for the user.
+
+- **Declared precision.** Every material in `data/materials.json` declares its
+  `precision`, the smallest amount the engine tracks. Stock is still a whole number
+  of that amount, so conservation stays exact. Today every material keeps the
+  precision it already had: grams for masses, millilitres for liquids, pieces for
+  tools, animals and coins. The validator rejects a material without one, or with
+  one that doesn't suit its kind.
+- **Decimals everywhere.** Amounts are shown as exact decimals of a display unit,
+  never rounded: 715 g is "0.715 kg", 500 ml is "0.5 l", 2,500,001 g is
+  "2.500001 t". Views (`runtime/goods.py`) give each amount as base units, decimal
+  text and unit, so the apps never do their own arithmetic.
+- **Wear as fractions.** The wear on the tool in use, already tracked in seconds
+  of use, is shown as a fraction of a whole item: two sickles with the one in use
+  38% worn show as "1.62 pieces". A tool still breaks only when its working life
+  is used up, and then one whole piece leaves stock, exactly as before. Building
+  condition is shown the same way (0 to 1). Animals stay whole; they have no
+  condition yet.
+- **No change to the simulation.** Nothing here alters what people do or how much
+  they eat; only how amounts are recorded and shown.
+
+**Numbers set by Claude, for the user to review:** wear and condition shown to four
+decimals (0.01%), cut down rather than rounded up; masses of 1,000 kg or more shown
+in tonnes.
+
+**Open decision: finer precision.** `mg` is a declared precision but no material may
+use it yet, because every recipe, rate and carry limit is written in grams.
+
+| Option | What changes | Cost |
+| --- | --- | --- |
+| A. Keep grams, ml and pieces (current) | Nothing. A gram is already finer than any period measure. | None |
+| B. Milligrams for salt only | Salt (and later spices, medicines) tracked to 0.001 g, so a pinch in a meal is exact. | Recipe and rate fields for those materials converted from grams |
+| C. Coarser shown precision for bulk goods | Timber, stone, earth and hay shown to the whole kg ("1,260 kg") while still tracked in grams. | Display only |
+
 ### Food and eating
 
 | Food | Energy |
