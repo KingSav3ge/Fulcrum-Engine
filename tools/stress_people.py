@@ -24,15 +24,10 @@ def run(households, days, seed, harvest, trader, stores_days):
         for h in cast['households'].values():
             h['stock']['barley'] = h['stock']['barley'] * stores_days // 45
     w = people.build(cast)
-    counts = collections.Counter()
     start = time.time()
-    for _ in range(days):
-        before = len(w['decisions'])
-        people.advance(w, 86400)
-        for d in w['decisions'][max(0, before - (len(w['decisions']) - before)):]:
-            pass
-        counts.update(d['decision'].split(' ')[0] for d in w['decisions'][-200:] if d['at'] >= w['seconds'] - 86400)
+    people.advance(w, days * 86400)
     elapsed = time.time() - start
+    counts = w['decision_counts']
     dead = [p for p in w['people'].values() if not p['alive']]
     return {'people': len(w['people']), 'households': len(w['households']), 'days': days,
             'seconds': round(elapsed, 1), 'deaths': len(dead),

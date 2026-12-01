@@ -178,11 +178,12 @@ class DesperateMeasuresTests(unittest.TestCase):
     def test_famine_brings_work_for_food_leaving_and_theft_and_stays_conserved(self):
         import settlement_gen
         cast = settlement_gen.generate(5, 40)
-        cast['conditions'] = {'harvest_percent': 25, 'trader': False}
+        cast['conditions'] = {'harvest_percent': 0, 'trader': False}
         w = people.build(cast)
-        people.advance(w, 150 * DAY)
-        seen = {d['decision'].split(' ')[0] for d in w['decisions']}
-        self.assertTrue({'hired', 'left'} & seen or w['crimes'] if 'crimes' in w else {'hired', 'left'} & seen)
+        people.advance(w, 200 * DAY)
+        counts = w['decision_counts']
+        self.assertGreater(counts.get('hired', 0) + counts.get('left', 0), 0)
+        self.assertGreater(counts.get('came', 0), 0, 'some who left came back with food')
         for crime in w.get('crimes', []):
             self.assertIn('odds_caught', crime)
         people.validate(w)

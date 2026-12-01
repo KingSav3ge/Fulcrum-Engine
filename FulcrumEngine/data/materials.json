@@ -135,6 +135,58 @@
    "kind": "count",
    "item": true,
    "label": "arrow"
+  },
+  "plank": {
+   "kind": "mass",
+   "label": "sawn planks"
+  },
+  "lime": {
+   "kind": "mass",
+   "label": "lime (for mortar and plaster)"
+  },
+  "sand": {
+   "kind": "mass",
+   "label": "sand"
+  },
+  "gravel": {
+   "kind": "mass",
+   "label": "gravel"
+  },
+  "dressed_stone": {
+   "kind": "mass",
+   "label": "dressed (cut) stone"
+  },
+  "glass": {
+   "kind": "mass",
+   "label": "window glass"
+  },
+  "lead": {
+   "kind": "mass",
+   "label": "lead (roofing, glazing)"
+  },
+  "anvil": {
+   "kind": "count",
+   "item": true,
+   "label": "anvil"
+  },
+  "bellows": {
+   "kind": "count",
+   "item": true,
+   "label": "bellows"
+  },
+  "millstones": {
+   "kind": "count",
+   "item": true,
+   "label": "pair of millstones"
+  },
+  "bell": {
+   "kind": "count",
+   "item": true,
+   "label": "church bell"
+  },
+  "bronze": {
+   "kind": "mass",
+   "label": "bronze"
   }
  },
  "daily_need_kcal": {
@@ -387,6 +439,43 @@
     "smith"
    ],
    "wear_hours": null
+  },
+  "anvil": {
+   "materials_g": {
+    "iron": 70000
+   },
+   "makers": [
+    "smith"
+   ],
+   "wear_hours": null
+  },
+  "bellows": {
+   "materials_g": {
+    "wood": 8000,
+    "iron": 500
+   },
+   "makers": [
+    "carpenter"
+   ],
+   "wear_hours": 4000
+  },
+  "millstones": {
+   "materials_g": {
+    "dressed_stone": 900000
+   },
+   "makers": [
+    "mason"
+   ],
+   "wear_hours": 20000
+  },
+  "bell": {
+   "materials_g": {
+    "bronze": 150000
+   },
+   "makers": [
+    "bellfounder"
+   ],
+   "wear_hours": null
   }
  },
  "crops": {
@@ -438,7 +527,15 @@
    "earth": 0,
    "iron": 8000,
    "wood": 80,
-   "yew": 500
+   "yew": 500,
+   "plank": 120,
+   "lime": 40,
+   "sand": 2,
+   "gravel": 2,
+   "dressed_stone": 30,
+   "glass": 6000,
+   "lead": 3000,
+   "bronze": 4000
   },
   "per_piece": {
    "axe": 15000,
@@ -449,7 +546,11 @@
    "quern": 12000,
    "spear": 7000,
    "bow": 10000,
-   "arrow": 300
+   "arrow": 300,
+   "anvil": 600000,
+   "bellows": 20000,
+   "millstones": 400000,
+   "bell": 1500000
   }
  },
  "trader": {

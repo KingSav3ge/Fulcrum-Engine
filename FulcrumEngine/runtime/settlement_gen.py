@@ -20,6 +20,9 @@ GIVEN_M = ['Adam', 'Alan', 'Bram', 'Colin', 'Edmund', 'Geoffrey', 'Gilbert', 'Ha
 SURNAMES = ['Ash', 'Brook', 'Cotter', 'Dale', 'Fenn', 'Ford', 'Green', 'Hayward', 'Hill', 'Holt', 'Lane', 'Marsh',
             'Mill', 'Moor', 'Reed', 'Rowe', 'Shaw', 'Thatcher', 'Wade', 'Well', 'Wood', 'Wright', 'Croft', 'Hythe',
             'Lea', 'Stone', 'Thorn', 'Warren', 'Weald', 'Yew']
+WEALTH = [('poor', 40), ('modest', 40), ('comfortable', 15), ('wealthy', 5)]
+# Goods that make up a household's wealth beyond its food, as shares of the tier's value.
+WEALTH_GOODS = {'timber': 30, 'plank': 20, 'iron': 15, 'barley': 35}
 SHAPES = [('nuclear', 55), ('extended', 15), ('single', 10), ('widowed', 8), ('siblings', 7), ('old_couple', 5)]
 ADULT_JOBS = [('farmer', 55), ('woodcutter', 10), ('forager', 12), ('hurdler', 8), ('thatcher', 8), ('farmer', 7)]
 TOOLS = {'farmer': ['spade', 'sickle'], 'woodcutter': ['axe'], 'hurdler': ['billhook'], 'thatcher': ['sickle'],
@@ -150,6 +153,21 @@ def generate(seed, households, *, name=None):
         for p in h['members']:
             for tool in TOOLS[cast['people'][p]['job']]:
                 h['stock'][tool] = h['stock'].get(tool, 0) + 1
+        # Wealth class: goods worth between this tier's threshold and the next one's.
+        import buildings
+        tiers = buildings.data()['affluence_tiers']
+        cls = _pick(rng, WEALTH)
+        order = buildings.TIER_ORDER
+        low = tiers[cls]
+        high = tiers[order[order.index(cls) + 1]] if cls != 'wealthy' else tiers['wealthy'] * 3
+        target = rng.randint(low, high - 1) if high > low else low
+        values = materials.data()['value_in_barley']['per_kg']
+        have = buildings.value(h['stock'])
+        for good, share in WEALTH_GOODS.items():
+            extra = max(0, target - have) * share // 100
+            if extra:
+                h['stock'][good] = h['stock'].get(good, 0) + extra * 1000 // values[good]
+        h['wealth_class'] = cls
         if any(cast['people'][p]['job'] == 'farmer' for p in h['members']):
             area = -(-need * 30 * 13 // 10 * 100 // cycle_kcal // 50) * 50
             cast['fields'][hid] = [{'area_m2': area, 'crop': 'barley', 'sown_day': -rng.randint(0, 29)}]
@@ -160,4 +178,6 @@ def generate(seed, households, *, name=None):
                      'reedbed': {'forage_g': 1500 * people_n, 'regrow_g_per_day': 80 * people_n},
                      'fields': {'forage_g': 2000 * people_n, 'regrow_g_per_day': 100 * people_n}}
     cast['trader_scale'] = max(1, people_n // 11)
+    import buildings
+    cast['layout'] = buildings.plan(cast, rng)
     return cast

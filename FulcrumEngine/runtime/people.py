@@ -38,6 +38,7 @@ def build(cast=None):
     """A fresh life state from a cast (default: Greywater Reach)."""
     cast = copy.deepcopy(cast or _json('greywater_cast.json'))
     w = {'schema': SCHEMA, 'cast': cast['id'], 'seconds': 0, 'households': {}, 'stocks': {}, 'people': {},
+         'decision_counts': {},
          'kin': {}, 'affinity': {}, 'decisions': [], 'notices': [], 'transfers': [],
          'ledger': {'opening': {}, 'produced': {}, 'consumed': {}}}
     w['areas'] = {}
@@ -65,6 +66,10 @@ def build(cast=None):
     w['away'] = {}                     # person -> return time (left to seek work)
     w['visits'] = 0
     w['trader_scale'] = cast.get('trader_scale', 1)
+    w['layout'] = cast.get('layout', {'tier': None, 'buildings': {}, 'roads': {}})
+    for hid, h in cast['households'].items():
+        if 'home_building' in h:
+            w['households'][hid]['home_building'] = h['home_building']
     # Scenario conditions for stress tests and campaigns (defaults: an ordinary year).
     w['conditions'] = {'harvest_percent': 100, 'trader': True, **cast.get('conditions', {})}
     for pid, p in cast['people'].items():
@@ -103,6 +108,8 @@ def _set_meal_policy(w, household):
 
 def _record(w, who, decision, reason, **details):
     w['decisions'].append({'at': w['seconds'], 'person': who, 'decision': decision, 'reason': reason, **details})
+    kind = decision.split(' ')[0]
+    w['decision_counts'][kind] = w['decision_counts'].get(kind, 0) + 1
     del w['decisions'][:-DECISION_LIMIT]
 
 

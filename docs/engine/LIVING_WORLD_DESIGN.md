@@ -332,3 +332,66 @@ about 55 days.
 founder household as player characters. Add the herders and Elin's daily walk;
 give Rowan his own day (Mira, Oren and the others already have theirs). Turn on
 the player's sowing, building with recipes, trading and help-asking.
+
+### Generated settlements and stress testing (1 December 2026)
+
+- `runtime/settlement_gen.py` builds seeded settlements of any size:
+  - households of realistic shapes, kin across households and friendships;
+  - wealth classes: poor 40%, modest 40%, comfortable 15%, wealthy 5%;
+  - a job mix with its tools, stores and fields sized to need.
+- `tools/stress_people.py` runs one under scenario conditions (harvest percent,
+  no trader, thin stores).
+- **Results:** 1,100 people live a year in about 23 s with no deaths in an
+  ordinary year. Famine scenarios kill, always with warnings first.
+
+### More decisions about people (user, 1 December 2026)
+
+- **Who eats first (`meal-share-1`):** set by the household's adults' traits:
+  children first, workers first, or equal by need.
+- **Relief (`relief-1`):** a tenth of every harvest goes to a commons store, and the
+  steward's relief comes from it.
+- **When nobody helps (`desperate-1`):**
+  - work a day for a richer household, for food;
+  - leave for the market town for 14 days and return with food;
+  - steal at night, caught or not by a replayable weighted draw, leaving a grudge
+    and a record.
+- **Credit (`credit-1`):** the trader sells grain on credit. It is repaid from
+  sales or in grain; unpaid after 8 visits it goes bad and the steward is told.
+
+### Buildings and roads (user direction, 1 December 2026)
+
+`data/buildings.json` and `runtime/buildings.py` hold 33 buildings. Each has a real
+recipe (materials, fittings such as anvils, millstones and bells, labour, tools),
+a footprint, a capacity, what it provides and yearly upkeep:
+
+| Kind | Buildings |
+| --- | --- |
+| Homes, by wealth | poor: hovel; modest: cottage; comfortable: longhouse with byre; wealthy: timber-framed house, stone hall |
+| Workplaces | smithy, carpenter's workshop, pottery and kiln, bakehouse, brewhouse, watermill, windmill, tannery, weaving shed, barn, granary, byre, sheepfold, quarry, charcoal clamp |
+| Shops | market stall, market place, chandler's shop, butcher's shop, alehouse, inn |
+| Community | well, chapel, parish church (with bell), steward's house with tithe store, pound, timber footbridge, stone bridge |
+
+There are five road tiers, each with a cost and upkeep per 100 m and a travel
+speed: footpath, cart track, metalled road, paved street and causeway.
+
+**Settlement tiers** set what each place has:
+
+| Tier | Size | Has |
+| --- | --- | --- |
+| Hamlet | up to 80 people | a well and farm buildings |
+| Village | up to 400 people | adds a chapel, steward's house, pound, alehouse, smithy, bakehouse, mill and others |
+| Town | larger | adds a parish church, market place, inn, shops, crafts, and metalled and paved roads |
+
+The generator lays out each settlement: a home for every household chosen by its
+wealth and size, the required community buildings, and workplaces for the jobs
+present.
+
+### Next
+
+1. **Production chains for the shop and workshop trades.** Smith, carpenter,
+   miller, baker, brewer, potter, weaver, tanner, butcher, innkeeper, priest and
+   chandler, each turning real inputs into real goods in their building, plus money
+   or barter at shops and the market.
+2. **Construction and upkeep as work.** Buildings decay without upkeep, people
+   repair and build them from real materials, and roads affect travel.
+3. **Phase 3:** Rise on all of this, with larger starting casts.
