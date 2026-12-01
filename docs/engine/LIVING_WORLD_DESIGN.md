@@ -1107,6 +1107,9 @@ same settlement without `plots-1`; every run conserves every stock):
   2.3 t, and workers quit 56 times as pay ran out.
   - Its grain and meat sell only to households that are short of food or want
     variety at the weekly market, and the trader buys no food.
+  - These runs simulate one settlement on its own (user note, 1 December 2026). There
+    are no neighbouring settlements making up a region, and no player settlement, to
+    buy the farm's surplus. In a region the farm would have more buyers.
   - At today's yields a paid farmhand also grows less than their wage (about 4.9 kg
     of barley, or 6.5 kg of wheat, against a 6 kg wage).
 
