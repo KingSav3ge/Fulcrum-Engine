@@ -18,6 +18,7 @@ import demography
 import governance
 import materials
 import production
+import cooking
 
 DATA = Path(__file__).resolve().parents[1] / 'data'
 SCHEMA = 'fulcrum-people-1'
@@ -90,6 +91,9 @@ def build(cast=None):
             w['households'][hid]['home_building'] = h['home_building']
     # Scenario conditions for stress tests and campaigns (defaults: an ordinary year).
     w['conditions'] = {'harvest_percent': 100, 'trader': True, **cast.get('conditions', {})}
+    # The cooking rule profile (data/cooking.json); worlds built without one keep raw-1.
+    w['cooking_profile'] = cast.get('cooking_profile', cooking.data()['default_profile'])
+    assert w['cooking_profile'] in cooking.data()['profiles'], w['cooking_profile']
     for pid, p in cast['people'].items():
         w['people'][pid] = {**copy.deepcopy(p), 'alive': True, 'location': w['households'][p['household']]['home'],
                             'health': 'well', 'days_starving': 0, 'days_ill_starving': 0, 'recovery_days': 0,
@@ -101,6 +105,7 @@ def build(cast=None):
         w['kin'][a][b], w['kin'][b][a] = relation, back
     for a, b, value in cast['affinity']:
         w['affinity'][a][b] = w['affinity'][b][a] = value
+    cooking.starting_fuel(w)
     for stock in w['stocks'].values():
         for material, q in stock.items():
             w['ledger']['opening'][material] = w['ledger']['opening'].get(material, 0) + q
@@ -203,12 +208,16 @@ def _meal(w, household):
         groups = [workers, [i for i in range(len(needs)) if i not in workers]]
     else:
         groups = [list(range(len(needs)))]
-    meal = materials.serve_meal_in_order(w['stocks'][household], needs, groups)
+    hour = (w['seconds'] // HOUR) % 24
+    value_percent, cook = cooking.plan(w, household, present, hour)
+    meal = materials.serve_meal_in_order(w['stocks'][household], needs, groups, value_percent=value_percent)
     for material, grams in meal['consumed'].items():
         _consume(w, household, material, grams)
         groups = w['households'][household].setdefault('groups_today', [])
         if materials.food_group(material) not in groups:
             groups.append(materials.food_group(material))
+    if value_percent is not None:  # a cooking profile is in force
+        cooking.cook(w, household, meal['consumed'], cook, hour)
     for person, got in zip(present, meal['received_kcal']):
         w['people'][person]['today_kcal'] += got
 
@@ -217,6 +226,11 @@ def _work(w, person, hour, routine):
     p = w['people'][person]
     job = jobs()['jobs'][p['job']]
     home = w['households'][p['household']]['home']
+    if p.get('cooking_at') == w['seconds']:
+        p['location'] = home  # cooking the household's meal this hour
+        return
+    if cooking.fuel_hour(w, person, hour):
+        return
     foraging_day = w['households'][p['household']].get('forage_today') and p['need'] in ('adult', 'adult_heavy')
     working = (_in_hours(hour, job['hours']) or (foraging_day and _in_hours(hour, [7, 13]))) and p['health'] in ('well',)
     if not working:
@@ -790,6 +804,7 @@ def _morning(w):
     """Households short of food look for help: kin first, then friends; else they forage."""
     rule = 'help-seeking-1'
     production.replace_tools(w)
+    cooking.morning(w)
     for household, h in w['households'].items():
         h['forage_today'] = False
         h['desperate'] = False
@@ -944,6 +959,8 @@ def _hour(w):
     if (hour == 10 and (w['seconds'] // DAY) % 7 == 3
             and w['layout'].get('tier') in ('village', 'town')):
         _market(w)
+    if hour == 11:
+        cooking.treats(w)
     if (w['conditions']['trader'] and hour == spec['arrives_hour']
             and (w['seconds'] // DAY) % spec['every_days'] == spec['every_days'] - 1):
         _trader(w)

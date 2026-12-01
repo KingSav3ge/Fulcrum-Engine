@@ -9,6 +9,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+import cooking
 import materials
 
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'production.json'
@@ -178,6 +179,8 @@ def craft_hour(w, person):
     for key, proc in procs:
         if proc['building'] not in built:
             continue
+        if proc.get('cooking_only') and not cooking.enabled(w):
+            continue  # pies and cakes belong to the cooking rule profiles
         if any(stock.get(t, 0) < 1 for t in proc['tools']):
             continue
         p['location'] = proc['building']
