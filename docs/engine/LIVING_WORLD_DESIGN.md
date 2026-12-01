@@ -620,8 +620,11 @@ limit and the 50% line below are Claude's numbers, for the user to review.
 - **Paid labourers:** on other days, while a community project is open or a
   community building has fallen below 50%, and the treasury can pay, the leader
   hires up to 4 able adults from households with under 20 days of food (or poor
-  households). The treasury pays each a labourer's wage (6 kg of barley's worth a
-  day) for the hours worked, at the end of the working day. If the work is done,
+  households). The treasury pays each in money, never food (user rule, 1 December
+  2026: wages are in the currency unless a task was agreed for goods): a
+  labourer's day wage, the published value of 6 kg of barley (1½d in the medieval
+  English setting), for the hours worked, at the end of the working day. The
+  monthly work day is unpaid. If the work is done,
   they go back to their own work and are paid only for the hours worked.
 - **The work:** the repair already under way, then the worst community building
   below 70%, then open community projects. A repair spends the building's yearly

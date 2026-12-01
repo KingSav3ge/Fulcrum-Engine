@@ -105,7 +105,9 @@ class CommunityWorkTests(unittest.TestCase):
         w['ledger']['produced']['money'] = w['ledger']['produced'].get('money', 0) + 50000
         people.advance(w, 25 * DAY)
         self.assertEqual(w['projects'][key]['status'], 'done')
-        self.assertGreater(logs.transfer_total(w, 'paid for community labour')[1], 0)
+        self.assertGreater(logs.transfer_total(w, 'paid for community labour', 'money')[1], 0)
+        self.assertEqual(logs.transfer_total(w, 'paid for community labour'),
+                         logs.transfer_total(w, 'paid for community labour', 'money'), 'wages are paid in money only')
         self.assertGreater(logs.decision_total(w, 'hired'), 0)
         people.validate(w)
 
