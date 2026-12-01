@@ -2,7 +2,8 @@
 
 Usage: python -B tools/stress_people.py [--households 120] [--days 365] [--seed 7]
        [--harvest 100] [--no-trader] [--stores-days 0]
-Reports population, deaths and causes, hunger, relief given, and run time.
+Reports population, deaths and causes, hunger, relief given, community building
+condition and projects, saved size, and run time.
 """
 import argparse
 import collections
@@ -34,8 +35,22 @@ def run(households, days, seed, harvest, trader, stores_days):
             'deaths_by_age': dict(collections.Counter(('child' if p['age'] < 13 else 'elder' if p['age'] >= 60 else 'adult') for p in dead)),
             'health': dict(collections.Counter(p['health'] for p in w['people'].values())),
             'households_under_5_days_food': sum(people.food_days_x10(w, h) < 50 for h in w['households'] if people.living(w, h)),
-            'notices': dict(collections.Counter(n['kind'] for n in w['notices'])),
+            'notices_last_week': dict(collections.Counter(n['kind'] for n in w['notices'])),
+            'chronicle': dict(collections.Counter(n['kind'] for n in w['chronicle'])),
+            'community_buildings': _community(w),
+            'community_projects': dict(collections.Counter(f"{p['type']} {p['status']}" for p in w['projects'].values()
+                                                           if p['owner'] == 'community')),
+            'treasury_money': w['stocks']['treasury'].get('money', 0),
+            'saved_kb': len(json.dumps(w)) // 1024,
             'decisions_per_kind': dict(counts)}
+
+
+def _community(w):
+    rows = sorted((b['condition'] // 100, b['type']) for b in w['layout']['buildings'].values() if b['owner'] == 'community')
+    if not rows:
+        return {}
+    return {'count': len(rows), 'average_percent': sum(r[0] for r in rows) // len(rows),
+            'below_50_percent': [f'{t} {c}%' for c, t in rows if c < 50]}
 
 
 if __name__ == '__main__':

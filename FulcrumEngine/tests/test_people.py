@@ -5,6 +5,7 @@ import copy
 import json
 import unittest
 
+import logs
 import materials
 import people
 
@@ -68,14 +69,18 @@ class PeopleModelTests(unittest.TestCase):
                 'people': {'kit': {**cast['people']['mira'], 'household': 'h'}}, 'kin': [], 'affinity': [],
                 'conditions': {'trader': False}}
         w = people.build(lone)
-        people.advance(w, 30 * DAY)
-        health = [n for n in w['notices'] if n['kind'] in ('weak', 'ill', 'death_warning', 'death', 'recovered')]
+        seen = []
+        for _ in range(30):  # older notices fold into monthly counts (logs-1), so watch day by day
+            people.advance(w, DAY)
+            seen += [n for n in w['notices'] if n not in seen]
+        health = [n for n in seen if n['kind'] in ('weak', 'ill', 'death_warning', 'death', 'recovered')]
         kinds = [n['kind'] for n in health]
         self.assertEqual(kinds, ['weak', 'ill', 'death_warning', 'death'])
         days = [n['at'] // DAY for n in health]
         self.assertEqual(days, [2, 5, 13, 15])
         self.assertFalse(w['people']['kit']['alive'])
-        self.assertTrue(any(d['decision'] == 'died' for d in w['decisions']))
+        self.assertEqual(logs.decision_total(w, 'died'), 1)
+        self.assertEqual([n['kind'] for n in w['chronicle'] if n['kind'] != 'institution'], ['death'])
 
     def test_fields_ripen_harvest_and_are_sown_again(self):
         w = people.build()
@@ -83,7 +88,7 @@ class PeopleModelTests(unittest.TestCase):
         harvests = [d for d in w['decisions'] if d['decision'].startswith('harvested')]
         self.assertTrue(harvests)
         people.advance(w, 30 * DAY)
-        self.assertTrue(any(d['decision'].startswith('sowed') for d in w['decisions']))
+        self.assertGreater(logs.decision_total(w, 'sowed'), 0)
         people.validate(w)
 
     def test_trader_demand_is_finite_and_trade_is_conserved(self):
@@ -142,6 +147,7 @@ class GeneratedSettlementTests(unittest.TestCase):
         cast = settlement_gen.generate(5, 30)
         cast['conditions'] = {'harvest_percent': 0, 'trader': False}
         w = people.build(cast)
+        logs.keep_detail(w, 365)  # every notice in full, to check each death was warned of
         people.advance(w, 200 * DAY)
         kinds = collections.Counter(n['kind'] for n in w['notices'])
         self.assertGreater(kinds['death'], 0)
@@ -272,7 +278,7 @@ class SeedsProductionToolsUpkeepTests(unittest.TestCase):
     def test_tools_wear_out_and_are_replaced(self):
         w = self.village(200)
         self.assertGreater(w['decision_counts'].get('wore', 0), 0)
-        self.assertTrue(any(t['why'].startswith('bought a ') for t in w['transfers']))
+        self.assertTrue(any(r.startswith('bought a ') for r in logs.transfer_reasons(w)))
 
     def test_homes_decay_and_are_repaired_with_real_materials(self):
         w = self.village(200)

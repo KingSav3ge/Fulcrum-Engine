@@ -49,7 +49,7 @@ that each agent has one section holding everything it owns. Background:
 | C1.1 | **Decimals and precision.** Keep whole base units underneath for exact conservation, give each material a declared precision (g, mg, ml, piece), and show decimals everywhere ("0.715 kg"). Track wear and condition as fractions of whole items. | Grams and ml (three decimals of kg and l); tools and animals are whole, and wear is hidden | P0 |
 | C1.2 | **The living world inside the Core.** The people simulation as Core state, with events, receipts, replay and atomic rejection; the player's household as player characters. | Separate state | P0 |
 | C1.3 | **Per-character knowledge.** Players and NPCs act only on what they saw, were told or inferred. | Core has actor-scoped records; the simulation is omniscient | P0 |
-| C1.4 | **Bounded logs and save size.** Rolling summaries for transfers, decisions and notices; full detail only for recent days and for what characters know. | A 120-household year leaves a 15 MB transfer log | P0 |
+| C1.4 | **Bounded logs and save size.** Rolling summaries for transfers, decisions and notices; full detail only for recent days and for what characters know. | **Done 1 Dec 2026 (`logs-1`):** last 7 days in full, then monthly summaries; a 120-household year saves at about 1 MB | P0 |
 | C1.5 | **Simulation detail by distance.** Hourly detail near the player, daily or weekly summaries elsewhere. | Everyone every hour | P1 |
 | C1.6 | **Geography and space.** A map with places, distances, terrain, rivers, woods, fields and pasture with real areas; travel by distance and road tier. | Named places with fixed walk times | P1 |
 | C1.7 | **Seasons, weather and climate.** A calendar and daily weather driving growth, grazing, spoilage, travel, illness and fuel; bad years. Figures come from ChatGPT (G1.17). | Fixed grazing season; scenario harvest percent | P1 |
@@ -100,7 +100,7 @@ that each agent has one section holding everything it owns. Background:
 
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
-| C4.1 | **Community work gets done**: work days and paid labourers, so community buildings are kept up and projects finish. | Community buildings decay to 0%; projects stall | P0 |
+| C4.1 | **Community work gets done**: work days and paid labourers, so community buildings are kept up and projects finish. | **Done 1 Dec 2026 (`workday-1`, `labour-hire-1`):** monthly work day and paid labourers keep most buildings at 70–93% and projects finish. Buildings needing lime, gravel or lead still decay (no source) | P0 |
 | C4.2 | **Law and courts**: customs, accusation, evidence, the village court, fines, stocks, outlawry; the constable's role. | Fines for caught thieves | P1 |
 | C4.3 | **Taxes and dues**: rents, tithes, labour service, tolls, lords' and crown taxes, by setting. | Tithe and market toll | P1 |
 | C4.4 | **Outside authority**: lord, church and crown, with demands, visits and charters. | None | P1 |

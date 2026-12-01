@@ -590,3 +590,71 @@ replayable chance draw.
   them, and the decision.
 - **The treasury:** takes a twentieth of market sales and fines from caught
   thieves, and sells the commons store's surplus over 60 days at market.
+
+### Small saves and community work (1 December 2026)
+
+**Bounded logs (`logs-1`)** in `runtime/logs.py` and `data/logs.json`. An
+engineering setting, not a game rule; the numbers are Claude's, for the user to
+review.
+- Transfers, decisions, notices and crimes are kept in full for the last **7 days**.
+- Older entries fold into **monthly summaries** (30-day months): transfers by reason
+  and material (total quantity and count), decisions and other notices by kind,
+  crimes by kind and whether the thief was caught.
+- Births, deaths, marriages, new offices, defaults and crimes are kept in full for
+  good in a **chronicle**.
+- The stock ledger, lifetime decision counts and every person's state are
+  unchanged. Totals for any reason over the whole run stay available.
+- **Result:** a year of a 120-household village saves at about **1 MB instead of
+  15.6 MB**; three years about 1.5 MB; a year of a 1,258-person town about 2.4 MB.
+
+**Community work: a monthly work day and paid labourers (`workday-1`,
+`labour-hire-1`)** in `runtime/community.py` and `data/production.json`
+(`community_work`). **Adopted by the user, 1 December 2026** (monthly work day plus
+paid labourers). The day of the month, the hours, the food threshold, the hiring
+limit and the 50% line below are Claude's numbers, for the user to review.
+- **The work day:** on day 20 of each 30 (five days after the council meets) the
+  leader calls a work day if a community building is below 70% or a community
+  project is open. Each household holding at least 5 days of food sends its most
+  diligent able adult, unpaid, from 8 to 16. People building their own home are
+  excused.
+- **Paid labourers:** on other days, while a community project is open or a
+  community building has fallen below 50%, and the treasury can pay, the leader
+  hires up to 4 able adults from households with under 20 days of food (or poor
+  households). The treasury pays each a labourer's wage (6 kg of barley's worth a
+  day) for the hours worked, at the end of the working day. If the work is done,
+  they go back to their own work and are paid only for the hours worked.
+- **The work:** the repair already under way, then the worst community building
+  below 70%, then open community projects. A repair spends the building's yearly
+  upkeep materials and labour in proportion to the condition restored, like a home
+  repair: the treasury buys what it lacks, and the worker gathers what can be
+  gathered (paid in labour time). A building the handyman was queued for but hasn't
+  begun can be taken over.
+- If no one can supply a material, the building can't be repaired; the leader
+  records why and tries again a month later.
+
+**Results (stress runs, seed 7):**
+- 120 households, 1 year: 30 of 34 community buildings kept at about 70% to 93%
+  (before: 31 of 33 fell to 1%). The other four (inn, market place, watch house,
+  dairy) need lime or gravel, which nothing in the settlement makes or sells.
+- 120 households, 3 years: average 66%; the same four plus the parish church (lime
+  and lead) fall to 0%. Before this change, the 3-year run crashed (see Fixed).
+- 1,258-person town, 1 year: 51 community buildings averaging 91%, none below 50%.
+- 15-household hamlet, 2 years: 7 community buildings averaging 74%.
+- Projects: before, four council projects stalled all year; now the council's
+  approved projects finish, but it often defers new ones because the treasury is
+  small (it ends the year with almost nothing).
+- No harm to food: an ordinary year has 13 deaths before and after; a famine year
+  (half harvest, no trader) has 282 deaths, against 299 before.
+- A 1,258-person town still runs a year in about 60 s.
+
+**Fixed:** at the weekly market, a purchase too small to count as food (a gram of
+milk) wasn't credited to its seller, so the stall's books drifted by a gram and a
+later market crashed. This crashed every three-year run of the 120-household
+village.
+
+**Known gaps:**
+- Lime, gravel, lead and planks have no source (no lime kiln, gravel digging or
+  trader stock), so buildings needing them decay. A decision for the user.
+- The treasury is small: market tolls and fines only. Council building projects
+  are often deferred for want of money.
+- Community buildings still have no effect when run down.

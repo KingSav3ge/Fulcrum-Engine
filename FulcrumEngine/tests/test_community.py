@@ -5,6 +5,7 @@ import unittest
 
 import animals
 import buildings
+import logs
 import people
 import settlement_gen
 
@@ -55,7 +56,7 @@ class GrowthAndBuildingTests(unittest.TestCase):
         start = len(settlement_gen.generate(7, 80)['people'])
         alive = sum(p['alive'] for p in w['people'].values())
         self.assertLess(abs(alive - start) * 100 // start, 15, 'under 5% a year either way')
-        kinds = {n['kind'] for n in w['notices']}
+        kinds = logs.notice_kinds(w)
         self.assertTrue({'birth', 'death', 'marriage'} <= kinds)
         people.validate(w)
 
@@ -72,8 +73,7 @@ class GrowthAndBuildingTests(unittest.TestCase):
 class HandymanAndCouncilTests(unittest.TestCase):
     def test_the_handyman_repairs_for_pay(self):
         w = village(365)
-        paid = [t for t in w['transfers'] if t['why'] == 'paid the handyman']
-        self.assertTrue(paid or w['decision_counts'].get('repaired', 0))
+        self.assertTrue(logs.transfer_total(w, 'paid the handyman')[1] or w['decision_counts'].get('repaired', 0))
 
     def test_institutions_grow_with_the_settlement(self):
         for households, title, seats in ((12, 'headman', 0), (80, 'village chief', 3), (300, 'mayor', 6)):
@@ -95,7 +95,7 @@ class HandymanAndCouncilTests(unittest.TestCase):
 
     def test_the_treasury_collects_market_tolls(self):
         w = village(365)
-        self.assertTrue(any(t['why'] == 'market toll' for t in w['transfers']))
+        self.assertGreater(logs.transfer_total(w, 'market toll')[1], 0)
 
     def test_new_building_types_are_in_the_catalogue(self):
         for kind in ('handyman_yard', 'dairy', 'henhouse', 'pigsty', 'stable', 'moot_hall', 'schoolroom',

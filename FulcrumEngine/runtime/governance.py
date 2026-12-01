@@ -108,7 +108,8 @@ def _proposals(w, member):
     import production
     t = w['people'][member]['traits']
     out = []
-    community = {k: b for k, b in w['layout']['buildings'].items() if b['owner'] == 'community'}
+    community = {k: b for k, b in w['layout']['buildings'].items() if b['owner'] == 'community'
+                 and k not in w.get('community_repairs', {})}
     worst = min(community.items(), key=lambda kv: kv[1]['condition'], default=None)
     if worst and worst[1]['condition'] < 5000 and (t['caution'] >= 40 or worst[1]['condition'] < 2500):
         out.append({'kind': 'repair', 'building': worst[0], 'cost': production.wage(w, 'skilled', 40 * 3600),

@@ -213,6 +213,22 @@
  "wages_in_barley_g_per_day": {
   "labourer": 6000,
   "skilled": 12000,
-  "note": "About 1\u00bdd and 3d a day at medieval English prices."
+  "note": "About 1½d and 3d a day at medieval English prices."
+ },
+ "community_work": {
+  "status": "adopted by the user 1 December 2026 (monthly work day plus paid labourers); the specific day, hours, food threshold and hiring limit are Claude's numbers for the user to review",
+  "work_day_every_days": 30,
+  "work_day_offset_days": 20,
+  "hours": [
+   8,
+   16
+  ],
+  "work_day_min_food_days_x10": 50,
+  "repair_below": 7000,
+  "labourer_wage": "labourer",
+  "labourers_max_per_day": 4,
+  "labourer_household_food_days_x10_below": 200,
+  "note": "workday-1: once a month (day 20 of each 30, five days after the council meets) the settlement's leader calls a work day when community buildings are below 70% or community building projects are open. Each household holding at least 5 days of food sends its most diligent able adult, unpaid, from 8 to 16. labour-hire-1: on other days, while a community project is open or a community building is below 50% (work the monthly day is not keeping up with) and the treasury can pay, the leader hires up to 4 able adults from households with under 20 days of food (or poor households) at a labourer's wage (6 kg of barley's worth a day), paid for the hours worked from the treasury at the end of the working day. Both kinds of worker repair the worst community building first (materials bought by the treasury, or gathered by the worker), then work on open community projects.",
+  "labourers_for_repairs_below": 5000
  }
 }
