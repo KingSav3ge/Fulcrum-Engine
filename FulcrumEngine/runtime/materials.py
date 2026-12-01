@@ -116,6 +116,9 @@ def grams_for_kcal(material, energy):
     return -(-energy * 1000 // per_kg)
 
 
+_kcal, _grams_for_kcal = kcal, grams_for_kcal
+
+
 def daily_need(category):
     return _load()['daily_need_kcal'][category]
 
@@ -149,17 +152,27 @@ def spoilage(stock):
     return lost
 
 
-def serve_meal(stock, categories, *, order=None):
+def serve_meal(stock, categories, *, order=None, value_percent=None):
     """Plan one meal from a stock for people of the given need categories.
 
     Returns {'consumed': {material: grams}, 'received_kcal': [per person],
     'needed_kcal': [per person]}. Eats exactly the grams needed: a small household
     never consumes a whole sack. When food is short, everyone present gets the same
     fraction of their need. Does not change `stock`.
+
+    `value_percent` ({material: percent}) counts some foods at part of their energy,
+    such as uncooked staples under a cooking rule; a food at 0% is not eaten.
     """
+    vp = value_percent or {}
+
+    def kcal(material, grams):
+        return _kcal(material, grams) * vp.get(material, 100) // 100
+
+    def grams_for_kcal(material, energy):
+        return _grams_for_kcal(material, -(-energy * 100 // vp.get(material, 100)))
     needed = [meal_need(c) for c in categories]
     total_need = sum(needed)
-    available = {m: stock[m] for m in (order or foods(stock)) if stock.get(m, 0) > 0}
+    available = {m: stock[m] for m in (order or foods(stock)) if stock.get(m, 0) > 0 and vp.get(m, 100) > 0}
     consumed, energy = {}, 0
     if order is None:
         # Mix the meal: an equal share from each food group present, freshest first within a group.
@@ -190,13 +203,13 @@ def serve_meal(stock, categories, *, order=None):
     return {'consumed': consumed, 'received_kcal': received, 'needed_kcal': needed}
 
 
-def serve_meal_in_order(stock, categories, groups):
+def serve_meal_in_order(stock, categories, groups, *, value_percent=None):
     """Plan a meal where groups of people (lists of indices) eat in order.
 
     Each group gets its full share before the next group eats; a group that can't
     be fully fed shares what is left by need. Returns the same shape as serve_meal.
     """
-    plan = serve_meal(stock, categories)
+    plan = serve_meal(stock, categories, value_percent=value_percent)
     available = sum(plan['received_kcal'])
     needed = plan['needed_kcal']
     received = [0] * len(categories)

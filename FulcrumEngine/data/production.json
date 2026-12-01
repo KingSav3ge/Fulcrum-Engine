@@ -35,6 +35,57 @@
    "target_g": 120000,
    "note": "1 kg flour gives about 1.4 kg bread; brushwood fuels the oven."
   },
+  "bake_meat_pie": {
+   "job": "baker",
+   "building": "bakehouse",
+   "cooking_only": true,
+   "inputs": {
+    "flour": 4000,
+    "butter": 1200,
+    "fresh_meat": 4000,
+    "onions": 800,
+    "brush": 6000
+   },
+   "output": "meat_pie",
+   "output_g": 10000,
+   "tools": [],
+   "target_g": 10000,
+   "note": "Four pies of 2.5 kg: each 1 kg flour, 300 g butter, 1 kg meat, 200 g onions (Claude's recipe, for review)."
+  },
+  "bake_apple_pie": {
+   "job": "baker",
+   "building": "bakehouse",
+   "cooking_only": true,
+   "inputs": {
+    "flour": 4000,
+    "butter": 1200,
+    "apples": 4800,
+    "honey": 400,
+    "brush": 6000
+   },
+   "output": "apple_pie",
+   "output_g": 10400,
+   "tools": [],
+   "target_g": 10000,
+   "note": "Four pies of 2.6 kg: each 1 kg flour, 300 g butter, 1.2 kg apples, 100 g honey (Claude's recipe, for review)."
+  },
+  "bake_honey_cake": {
+   "job": "baker",
+   "building": "bakehouse",
+   "cooking_only": true,
+   "inputs": {
+    "flour": 4000,
+    "butter": 1200,
+    "eggs": 1600,
+    "honey": 1200,
+    "brush": 6000
+   },
+   "output": "honey_cake",
+   "output_g": 8000,
+   "tools": [],
+   "target_g": 8000,
+   "note": "Four cakes of 2 kg: each 1 kg flour, 300 g butter, 400 g eggs, 300 g honey (Claude's recipe, for review)."
+  },
   "malt": {
    "job": "brewer",
    "building": "brewhouse",

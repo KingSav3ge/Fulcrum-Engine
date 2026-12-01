@@ -517,6 +517,81 @@
    "kind": "count",
    "precision": "piece",
    "label": "horse"
+  },
+  "meat_pie": {
+   "kind": "mass",
+   "precision": "g",
+   "food": {
+    "kcal_per_kg": 3100,
+    "group": "meat",
+    "shelf_life_days": 4,
+    "spoil_bp_per_day": 2500
+   },
+   "label": "meat pie"
+  },
+  "apple_pie": {
+   "kind": "mass",
+   "precision": "g",
+   "food": {
+    "kcal_per_kg": 2450,
+    "group": "fruit",
+    "shelf_life_days": 4,
+    "spoil_bp_per_day": 2500
+   },
+   "label": "apple pie"
+  },
+  "honey_cake": {
+   "kind": "mass",
+   "precision": "g",
+   "food": {
+    "kcal_per_kg": 3450,
+    "group": "sweet",
+    "shelf_life_days": 10,
+    "spoil_bp_per_day": 800
+   },
+   "label": "honey cake"
+  },
+  "stew": {
+   "kind": "mass",
+   "precision": "g",
+   "dish": true,
+   "label": "stew"
+  },
+  "pottage": {
+   "kind": "mass",
+   "precision": "g",
+   "dish": true,
+   "label": "pottage"
+  },
+  "pease_pottage": {
+   "kind": "mass",
+   "precision": "g",
+   "dish": true,
+   "label": "pease pottage"
+  },
+  "porridge": {
+   "kind": "mass",
+   "precision": "g",
+   "dish": true,
+   "label": "porridge"
+  },
+  "flatbread": {
+   "kind": "mass",
+   "precision": "g",
+   "dish": true,
+   "label": "oatcakes and flatbread"
+  },
+  "cooked_eggs": {
+   "kind": "mass",
+   "precision": "g",
+   "dish": true,
+   "label": "cooked eggs"
+  },
+  "soaked_grain": {
+   "kind": "mass",
+   "precision": "g",
+   "dish": true,
+   "label": "soaked grain (cold porridge)"
   }
  },
  "daily_need_kcal": {
@@ -1012,7 +1087,10 @@
    "leather": 5000,
    "tallow": 2000,
    "salt": 800,
-   "bark": 40
+   "bark": 40,
+   "meat_pie": 3600,
+   "apple_pie": 2300,
+   "honey_cake": 4200
   },
   "per_piece": {
    "axe": 15000,

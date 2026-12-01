@@ -916,3 +916,82 @@ village.
 - Community buildings still have no effect when run down.
 - The work day doesn't yet weigh food against upkeep in a famine beyond the 5-day
   rule.
+### Cooked meals (`cook-split-1`, user, 1 December 2026)
+
+`runtime/cooking.py` and `data/cooking.json`. Asked for by the user: food parts were
+tracked, but not meals put together.
+
+**Adopted rule (user, 1 December 2026):** staples must be cooked, with a split.
+- Grain, flour, and peas and beans can be soaked in water with no fuel as a basic
+  dish ("soaked grain, cold porridge"). Eaten that way they give **half** their
+  energy.
+- Raw meat, salt pork, dried fish and eggs give **nothing** uncooked.
+- Bread, cheese, butter, apples, honey, milk, ale, vegetables and foraged food
+  are eaten as they are.
+
+The user first chose "staples must be cooked" (kept as profile `cook-required-1`),
+then asked for the split above (`cook-split-1`). The other profiles,
+`cook-half-1` (every staple at half value raw) and `cook-variety-1` (energy
+unchanged), are kept for comparison. Worlds and saves built without a profile keep
+**`raw-1`**, the old rule, and behave exactly as before.
+A world opts in through its cast's rules (`"rules": {"cooking": "cook-split-1"}`),
+or `tools/stress_people.py --cooking cook-split-1`.
+
+**Hearth meals.** At each mealtime, if the household has fuel and someone able to
+cook is at home, the staples the meal uses, and any vegetables, go into one pot.
+The dish is named by what is in it:
+
+| Dish | When the pot holds | Water per kg of staples |
+| --- | --- | --- |
+| Stew | meat, salt pork or fish | 1 l |
+| Pottage | grain or pulses with vegetables | 2 l |
+| Pease pottage | peas or beans | 2 l |
+| Porridge | oats, barley, wheat or rye | 3 l |
+| Oatcakes and flatbread | flour | 0.5 l |
+| Cooked eggs | eggs | none |
+
+- The ingredients are used in exact grams. Water is drawn from the well. The dish
+  is made and eaten at once, so nothing is left over to spoil.
+- Each cooked meal takes **1.5 kg of brushwood** and **one person's hour**:
+  - someone at home who isn't at work that hour cooks if there is one, oldest
+    first, aged 10 or over;
+  - otherwise a worker loses that working hour.
+- A household with fuel for fewer than **4 meals** sends someone to gather
+  brushwood for an hour (20 kg) that morning.
+- Under a cooking profile, a household that starts with no fuel gets a woodpile
+  worth **10 meals**.
+
+**Baked goods.** The baker bakes them in the bakehouse in batches of four, after
+the bread is at its target, and sells them:
+
+| Good | Per piece | Makes | Keeps |
+| --- | --- | --- | --- |
+| Meat pie | 1 kg flour, 300 g butter, 1 kg meat, 200 g onions | 2.5 kg | 4 days |
+| Apple pie | 1 kg flour, 300 g butter, 1.2 kg apples, 100 g honey | 2.6 kg | 4 days |
+| Honey cake | 1 kg flour, 300 g butter, 400 g eggs, 300 g honey | 2 kg | 10 days |
+
+Comfortable and wealthy households buy 250 g of pie or cake per person each week.
+Everyone else will on feast days once the calendar (C1.7) exists.
+
+**Numbers set by Claude, for the user to review:** all the recipes, waters, fuel
+per meal, the cook's hour, the minimum age of 10, the 4-meal fuel threshold, the
+10-meal starting woodpile, the pies' and cakes' energy, keeping time and value,
+and the weekly treat.
+
+**Results (one year each):**
+- Village of 124 households (502 people), ordinary year: the same 13 deaths as
+  without cooking. About 300 t of cooked food: mostly pottage (133 t) and porridge
+  (105 t), then pease pottage (31 t), stew (21 t) and flatbread (7 t). Only 11 of
+  about 90,000 household meals were soaked grain, eaten with no fuel or no cook.
+- Town of 318 households (1,258 people): the same 32 deaths as without cooking,
+  and 353 soaked-grain meals.
+- `raw-1` gives exactly the same results as before this change.
+- Famine (half harvest, no trader, 502 people): 299 deaths without cooking, 300
+  with staples-must-be-cooked and 303 with the split. Soaked grain takes twice the
+  grain for the same food, so a starving household that can't cook burns through
+  its store faster.
+- **No pies or cakes are made.** The generated settlements produce no butter,
+  honey or apples, and the village baker has no money to buy ingredients. Pies and
+  cakes need orchards, beekeeping or dairying, or the trader to bring them, and a
+  baker who can afford ingredients (the labour market, C3.2).
+- Cooking slows a year's run by about 15%.
