@@ -58,6 +58,9 @@ def day(w):
                 p['job'] = w['people'][parent]['job'] if parent and w['people'][parent]['job'] not in (
                     'steward', 'elder', 'handyman', 'healer', 'teacher', 'constable') else 'farmer'
                 P._record(w, pid, f'began work as a {p["job"]}', 'life-1: came of age at 13')
+            if p['age'] == 13:
+                import abilities
+                abilities.come_of_age(w, pid)
             if p['age'] >= 65 and p['job'] not in ('elder', 'steward'):
                 p['job'] = 'elder'
             p['need'] = _need(p['age'], p['job'])
@@ -125,14 +128,15 @@ def _births(w):
         names = settlement_gen.GIVEN_F if sex == 'f' else settlement_gen.GIVEN_M
         given = names[chance.draw(w['cast'], f'name:{child}', 'name') % len(names)]
         surname = w['people'][husband]['name'].split(' ')[-1]
-        traits = {t: (w['people'][pid]['traits'][t] + w['people'][husband]['traits'][t]) // 2 for t in p['traits']}
         w['people'][child] = {'name': f'{given} {surname}', 'age': 0, 'sex': sex, 'job': 'child', 'need': 'small_child',
-                              'traits': traits, 'household': p['household'], 'alive': True,
+                              'traits': {}, 'household': p['household'], 'alive': True,
                               'location': w['households'][p['household']]['home'], 'health': 'well', 'days_starving': 0,
                               'days_ill_starving': 0, 'recovery_days': 0, 'today_kcal': 0, 'yesterday': 'fed',
                               'player': False, 'born_at': w['seconds']}
         w['households'][p['household']]['members'].append(child)
         w['kin'][child], w['affinity'][child] = {}, {}
+        import abilities
+        abilities.newborn(w, child, pid, husband)  # abilities-1: potentials and traits from both parents
         for parent in (pid, husband):
             w['kin'][parent][child], w['kin'][child][parent] = 'parent', 'child'
         for sib, r in list(w['kin'][pid].items()):

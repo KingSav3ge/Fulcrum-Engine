@@ -62,9 +62,9 @@ that each agent has one section holding everything it owns. Background:
 
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
-| C2.1 | **Stats.** For example strength, endurance, agility, dexterity, health, wits, perception and presence, 0 to 100. Set by age, sex, heredity, nutrition and work; they change slowly and drive work, carrying, contests and recovery. The final list is the user's decision (U1); ChatGPT drafts options (G3.3). | None | P0 |
-| C2.2 | **Skills.** About 20, from farming and smithing to persuasion and brawling, 0 to 100. Gained by practice, teaching and apprenticeship, lost by disuse; they set output, quality, speed and odds. Training figures come from ChatGPT (G1.19). | None: every worker is equally able | P0 |
-| C2.3 | **More traits.** Courage, honesty, temper, ambition, piety, loyalty, curiosity and patience, alongside generosity, diligence, caution, sociability and pride. Inherited loosely and shaped by upbringing. | 5 traits | P0 |
+| C2.1 | **Stats.** For example strength, endurance, agility, dexterity, health, wits, perception and presence, 0 to 100. Set by age, sex, heredity, nutrition and work; they change slowly and drive work, carrying, contests and recovery. The final list is the user's decision (U1); ChatGPT drafts options (G3.3). | Built with 8 placeholder stats (`abilities-1`); the list waits for U1 | P0 |
+| C2.2 | **Skills.** About 20, from farming and smithing to persuasion and brawling, 0 to 100. Gained by practice, teaching and apprenticeship, lost by disuse; they set output, quality, speed and odds. Training figures come from ChatGPT (G1.19). | Built: 22 skills with practice, teaching and disuse; figures provisional (`abilities-1`) | P0 |
+| C2.3 | **More traits.** Courage, honesty, temper, ambition, piety, loyalty, curiosity and patience, alongside generosity, diligence, caution, sociability and pride. Inherited loosely and shaped by upbringing. | Built: 13 traits, inherited and shaped by upbringing (`abilities-1`) | P0 |
 | C2.4 | **Needs beyond food.** Rest, warmth and shelter, safety, company, faith, status. | Food, fatigue (Rise only), home condition | P1 |
 | C2.5 | **Health.** Injuries (location, severity, healing time), illness and contagion, chronic conditions, childbirth risk, nutrition beyond energy, ageing. The healer gives real care. | Hunger, illness from starvation, death by age | P1 |
 | C2.6 | **Mood and stress**, affecting work, choices, quarrels and health. | None | P1 |
