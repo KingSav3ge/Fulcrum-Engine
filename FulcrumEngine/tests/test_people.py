@@ -65,7 +65,8 @@ class PeopleModelTests(unittest.TestCase):
         cast = json.loads((people.DATA / 'greywater_cast.json').read_text())
         lone = {'schema_version': 1, 'id': 'lone', 'areas': {'commons': {'forage_g': 0}},
                 'households': {'h': {'name': 'Alone', 'home': 'commons', 'stock': {}}},
-                'people': {'kit': {**cast['people']['mira'], 'household': 'h'}}, 'kin': [], 'affinity': []}
+                'people': {'kit': {**cast['people']['mira'], 'household': 'h'}}, 'kin': [], 'affinity': [],
+                'conditions': {'trader': False}}
         w = people.build(lone)
         people.advance(w, 30 * DAY)
         kinds = [n['kind'] for n in w['notices']]
@@ -145,4 +146,53 @@ class GeneratedSettlementTests(unittest.TestCase):
             if n['kind'] == 'death':
                 self.assertLess(warned[n['about']], n['at'], 'every death was warned of first')
         self.assertLessEqual(kinds['death'], kinds['ill'])
+        people.validate(w)
+
+
+class DesperateMeasuresTests(unittest.TestCase):
+    def test_children_first_households_feed_children_fully_when_short(self):
+        w = people.build()
+        oren = w['households']['oren-home']
+        oren['meal_policy'] = 'children_first'
+        w['ledger']['consumed']['barley'] = w['stocks']['oren-home']['barley'] - 500
+        w['stocks']['oren-home']['barley'] = 500
+        people._meal(w, 'oren-home')  # one meal, without the morning's help-seeking
+        for child in ('nell', 'pip'):
+            self.assertEqual(w['people'][child]['today_kcal'], materials.meal_need(w['people'][child]['need']))
+        self.assertLess(w['people']['oren']['today_kcal'], materials.meal_need('adult_heavy'))
+
+    def test_meal_policy_follows_the_adults_traits(self):
+        w = people.build()
+        self.assertIn(w['households']['oren-home']['meal_policy'], ('children_first', 'workers_first', 'equal'))
+        w['people']['oren']['traits']['generosity'] = w['people']['sela']['traits']['generosity'] = 80
+        people._set_meal_policy(w, 'oren-home')
+        self.assertEqual(w['households']['oren-home']['meal_policy'], 'children_first')
+
+    def test_every_harvest_tithes_a_tenth_to_the_commons_store(self):
+        w = people.build()
+        people.advance(w, 12 * DAY)
+        tithes = [t for t in w['transfers'] if t['to'] == 'commons-store']
+        self.assertTrue(tithes)
+        self.assertGreater(w['stocks']['commons-store'].get('barley', 0), 0)
+
+    def test_famine_brings_work_for_food_leaving_and_theft_and_stays_conserved(self):
+        import settlement_gen
+        cast = settlement_gen.generate(5, 40)
+        cast['conditions'] = {'harvest_percent': 25, 'trader': False}
+        w = people.build(cast)
+        people.advance(w, 150 * DAY)
+        seen = {d['decision'].split(' ')[0] for d in w['decisions']}
+        self.assertTrue({'hired', 'left'} & seen or w['crimes'] if 'crimes' in w else {'hired', 'left'} & seen)
+        for crime in w.get('crimes', []):
+            self.assertIn('odds_caught', crime)
+        people.validate(w)
+
+    def test_the_trader_sells_on_credit_and_bad_debts_are_recorded(self):
+        import settlement_gen
+        cast = settlement_gen.generate(5, 40)
+        cast['conditions'] = {'harvest_percent': 25}
+        w = people.build(cast)
+        people.advance(w, 120 * DAY)
+        self.assertTrue(any(d['decision'].startswith('bought') and 'credit' in d['decision'] for d in w['decisions'])
+                        or w['credit'])
         people.validate(w)

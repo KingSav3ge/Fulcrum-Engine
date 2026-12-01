@@ -135,6 +135,25 @@ def serve_meal(stock, categories, *, order=None):
     return {'consumed': consumed, 'received_kcal': received, 'needed_kcal': needed}
 
 
+def serve_meal_in_order(stock, categories, groups):
+    """Plan a meal where groups of people (lists of indices) eat in order.
+
+    Each group gets its full share before the next group eats; a group that can't
+    be fully fed shares what is left by need. Returns the same shape as serve_meal.
+    """
+    plan = serve_meal(stock, categories)
+    available = sum(plan['received_kcal'])
+    needed = plan['needed_kcal']
+    received = [0] * len(categories)
+    for group in groups:
+        want = sum(needed[i] for i in group)
+        give = min(want, available)
+        for i in group:
+            received[i] = give * needed[i] // want if want else 0
+        available -= sum(received[i] for i in group)
+    return {'consumed': plan['consumed'], 'received_kcal': received, 'needed_kcal': needed}
+
+
 def day_status(received_kcal, needed_kcal):
     """'fed', 'underfed', 'hungry' or 'starving' for one day's intake."""
     h = _load()['hunger']

@@ -60,6 +60,10 @@ def build(cast=None):
                 'harvest_needed': plan['labour_seconds']['harvest'], 'harvest_worked': 0,
                 'sow_needed': plan['labour_seconds']['sow'], 'sow_worked': 0}
     w['stocks']['trader'] = {}
+    w['stocks']['commons-store'] = {}  # the tithe store the steward keeps (relief-1)
+    w['credit'] = {}                   # household -> {'owed_g', 'since_visit', 'bad'}
+    w['away'] = {}                     # person -> return time (left to seek work)
+    w['visits'] = 0
     w['trader_scale'] = cast.get('trader_scale', 1)
     # Scenario conditions for stress tests and campaigns (defaults: an ordinary year).
     w['conditions'] = {'harvest_percent': 100, 'trader': True, **cast.get('conditions', {})}
@@ -77,11 +81,25 @@ def build(cast=None):
     for stock in w['stocks'].values():
         for material, q in stock.items():
             w['ledger']['opening'][material] = w['ledger']['opening'].get(material, 0) + q
+    for household in w['households']:
+        _set_meal_policy(w, household)
     validate(w)
     return w
 
 
 # ---------------------------------------------------------------- helpers
+
+def _set_meal_policy(w, household):
+    """Rule meal-share-1: a household's adults decide who eats first when food is short."""
+    adults = [w['people'][p] for p in w['households'][household]['members'] if w['people'][p]['age'] >= ADULT_AGE]
+    if not adults:
+        w['households'][household]['meal_policy'] = 'equal'
+        return
+    generosity = sum(a['traits']['generosity'] for a in adults) // len(adults)
+    caution = sum(a['traits']['caution'] for a in adults) // len(adults)
+    w['households'][household]['meal_policy'] = ('children_first' if generosity >= 60 else
+                                                 'workers_first' if caution >= 60 else 'equal')
+
 
 def _record(w, who, decision, reason, **details):
     w['decisions'].append({'at': w['seconds'], 'person': who, 'decision': decision, 'reason': reason, **details})
@@ -145,10 +163,20 @@ def _in_hours(hour, span):
 
 def _meal(w, household):
     home = w['households'][household]['home']
-    present = [p for p in living(w, household) if w['people'][p]['location'] == home]
+    present = [p for p in living(w, household) if w['people'][p]['location'] == home and p not in w['away']]
     if not present:
         return
-    meal = materials.serve_meal(w['stocks'][household], [w['people'][p]['need'] for p in present])
+    needs = [w['people'][p]['need'] for p in present]
+    policy = w['households'][household].get('meal_policy', 'equal')
+    if policy == 'children_first':
+        kids = [i for i, n in enumerate(needs) if n in ('small_child', 'child')]
+        groups = [kids, [i for i in range(len(needs)) if i not in kids]]
+    elif policy == 'workers_first':
+        workers = [i for i, n in enumerate(needs) if n in ('adult', 'adult_heavy')]
+        groups = [workers, [i for i in range(len(needs)) if i not in workers]]
+    else:
+        groups = [list(range(len(needs)))]
+    meal = materials.serve_meal_in_order(w['stocks'][household], needs, groups)
     for material, grams in meal['consumed'].items():
         _consume(w, household, material, grams)
     for person, got in zip(present, meal['received_kcal']):
@@ -163,6 +191,23 @@ def _work(w, person, hour, routine):
     working = (_in_hours(hour, job['hours']) or (foraging_day and _in_hours(hour, [7, 13]))) and p['health'] in ('well',)
     if not working:
         p['location'] = home
+        return
+    hired = w['households'][p['household']].get('hired_by')
+    if hired and hired[0] == person and _in_hours(hour, [8, 16]) and p['health'] == 'well':
+        employer = hired[1]
+        p['location'] = 'fields'
+        if _farm(w, person, HOUR, household=employer):
+            return
+        etype = next((jobs()['jobs'][w['people'][e]['job']]['work'] for e in living(w, employer)
+                      if jobs()['jobs'][w['people'][e]['job']]['work'] not in (None, 'farm')), 'forage')
+        spec = materials.data()['gathering'][etype]
+        if all(w['stocks'][employer].get(tool, 0) >= 1 for tool in spec['tools']):
+            if etype == 'forage':
+                grams = min(materials.gather_yield('forage', HOUR), w['stocks']['area:woods'].get('forage', 0))
+                if grams:
+                    _move(w, 'area:woods', employer, 'forage', grams, f'{p["name"]} forages for an employer')
+            else:
+                _produce(w, employer, spec['output'], materials.gather_yield(etype, HOUR))
         return
     work = 'forage' if foraging_day else job['work']
     if w['households'][p['household']].get('harvest_today') and p['need'] in ('adult', 'adult_heavy'):
@@ -196,10 +241,10 @@ def _ripen(w):
             f['state'] = 'ripe'
 
 
-def _farm(w, person, seconds):
+def _farm(w, person, seconds, household=None):
     """An hour of field work: harvest ripe crops first, then tend, then sow. False if there is none."""
     p = w['people'][person]
-    household = p['household']
+    household = household or p['household']
     mine = [k for k, f in w['fields'].items() if f['household'] == household]
     ripe = [k for k in mine if w['fields'][k]['state'] == 'ripe']
     tend = [k for k in mine if w['fields'][k]['state'] == 'growing' and w['fields'][k]['tended'] < w['fields'][k]['tend_needed']]
@@ -213,6 +258,9 @@ def _farm(w, person, seconds):
             care = max(25, min(100, f['tended'] * 100 // f['tend_needed']))
             crop = plan['harvest_g'] * care // 100 * w['conditions']['harvest_percent'] // 100
             _produce(w, household, plan['seed'], crop)
+            tithe = crop // 10
+            if tithe:
+                _move(w, household, 'commons-store', plan['seed'], tithe, 'harvest tithe to the commons store')
             f.update(state='empty', harvest_worked=0, tended=0, sow_worked=0)
             _record(w, person, f'harvested {materials.display(plan["seed"], crop)} of {f["crop"]}',
                     f'field rule: ripe after {f["grow_seconds"] // DAY} days; tended {care}%', field=ripe[0])
@@ -253,11 +301,25 @@ def _trader(w):
                 sold[material] = surplus
                 credit += surplus * values[material] // 1000
         credit = credit * spec['buys_at_percent'] // 100
+        debt = w['credit'].get(household)
+        repay = min(credit, debt['owed_g']) if debt and not debt['bad'] else 0
+        if repay:
+            # Sales first repay what the household owes the trader (credit-1).
+            debt['owed_g'] -= repay
+            credit -= repay
+            _record(w, living(w, household)[0], f'repaid {materials.display("barley", repay)} of credit',
+                    'credit-1: sales repay the trader first', to='trader')
         grain = min(credit, w['stocks']['trader'].get('barley', 0))
-        if not grain:
+        if repay:
+            # Goods paying off the debt go to the trader too.
+            paid_goods = (repay + grain) * 100 // spec['buys_at_percent']
+        else:
+            paid_goods = None
+        if not grain and not repay:
+            _credit(w, household)
             continue
-        # Sell only as much as the grain bought pays for.
-        paid = grain * 100 // spec['buys_at_percent']
+        # Sell only as much as the grain bought (and any debt repaid) pays for.
+        paid = paid_goods if paid_goods is not None else grain * 100 // spec['buys_at_percent']
         for material, surplus in sold.items():
             worth = surplus * values[material] // 1000
             part = surplus if worth <= paid else paid * 1000 // values[material]
@@ -265,15 +327,54 @@ def _trader(w):
                 _move(w, household, 'trader', material, part, 'sold to the trader')
                 wants[material] -= part
             paid -= min(worth, paid)
-        _move(w, 'trader', household, 'barley', grain, 'bought from the trader')
+        if grain:
+            _move(w, 'trader', household, 'barley', grain, 'bought from the trader')
+        _credit(w, household)
         head = max((p for p in living(w, household) if w['people'][p]['age'] >= ADULT_AGE), default=living(w, household)[0],
                    key=lambda p: w['people'][p]['traits']['pride'])
         _record(w, head, f'traded with the trader for {materials.display("barley", grain)} of barley',
                 'trade rule: surplus above what the household keeps, at 80% of published value',
                 sold={m: q for m, q in sold.items()})
+    for household, debt in w['credit'].items():
+        if debt['owed_g'] == 0 or debt['bad']:
+            continue
+        # credit-1: a household holding over 20 days of food repays in grain.
+        spare_kcal = food_kcal(w, household) - 20 * daily_need(w, household)
+        grain = min(debt['owed_g'], w['stocks'][household].get('barley', 0),
+                    max(0, spare_kcal) * 1000 // materials.data()['materials']['barley']['food']['kcal_per_kg'])
+        if grain > 0:
+            _move(w, household, 'trader', 'barley', grain, 'repaid credit in grain')
+            debt['owed_g'] -= grain
+            _record(w, living(w, household)[0], f'repaid {materials.display("barley", grain)} of credit in grain',
+                    'credit-1: holds over 20 days of food')
+        if debt['owed_g'] == 0:
+            debt['visits_unpaid'] = 0
+            continue
+        debt['visits_unpaid'] += 1
+        if not debt['bad'] and debt['visits_unpaid'] >= 8:
+            debt['bad'] = True
+            _record(w, living(w, household)[0] if living(w, household) else household, 'defaulted on credit',
+                    'credit-1: unpaid after 8 visits; the trader refuses further dealings and tells the steward')
+            _notice(w, household, 'bad_debt', f'{w["households"][household]["name"]} have defaulted on their debt to the trader.')
     for material, q in list(w['stocks']['trader'].items()):
         if q:
             _consume(w, 'trader', material, q)  # the trader leaves with goods and unsold grain
+
+
+def _credit(w, household):
+    """Rule credit-1: a household with under 3 days of food may buy up to 7 days of grain on credit."""
+    debt = w['credit'].setdefault(household, {'owed_g': 0, 'visits_unpaid': 0, 'bad': False})
+    if debt['bad'] or debt['owed_g'] or food_days_x10(w, household) >= 30 or not living(w, household):
+        if not debt['owed_g']:
+            debt['visits_unpaid'] = 0
+        return
+    grams = min(materials.grams_for_kcal('barley', 7 * daily_need(w, household)), w['stocks']['trader'].get('barley', 0))
+    if not grams:
+        return
+    _move(w, 'trader', household, 'barley', grams, 'bought on credit from the trader')
+    debt.update(owed_g=grams, visits_unpaid=0)
+    _record(w, living(w, household)[0], f'bought {materials.display("barley", grams)} of barley on credit',
+            'credit-1: under 3 days of food; repay from later sales')
 
 
 def _steward_care(w, household, asker, need):
@@ -283,10 +384,10 @@ def _steward_care(w, household, asker, need):
     if not stewards:
         return False
     steward = stewards[0]
-    source = w['people'][steward]['household']
-    if source == household or food_days_x10(w, source) < 100:
-        _record(w, steward, 'could not give relief', 'community-care-1: ' +
-                ('the steward\'s own household' if source == household else 'holds under 10 days of food'), to=household)
+    source = 'commons-store'
+    if food_kcal(w, source) < need:
+        _record(w, steward, 'could not give relief', 'relief-1: the commons store holds less than a day of food',
+                to=household)
         return False
     remaining = need
     for material in materials.foods(w['stocks'][source]):
@@ -296,9 +397,109 @@ def _steward_care(w, household, asker, need):
         _move(w, source, household, material, grams, f'{w["people"][steward]["name"]} gives relief')
         remaining -= materials.kcal(material, grams)
     w['affinity'][asker][steward] = min(100, w['affinity'][asker].get(steward, 0) + 5)
-    _record(w, steward, 'gave relief', f'community-care-1: no kin or friend helped {w["people"][asker]["name"]}; '
-            'the steward holds over 10 days of food', to=household)
+    _record(w, steward, 'gave relief', f'relief-1: no kin or friend helped {w["people"][asker]["name"]}; '
+            'a day of food from the tithed commons store', to=household)
     return True
+
+
+def _able(w, household):
+    return [p for p in living(w, household) if w['people'][p]['age'] >= ADULT_AGE and w['people'][p]['health'] == 'well'
+            and p not in w['away'] and w['people'][p]['need'] in ('adult', 'adult_heavy')]
+
+
+def _give_food(w, source, target, kcal_wanted, why):
+    remaining = kcal_wanted
+    for material in materials.foods(w['stocks'][source]):
+        if remaining <= 0:
+            break
+        grams = min(w['stocks'][source][material], materials.grams_for_kcal(material, remaining))
+        _move(w, source, target, material, grams, why)
+        remaining -= materials.kcal(material, grams)
+
+
+def _work_for_food(w, household, need):
+    """Rule desperate-1 (work): the ablest adult offers a day's work to the richest willing household."""
+    able = _able(w, household)
+    if not able:
+        return False
+    worker = max(able, key=lambda p: w['people'][p]['traits']['diligence'])
+    for employer in sorted((o for o in w['households'] if o != household and living(w, o)),
+                           key=lambda o: food_days_x10(w, o), reverse=True)[:3]:
+        if food_days_x10(w, employer) < 200:
+            break
+        adults = [p for p in living(w, employer) if w['people'][p]['age'] >= ADULT_AGE] or living(w, employer)
+        head = max(adults, key=lambda p: w['people'][p]['traits']['generosity'])
+        if w['people'][head]['traits']['generosity'] >= 40:
+            _give_food(w, employer, household, need, f'{w["people"][head]["name"]} pays a day of food for a day\'s work')
+            w['households'][household]['hired_by'] = (worker, employer)
+            _record(w, head, 'hired a hungry worker for food', 'desperate-1: holds over 20 days of food; '
+                    f'generosity {w["people"][head]["traits"]["generosity"]}', worker=worker, to=household)
+            return True
+        _record(w, head, 'turned away a worker', 'desperate-1: generosity under 40', worker=worker, to=household)
+    return False
+
+
+def _leave_for_work(w, household):
+    """Rule desperate-1 (leave): a bold adult goes to the market town for 14 days and returns with food."""
+    bold = [p for p in _able(w, household) if w['people'][p]['traits']['caution'] < 40]
+    if not bold or food_days_x10(w, household) >= 5:
+        return False
+    leaver = min(bold, key=lambda p: w['people'][p]['traits']['caution'])
+    w['away'][leaver] = w['seconds'] + 14 * DAY
+    w['people'][leaver]['location'] = 'market town'
+    _record(w, leaver, 'left to seek work in the market town', 'desperate-1: no help found; caution under 40; '
+            'will return in 14 days')
+    return True
+
+
+def _return_from_work(w):
+    for person, back in list(w['away'].items()):
+        if w['seconds'] >= back:
+            del w['away'][person]
+            p = w['people'][person]
+            p['location'] = w['households'][p['household']]['home']
+            wages = materials.grams_for_kcal('barley', 10 * daily_need(w, p['household']))
+            _produce(w, p['household'], 'barley', wages)
+            _record(w, person, f'came back from the market town with {materials.display("barley", wages)} of barley',
+                    'desperate-1: 14 days of work in town')
+
+
+def _night_theft(w):
+    """Rule desperate-1 (steal): desperate, careless and ungenerous adults may steal a day of food at night."""
+    import chance
+    for household, h in w['households'].items():
+        if not h.get('desperate'):
+            continue
+        thieves = [p for p in _able(w, household) if w['people'][p]['traits']['caution'] < 35
+                   and w['people'][p]['traits']['generosity'] < 50]
+        if not thieves:
+            continue
+        thief = min(thieves, key=lambda p: w['people'][p]['traits']['caution'])
+        victims = sorted((o for o in w['households'] if o != household and living(w, o) and food_days_x10(w, o) >= 30),
+                         key=lambda o: food_days_x10(w, o), reverse=True)
+        if not victims:
+            continue
+        victim = victims[0]
+        watchers = living(w, victim)
+        care = max(w['people'][p]['traits']['caution'] for p in watchers)
+        # Odds of being caught: more people and more caution at the victim's home, less thief caution.
+        odds = chance.clamp_odds(1500 + 600 * len(watchers) + 40 * care - 30 * w['people'][thief]['traits']['caution'])
+        caught = chance.succeeds(odds, chance.draw(w['cast'], f'theft:{w["seconds"]}:{thief}', 'caught'))
+        need = daily_need(w, household)
+        if caught:
+            for p in watchers:
+                w['affinity'][p][thief] = max(-100, w['affinity'][p].get(thief, 0) - 40)
+            w.setdefault('crimes', []).append({'at': w['seconds'], 'kind': 'theft', 'by': thief, 'from': victim,
+                                               'caught': True, 'odds_caught': odds})
+            _record(w, thief, 'was caught stealing food', f'desperate-1: caught at odds {odds / 100:g}%', victim=victim)
+            _notice(w, thief, 'crime', f'{w["people"][thief]["name"]} was caught stealing food from '
+                    f'{w["households"][victim]["name"]}.')
+        else:
+            _give_food(w, victim, household, need, f'{w["people"][thief]["name"]} steals food at night')
+            w.setdefault('crimes', []).append({'at': w['seconds'], 'kind': 'theft', 'by': thief, 'from': victim,
+                                               'caught': False, 'odds_caught': odds})
+            _record(w, thief, 'stole a day of food unseen', f'desperate-1: not caught (odds {odds / 100:g}%)', victim=victim)
+            _notice(w, victim, 'missing', f'{w["households"][victim]["name"]} find food missing from their stores.')
 
 
 def _morning(w):
@@ -306,6 +507,8 @@ def _morning(w):
     rule = 'help-seeking-1'
     for household, h in w['households'].items():
         h['forage_today'] = False
+        h['desperate'] = False
+        h.pop('hired_by', None)
         has_farmer = any(jobs()['jobs'][w['people'][p]['job']]['work'] == 'farm' for p in living(w, household))
         h['harvest_today'] = (not has_farmer and any(f['household'] == household and f['state'] == 'ripe'
                                                     for f in w['fields'].values()))
@@ -359,6 +562,11 @@ def _morning(w):
         if not helped:
             helped = _steward_care(w, household, asker, need)
         if not helped:
+            helped = _work_for_food(w, household, need)
+        if not helped:
+            helped = _leave_for_work(w, household)
+        if not helped:
+            h['desperate'] = True
             h['forage_today'] = True
             _record(w, asker, 'household forages today', f'{rule}: under a day of food and no help found')
 
@@ -378,7 +586,8 @@ def _day_end(w):
     s = materials.data()['starvation']
     weak_after = materials.data()['hunger']['weak_after_days']
     for person, p in w['people'].items():
-        if not p['alive'] or p['player']:
+        if not p['alive'] or p['player'] or person in w['away']:
+            p['today_kcal'] = 0
             continue
         need = materials.daily_need(p['need'])
         status = materials.day_status(p['today_kcal'], need)
@@ -414,7 +623,10 @@ def _day_end(w):
 def _hour(w):
     hour = (w['seconds'] // HOUR) % 24
     routine = jobs()['routine']
+    if hour == 2:
+        _night_theft(w)
     if hour == routine['sleep'][1]:
+        _return_from_work(w)
         _regrow(w)
         _ripen(w)
         _morning(w)
@@ -426,7 +638,7 @@ def _hour(w):
         if h['auto'] and hour in routine['meals']:
             _meal(w, household)
     for person, p in w['people'].items():
-        if p['alive'] and not p['player'] and w['households'][p['household']]['auto']:
+        if p['alive'] and not p['player'] and person not in w['away'] and w['households'][p['household']]['auto']:
             if _in_hours(hour, routine['sleep']):
                 p['location'] = w['households'][p['household']]['home']
             else:
