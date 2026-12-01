@@ -2,7 +2,7 @@
 
 Usage: python -B tools/stress_people.py [--households 120] [--days 365] [--seed 7]
        [--harvest 100] [--no-trader] [--stores-days 0] [--labour labour-1]
-       [--cooking cook-split-1]
+       [--cooking cook-split-1] [--plots plots-1]
 Reports population, deaths and causes, hunger, relief given, community building
 condition and projects, saved size, margin above survival, and run time.
 """
@@ -15,18 +15,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'FulcrumEngine' / 'runtime'))
 import cooking as cooking_mod  # noqa: E402
+import plots as plots_mod  # noqa: E402
 import materials  # noqa: E402
 import people  # noqa: E402
 import settlement_gen  # noqa: E402
 
 
-def run(households, days, seed, harvest, trader, stores_days, labour=None, cooking=None):
+def run(households, days, seed, harvest, trader, stores_days, labour=None, cooking=None, plot_rules=None):
     cast = settlement_gen.generate(seed, households)
     cast['conditions'] = {'harvest_percent': harvest, 'trader': trader}
     if labour:
         cast['rules'] = {'labour': labour}
     if cooking:
         cast['rules'] = {**cast.get('rules', {}), 'cooking': cooking}
+    if plot_rules:
+        cast['rules'] = {**cast.get('rules', {}), 'plots': plot_rules}
     if stores_days is not None:
         for h in cast['households'].values():
             h['stock']['barley'] = h['stock']['barley'] * stores_days // 45
@@ -60,7 +63,9 @@ def run(households, days, seed, harvest, trader, stores_days, labour=None, cooki
             'cooking_profile': cooking_mod.profile(w)[0],
             'cooked_kg': {k: v // 1000 for k, v in sorted(w.get('cooked', {}).items())},
             'uncooked_meals': w.get('uncooked_meals', 0),
-            'baked_kg': {k: w['production'].get(k, 0) // 1000 for k in ('bread', 'meat_pie', 'apple_pie', 'honey_cake')}}
+            'baked_kg': {k: w['production'].get(k, 0) // 1000 for k in ('bread', 'meat_pie', 'apple_pie', 'honey_cake')},
+            'plots': plots_mod.summary(w),
+            'produced_kg': {k: w['ledger']['produced'].get(k, 0) // 1000 for k in ('apples', 'honey', 'butter', 'eggs', 'cheese', 'fresh_meat')}}
 
 
 def margin(w, under5):
@@ -102,5 +107,6 @@ if __name__ == '__main__':
     a.add_argument('--stores-days', type=int)
     a.add_argument('--cooking', help='opt-in cooking rule profile from data/cooking.json, for example cook-split-1')
     a.add_argument('--labour', help='opt-in labour rule profile, for example labour-1')
+    a.add_argument('--plots', help='opt-in home plots and settlement farm profile, for example plots-1')
     args = a.parse_args()
-    print(json.dumps(run(args.households, args.days, args.seed, args.harvest, not args.no_trader, args.stores_days, args.labour, args.cooking), indent=1))
+    print(json.dumps(run(args.households, args.days, args.seed, args.harvest, not args.no_trader, args.stores_days, args.labour, args.cooking, args.plots), indent=1))

@@ -95,6 +95,7 @@ that each agent has one section holding everything it owns. Background:
 | C3.11 | **Finer goods and quality**: furniture, pottery, cloth grades, luxuries. | Basic goods | P2 |
 | C3.12 | **Loans and contracts** between people: interest where allowed, pledges, sureties, default and seizure. | Oren's deals, trader credit | P1 |
 | C3.13 | **A working steady state**: households above bare survival in ordinary years. | With `labour-1`, poor households' short days fall from 17.5% to 2.7% and bad debts from 23 to 4 (124 households); a few elders and large families still fall short; mixed in famine | P0 |
+| C3.15 | **Home plots and settlement farms**: gardens, hens, pigs, goats, cows, orchards and hives by home, worked as chores; farmland and herds owned by the settlement with paid farmhands and herders. | Built as opt-in profile `plots-1` (1 Dec 2026, rules adopted by the user): plots lift poor households' margins; the settlement farm can't yet sell enough to pay its wages, and where its produce goes awaits the user | P1 |
 
 ### C4. Community, law and power
 

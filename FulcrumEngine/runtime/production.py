@@ -264,7 +264,7 @@ def wear(w, household, tools, seconds):
             used[tool] = 0
             P._consume(w, household, tool, 1)
             w['tool_demand'][tool] = w['tool_demand'].get(tool, 0) + 1
-            P._record(w, P.living(w, household)[0], f'wore out a {tool}', f'tools-1: {hours} hours of use')
+            P._record(w, (P.living(w, household) or [household])[0], f'wore out a {tool}', f'tools-1: {hours} hours of use')
 
 
 def tool_worn(w, household, tool):
