@@ -71,7 +71,7 @@ class CommunityWorkTests(unittest.TestCase):
         w = village(365)
         spec = production.data()['community_work']
         self.assertEqual(spec['work_day_every_days'], 30)
-        self.assertGreaterEqual(logs.decision_total(w, 'called'), 3)
+        self.assertGreaterEqual(logs.decision_total(w, 'called'), 2)  # only when work is waiting
 
     def test_community_buildings_are_kept_up(self):
         """Buildings whose upkeep materials can be had stay above the repair line, give or take a month's decay."""
@@ -110,6 +110,26 @@ class CommunityWorkTests(unittest.TestCase):
                          logs.transfer_total(w, 'paid for community labour', 'money'), 'wages are paid in money only')
         self.assertGreater(logs.decision_total(w, 'hired'), 0)
         people.validate(w)
+
+    def test_lime_is_burned_from_gathered_stone_and_fuel(self):
+        w = people.build(settlement_gen.generate(7, 20))
+        household = next(iter(w['households']))
+        spec = production.data()['local_supply']['lime']
+        before = dict(w['ledger']['consumed'])
+        labour = production._gather_for_into(w, household, 'treasury', 'lime', 10000)
+        self.assertEqual(w['stocks']['treasury'].get('lime'), 10000)
+        self.assertEqual(w['ledger']['consumed'].get('stone', 0) - before.get('stone', 0), 10 * spec['inputs_g_per_kg']['stone'])
+        self.assertEqual(w['ledger']['consumed'].get('brush', 0) - before.get('brush', 0), 10 * spec['inputs_g_per_kg']['brush'])
+        self.assertGreater(labour, 10 * spec['labour_seconds_per_kg'])
+        people.validate(w)
+
+    def test_gravel_is_dug_and_lead_comes_from_the_trader(self):
+        w = village(365, 120)
+        kinds = {b['type'] for b in w['layout']['buildings'].values() if b['owner'] == 'community'}
+        self.assertTrue({'parish_church', 'market_place'} <= kinds)
+        self.assertGreater(logs.transfer_total(w, 'the treasury bought materials for community repairs', 'lead')[0], 0)
+        stuck = [b['type'] for b in w['layout']['buildings'].values() if b['owner'] == 'community' and b['condition'] < 5000]
+        self.assertEqual(stuck, [])
 
     def test_no_labourers_when_the_work_day_keeps_up(self):
         w = people.build(settlement_gen.generate(7, 40))

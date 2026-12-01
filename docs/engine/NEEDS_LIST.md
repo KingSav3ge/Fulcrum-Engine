@@ -100,7 +100,7 @@ that each agent has one section holding everything it owns. Background:
 
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
-| C4.1 | **Community work gets done**: work days and paid labourers, so community buildings are kept up and projects finish. | **Done 1 Dec 2026 (`workday-1`, `labour-hire-1`):** monthly work day and paid labourers keep most buildings at 70–93% and projects finish. Buildings needing lime, gravel or lead still decay (no source) | P0 |
+| C4.1 | **Community work gets done**: work days and paid labourers, so community buildings are kept up and projects finish. | **Done 1 Dec 2026 (`workday-1`, `labour-hire-1`):** monthly work day and paid labourers keep community buildings up (all above 50% over 3 years) and projects finish; lime and gravel made locally, lead from the trader | P0 |
 | C4.2 | **Law and courts**: customs, accusation, evidence, the village court, fines, stocks, outlawry; the constable's role. | Fines for caught thieves | P1 |
 | C4.3 | **Taxes and dues**: rents, tithes, labour service, tolls, lords' and crown taxes, by setting. | Tithe and market toll | P1 |
 | C4.4 | **Outside authority**: lord, church and crown, with demands, visits and charters. | None | P1 |

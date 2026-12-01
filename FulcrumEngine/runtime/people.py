@@ -457,6 +457,7 @@ def _trader(w):
                 _record(w, living(w, household)[0] if living(w, household) else household, 'defaulted on credit',
                         'credit-1: unpaid after 8 visits; the trader refuses further dealings and tells the steward')
                 _notice(w, household, 'bad_debt', f'{w["households"][household]["name"]} have defaulted on their debt to the trader.')
+    community.buy_from_trader(w)
     for material, q in list(w['stocks']['trader'].items()):
         if q:
             _consume(w, 'trader', material, q)  # the trader leaves with goods, money and unsold food

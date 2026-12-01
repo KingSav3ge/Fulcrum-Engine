@@ -49,6 +49,46 @@ def _needing_repair(w):
     return [k for _, k in sorted(rows)]
 
 
+def buy_from_trader(w):
+    """While the trader is here, the treasury buys materials for community repairs that no one
+    in the settlement can supply (lead: user decision, 1 December 2026), as far as it can pay."""
+    P = _p()
+    import buildings
+    import production
+    u = production.data()['upkeep']
+    wanted = {}
+    for key in _needing_repair(w):
+        b = w['layout']['buildings'][key]
+        restore = u['condition_max'] - b['condition']
+        for m, g in buildings.building(b['type'])['upkeep_per_year']['materials_g'].items():
+            wanted[m] = wanted.get(m, 0) + g * restore // u['condition_max']
+    leader = w['governance'].get('leader')
+    for m, g in sorted(wanted.items()):
+        short = min(g - w['stocks']['treasury'].get(m, 0), w['stocks']['trader'].get(m, 0))
+        if short <= 0:
+            continue
+        purse = w['stocks']['treasury'].get('money', 0)
+        cost = P._price(w, m, short)
+        if cost > purse:
+            import money
+            short = money.quantity_for(m, purse, w['currency'])
+            cost = P._price(w, m, short)
+        if short <= 0 or cost > purse:
+            continue
+        P._move(w, 'trader', 'treasury', m, short, 'the treasury bought materials for community repairs')
+        P._pay(w, 'treasury', 'trader', cost, 'the treasury bought materials for community repairs')
+        for b in w['layout']['buildings'].values():
+            b.pop('unrepairable_until', None)  # try again with what has arrived
+        if leader:
+            P._record(w, leader, f'bought {materials_display(m, short)} from the trader for community repairs',
+                      f'local-supply-1: nobody here can supply it; {P._display_money(w, cost)} from the treasury')
+
+
+def materials_display(material, quantity):
+    import materials
+    return materials.display(material, quantity)
+
+
 def work_waiting(w):
     import construction
     return bool(w['community_repairs'] or _needing_repair(w) or construction.open_projects(w, owner='community'))

@@ -148,7 +148,8 @@ class GeneratedSettlementTests(unittest.TestCase):
         cast['conditions'] = {'harvest_percent': 0, 'trader': False}
         w = people.build(cast)
         logs.keep_detail(w, 365)  # every notice in full, to check each death was warned of
-        people.advance(w, 200 * DAY)
+        # 280 days: with community work the first deaths in this cast now come between day 240 and 280.
+        people.advance(w, 280 * DAY)
         kinds = collections.Counter(n['kind'] for n in w['notices'])
         self.assertGreater(kinds['death'], 0)
         warned = {n['about']: n['at'] for n in w['notices'] if n['kind'] == 'death_warning'}
