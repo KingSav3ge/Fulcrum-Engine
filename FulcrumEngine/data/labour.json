@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "fulcrum-labour-1",
-  "status": "proposed: Claude's recommended options awaiting the user's choice (1 December 2026); every number here is for review",
+  "status": "adopted by the user on 1 December 2026: hiring with servants, money wages of 6 kg a day and 8 kg at harvest (servants 1.5 kg plus meals), care by kin, steward and almshouse; the other numbers are Claude's, for review",
   "note": "Opt-in rule profile labour-1 (a cast or campaign selects it with rules.labour = 'labour-1'). Without it the settlement behaves exactly as before. Wages are set in grams of barley's worth and paid only in the setting's money (user rule, 1 December 2026); servants also get their food from their master. Working for food stays a separate agreement (desperate-1). The hiring call is held at the start of the working day (06:00), after households short of food have looked for help.",
   "profiles": {
     "labour-1": {
