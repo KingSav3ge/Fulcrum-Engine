@@ -19,7 +19,9 @@ TIER_ORDER = ['poor', 'modest', 'comfortable', 'wealthy']
 WORKPLACES = {'steward': 'stewards_house', 'farmer': 'barn', 'smith': 'smithy', 'carpenter': 'carpentry',
               'potter': 'pottery', 'baker': 'bakehouse', 'brewer': 'brewhouse', 'miller': 'watermill',
               'tanner': 'tannery', 'weaver': 'weaving_shed', 'butcher': 'butchers_shop', 'innkeeper': 'inn',
-              'chandler': 'general_shop', 'priest': 'chapel'}
+              'chandler': 'general_shop', 'priest': 'chapel', 'handyman': 'handyman_yard', 'dairymaid': 'dairy',
+              'healer': 'healers_cottage', 'teacher': 'schoolroom', 'constable': 'watch_house', 'herder': 'shepherds_hut',
+              'collier': 'charcoal_clamp', 'quarryman': 'quarry', 'mason': 'quarry'}
 
 
 @lru_cache(maxsize=1)

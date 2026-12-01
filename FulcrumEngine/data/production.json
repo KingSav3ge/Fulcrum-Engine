@@ -126,6 +126,73 @@
    "tools": [],
    "target_items": 3,
    "note": "Items take their recipe's materials plus charcoal; demand comes from worn-out and missing tools."
+  },
+  "dairy": {
+   "job": "dairymaid",
+   "building": "dairy",
+   "inputs": {
+    "milk": 10000,
+    "salt": 300
+   },
+   "output": "cheese",
+   "output_g": 1000,
+   "byproducts": {
+    "butter": 300
+   },
+   "tools": [],
+   "target_g": 60000,
+   "note": "About 10 litres of milk per kg of hard cheese."
+  },
+  "butcher": {
+   "job": "butcher",
+   "building": "butchers_shop",
+   "inputs": {
+    "fresh_meat": 20000,
+    "salt": 3000
+   },
+   "output": "salt_pork",
+   "output_g": 17000,
+   "tools": [
+    "knife"
+   ],
+   "target_g": 150000,
+   "note": "Salting fresh meat to keep."
+  },
+  "tan": {
+   "job": "tanner",
+   "building": "tannery",
+   "inputs": {
+    "hide": 10000,
+    "bark": 20000
+   },
+   "output": "leather",
+   "output_g": 5000,
+   "tools": [
+    "knife"
+   ],
+   "target_g": 60000
+  },
+  "spin": {
+   "job": "weaver",
+   "building": "weaving_shed",
+   "inputs": {
+    "wool": 500
+   },
+   "output": "yarn",
+   "output_g": 450,
+   "tools": [],
+   "target_g": 20000
+  },
+  "weave": {
+   "job": "weaver",
+   "building": "weaving_shed",
+   "inputs": {
+    "yarn": 600
+   },
+   "output": "cloth",
+   "output_g": 550,
+   "tools": [],
+   "target_g": 30000
   }
  },
  "upkeep": {
@@ -136,5 +203,16 @@
   "leaky_below": 4000,
   "ruinous_below": 1500,
   "note": "Condition in hundredths of a percent. A home loses about all its condition in a year without upkeep; repair spends its yearly upkeep (materials and labour) in proportion to the condition restored. Below 40% food spoils twice as fast; below 15% the home is ruinous."
+ },
+ "handyman": {
+  "job": "handyman",
+  "building": "handyman_yard",
+  "speed_percent": 200,
+  "note": "A handyman repairs others' homes at twice a household's pace, paid a skilled day wage plus materials."
+ },
+ "wages_in_barley_g_per_day": {
+  "labourer": 6000,
+  "skilled": 12000,
+  "note": "About 1\u00bdd and 3d a day at medieval English prices."
  }
 }

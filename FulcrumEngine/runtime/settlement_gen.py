@@ -32,7 +32,14 @@ ADULT_JOBS = [('farmer', 55), ('woodcutter', 10), ('forager', 12), ('hurdler', 8
 TOOLS = {'farmer': ['spade', 'sickle'], 'woodcutter': ['axe'], 'hurdler': ['billhook'], 'thatcher': ['sickle'],
          'forager': ['knife'], 'steward': [], 'elder': [], 'child': [],
          'miller': [], 'baker': [], 'brewer': [], 'collier': ['axe'], 'carpenter': ['axe'], 'smith': [],
-         'quarryman': ['spade'], 'mason': []}
+         'quarryman': ['spade'], 'mason': [], 'herder': ['sickle'], 'dairymaid': [], 'butcher': ['knife'],
+         'tanner': ['knife'], 'weaver': [], 'handyman': ['axe', 'billhook', 'spade'], 'healer': ['knife'],
+         'teacher': [], 'constable': []}
+# Livestock by wealth class: (species, low, high).
+HERDS = {'poor': [('hen', 2, 8), ('goat', 0, 2)],
+         'modest': [('hen', 4, 12), ('pig', 0, 2), ('sheep', 0, 8), ('goat', 0, 3), ('cow', 0, 1)],
+         'comfortable': [('hen', 8, 16), ('pig', 1, 4), ('sheep', 6, 30), ('cow', 1, 3), ('ox', 0, 2)],
+         'wealthy': [('hen', 10, 20), ('pig', 2, 6), ('sheep', 20, 60), ('cow', 2, 5), ('ox', 2, 4), ('horse', 1, 2)]}
 CYCLE_KCAL_PER_100M2 = None
 
 
@@ -181,6 +188,14 @@ def generate(seed, households, *, name=None, currency='medieval_english'):
             if extra:
                 h['stock'][good] = h['stock'].get(good, 0) + extra * 1000 // values[good]
         h['wealth_class'] = cls
+        for kind, low, high in HERDS[cls]:
+            n = rng.randint(low, high)
+            if n:
+                h['stock'][kind] = n
+        winter_hay = sum(h['stock'].get(k, 0) * g for k, g in (('cow', 9000), ('ox', 10000), ('sheep', 1500),
+                                                                ('goat', 1500), ('horse', 10000))) * 125
+        if winter_hay:
+            h['stock']['hay'] = winter_hay
         import money
         pence = rng.randint(*MONEY_PENCE[cls])
         coins = pence * money.currency(currency)['base_per_kg_barley'] * 4  # a penny buys about 4 kg of barley
@@ -207,8 +222,22 @@ def generate(seed, households, *, name=None, currency='medieval_english'):
                      'fields': {'forage_g': 2000 * people_n, 'regrow_g_per_day': 100 * people_n}}
     cast['trader_scale'] = max(1, people_n // 11)
     import buildings
+    import animals
     cast['layout'] = buildings.plan(cast, rng)
     _staff_workplaces(cast, rng)
+    # Common pasture sized to the herds (with some room to grow), and herders for the larger herds.
+    demand = sum(h['stock'].get(k, 0) * s['pasture_m2_per_head'] for h in cast['households'].values()
+                 for k, s in animals.species().items())
+    cast['pasture_m2'] = demand * 13 // 10
+    for hid, h in cast['households'].items():
+        heads = sum(h['stock'].get(k, 0) for k in animals.species() if k != 'hen')
+        if heads >= 12:
+            hands = [p for p, v in cast['people'].items() if v['household'] == hid and 16 <= v['age'] < 60
+                     and v['job'] in ('farmer', 'forager', 'woodcutter', 'hurdler', 'thatcher')]
+            if hands:
+                herder = min(hands, key=lambda p: cast['people'][p]['age'])
+                cast['people'][herder]['job'] = 'herder'
+                h['stock']['sickle'] = h['stock'].get('sickle', 0) + 1
     # Next season's seed, kept apart from food.
     cast['seed_stock'] = {}
     for hid, fields in cast['fields'].items():
@@ -224,9 +253,15 @@ def generate(seed, households, *, name=None, currency='medieval_english'):
 CRAFT_STOCK = {'miller': {'wheat': 120000, 'rye': 60000}, 'baker': {'flour': 60000, 'brush': 60000},
                'brewer': {'barley': 80000, 'brush': 40000}, 'collier': {'timber': 200000, 'axe': 1},
                'carpenter': {'timber': 150000, 'axe': 1}, 'smith': {'iron': 30000, 'charcoal': 60000, 'wood': 10000},
-               'quarryman': {'spade': 1}, 'mason': {'stone': 300000}}
+               'quarryman': {'spade': 1}, 'mason': {'stone': 300000}, 'dairymaid': {'salt': 3000},
+               'butcher': {'salt': 6000, 'knife': 1}, 'tanner': {'knife': 1, 'bark': 40000}, 'weaver': {'wool': 10000},
+               'handyman': {'axe': 1, 'billhook': 1, 'spade': 1, 'timber': 60000, 'thatch': 60000},
+               'healer': {'knife': 1}, 'teacher': {}, 'constable': {}}
 CRAFT_BUILDINGS = {'watermill': 'miller', 'windmill': 'miller', 'bakehouse': 'baker', 'brewhouse': 'brewer',
-                   'charcoal_clamp': 'collier', 'carpentry': 'carpenter', 'smithy': 'smith', 'quarry': 'quarryman'}
+                   'charcoal_clamp': 'collier', 'carpentry': 'carpenter', 'smithy': 'smith', 'quarry': 'quarryman',
+                   'dairy': 'dairymaid', 'butchers_shop': 'butcher', 'tannery': 'tanner', 'weaving_shed': 'weaver',
+                   'handyman_yard': 'handyman', 'healers_cottage': 'healer', 'schoolroom': 'teacher',
+                   'watch_house': 'constable'}
 
 
 def _staff_workplaces(cast, rng):

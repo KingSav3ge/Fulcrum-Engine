@@ -379,6 +379,70 @@
   "turnip_seed": {
    "kind": "mass",
    "label": "turnip seed"
+  },
+  "hay": {
+   "kind": "mass",
+   "label": "hay"
+  },
+  "wool": {
+   "kind": "mass",
+   "label": "raw wool"
+  },
+  "yarn": {
+   "kind": "mass",
+   "label": "woollen yarn"
+  },
+  "cloth": {
+   "kind": "mass",
+   "label": "woollen cloth"
+  },
+  "hide": {
+   "kind": "mass",
+   "label": "raw hide"
+  },
+  "leather": {
+   "kind": "mass",
+   "label": "tanned leather"
+  },
+  "tallow": {
+   "kind": "mass",
+   "label": "tallow"
+  },
+  "salt": {
+   "kind": "mass",
+   "label": "salt"
+  },
+  "bark": {
+   "kind": "mass",
+   "label": "oak bark (tanning)"
+  },
+  "cow": {
+   "kind": "count",
+   "label": "cow"
+  },
+  "ox": {
+   "kind": "count",
+   "label": "ox"
+  },
+  "sheep": {
+   "kind": "count",
+   "label": "sheep"
+  },
+  "goat": {
+   "kind": "count",
+   "label": "goat"
+  },
+  "pig": {
+   "kind": "count",
+   "label": "pig"
+  },
+  "hen": {
+   "kind": "count",
+   "label": "hen"
+  },
+  "horse": {
+   "kind": "count",
+   "label": "horse"
   }
  },
  "daily_need_kcal": {
@@ -543,6 +607,22 @@
    "real_g_per_hour": 20000,
    "play_g_per_hour": 20000,
    "tools": []
+  },
+  "make_hay": {
+   "output": "hay",
+   "real_g_per_hour": 40000,
+   "play_g_per_hour": 60000,
+   "tools": [
+    "sickle"
+   ]
+  },
+  "strip_bark": {
+   "output": "bark",
+   "real_g_per_hour": 15000,
+   "play_g_per_hour": 15000,
+   "tools": [
+    "axe"
+   ]
   }
  },
  "carry_limit_g_per_person": 25000,
@@ -840,7 +920,16 @@
    "charcoal": 150,
    "cabbage_seed": 40000,
    "onion_sets": 3000,
-   "turnip_seed": 30000
+   "turnip_seed": 30000,
+   "hay": 30,
+   "wool": 2500,
+   "yarn": 4000,
+   "cloth": 12000,
+   "hide": 1500,
+   "leather": 5000,
+   "tallow": 2000,
+   "salt": 800,
+   "bark": 40
   },
   "per_piece": {
    "axe": 15000,
@@ -855,7 +944,14 @@
    "anvil": 600000,
    "bellows": 20000,
    "millstones": 400000,
-   "bell": 1500000
+   "bell": 1500000,
+   "cow": 240000,
+   "ox": 300000,
+   "sheep": 30000,
+   "goat": 25000,
+   "pig": 60000,
+   "hen": 1500,
+   "horse": 500000
   }
  },
  "trader": {
@@ -879,7 +975,8 @@
    "salt_pork": 15000,
    "dried_fish": 15000,
    "cheese": 10000,
-   "iron": 20000
+   "iron": 20000,
+   "salt": 20000
   },
   "purse_coins": 480,
   "note": "Brings food to sell and a purse to buy goods with, both for money at published prices; leaves with what is unsold.",
@@ -919,7 +1016,15 @@
    "malt",
    "cabbage_seed",
    "onion_sets",
-   "turnip_seed"
+   "turnip_seed",
+   "hay",
+   "wool",
+   "yarn",
+   "cloth",
+   "hide",
+   "leather",
+   "tallow",
+   "salt"
   ]
  }
 }

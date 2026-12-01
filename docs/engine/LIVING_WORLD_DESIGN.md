@@ -507,3 +507,86 @@ Generated households start with coins by wealth class.
   homes.
 - Prices are fixed and don't move with scarcity.
 - Each workshop has one tradesperson.
+
+### Livestock, roles, growth and community institutions (1 December 2026)
+
+**Livestock (`livestock-1`)** in `runtime/animals.py` and `data/animals.json`.
+- Seven kinds: cattle, oxen, sheep, goats, pigs, hens and horses.
+- Animals are counted stock, with a birth time for each so ages are known.
+- **Feeding:** grazing on the common pasture in season (m² per head) or hay in
+  winter. Pigs eat woodland forage, then household scraps, roots or grain. Hens
+  and horses also eat grain.
+- **Products, while fed and cared for:** milk after births, eggs, and wool on
+  shearing day.
+- **Breeding, ageing and death:** animals breed at species rates and die of old
+  age, or after 10 underfed days.
+- **Herders** tend the herds and make hay. Any household with grazing animals makes
+  hay in summer when its field work is done.
+- **Slaughter:** in autumn, households cull above their herd target, and small
+  stock monthly. Slaughter gives meat, hides and tallow. A hungry household may
+  kill an animal to eat.
+- **New trades for the products:** dairy (milk and salt into cheese and butter),
+  butcher (salting meat), tanner (hides and bark into leather), and spinner and
+  weaver (wool into yarn, then cloth).
+
+**More buildings and roles.**
+- Twelve new buildings: handyman's yard, dairy, henhouse, pigsty, stable,
+  shepherd's hut, healer's cottage, moot hall, schoolroom, almshouse, watch house
+  and warehouse.
+- New jobs, including the handyman, healer, schoolteacher and constable.
+- **The handyman (`handyman-1`):**
+  - repairs other households' homes at twice a household's pace, paid a skilled
+    day wage plus materials (wages: labourer 6 kg and skilled 12 kg of barley's
+    worth a day, about 1½d and 3d);
+  - is hired by households with no able adult, or comfortably-off households with
+    money, and by the council for community buildings;
+  - works on community building projects when there are no repairs, paid from the
+    treasury.
+
+**Growth (`life-1`)** in `runtime/demography.py`. Uncertain events use the
+replayable chance draw.
+- **Births:** about 28% a year for a married woman aged 18 to 42.
+- **Deaths by age:** about a quarter of children die before 5; adults about 1% a
+  year, rising steeply in old age.
+- **Coming of age:** at 13, children take up a parent's trade or farming; at 65,
+  people become elders.
+- **Marriage:** monthly, fondness raises the odds. A couple forms a new household
+  with wedding portions of food, money and tools. They clear a field beside the
+  family's, with seed from the family's store, and move into a vacant home or lodge
+  with family while they build one.
+- **When nobody is left:** a household's goods and animals pass to kin, and its home
+  falls vacant.
+- **Result:** a village of 312 is 317 three years later (about 0.5% a year).
+
+**Construction (`build-1`)** in `runtime/construction.py`.
+- Projects for new homes and community buildings use the catalogue's recipes.
+- Materials come into a project account from the owner's stores, by purchase, or
+  by gathering. Tools can be borrowed from kin.
+- Labour accumulates from the owners, from neighbours the council asks to help (a
+  day a week), and from paid handymen on community work.
+- A finished building joins the layout.
+
+**Institutions (`council-1`)** in `runtime/governance.py`.
+- **Offices by size:**
+
+  | Settlement | Leader | Council |
+  | --- | --- | --- |
+  | Hamlet | headman | none |
+  | Village | village chief | 3 |
+  | Town | mayor | 5, plus one seat per 500 people above 400, at most 12 |
+
+- **Choosing:** heads of households choose by standing (others' fondness, age,
+  pride, caution, wealth). They choose yearly, when the settlement changes tier,
+  and when a seat falls empty. A newly founded office is announced.
+- **Monthly meetings:** each councillor proposes from what they see and their
+  character:
+  - repair the worst community building;
+  - build what the settlement's tier lacks (a moot hall if pride runs high);
+  - help families build homes;
+  - raise or lower the tithe.
+
+  The leader approves up to two, ranked by support and their own traits, as far
+  as the treasury can pay. Every meeting is minuted: proposals, who supported
+  them, and the decision.
+- **The treasury:** takes a twentieth of market sales and fines from caught
+  thieves, and sells the commons store's surplus over 60 days at market.

@@ -282,6 +282,11 @@ def upkeep_day(w):
     for key, b in w['layout'].get('buildings', {}).items():
         b['condition'] = max(0, b.get('condition', u['condition_max']) - u['decay_per_day'])
         owner = b['owner']
+        if (owner in w['households'] and b['condition'] < u['repair_below'] and P.living(w, owner)
+                and (not P._able(w, owner) or w['households'][owner].get('wealth_class') in ('comfortable', 'wealthy'))
+                and w['stocks'][owner].get('money', 0) >= wage(w, 'skilled', 8 * HOUR)):
+            if hire_handyman(w, key, owner, 'the household hired a handyman for its home'):
+                continue
         if owner not in w['households'] or b['condition'] >= u['repair_below'] or not P._able(w, owner):
             if owner in w['households'] and b['condition'] < u['ruinous_below'] and not b.get('ruinous'):
                 b['ruinous'] = True
@@ -316,14 +321,95 @@ def upkeep_day(w):
 
 def _gather_for(w, household, material, grams):
     """Dig, cut or fell a building material the household can gather itself; returns the labour it costs."""
+    return _gather_for_into(w, household, household, material, grams)
+
+
+def _tool_at_hand(w, household, tool):
+    """A tool the household owns, or can borrow from a kin household (rule tools-1)."""
+    P = _p()
+    if w['stocks'][household].get(tool, 0) >= 1:
+        return True
+    kin = {w['people'][o]['household'] for m in w['households'][household]['members'] for o in w['kin'].get(m, {})
+           if w['people'][o]['alive']}
+    return any(w['stocks'][h].get(tool, 0) >= 1 for h in kin if h in w['households'])
+
+
+def _gather_for_into(w, household, into, material, grams):
     P = _p()
     for key, g in materials.data()['gathering'].items():
         if g['output'] == material and not g.get('input') and not g.get('finite_per_area'):
-            if all(w['stocks'][household].get(tool, 0) >= 1 for tool in g['tools']):
+            if all(_tool_at_hand(w, household, tool) for tool in g['tools']):
                 rate = g['play_g_per_hour']
-                P._produce(w, household, material, grams)
+                P._produce(w, into, material, grams)
                 return -(-grams * HOUR // rate)
     return 0
+
+
+# ---------------------------------------------------------------- the handyman (handyman-1)
+
+def handymen(w):
+    P = _p()
+    return [p for p, v in w['people'].items() if v['alive'] and v['job'] == 'handyman' and v['health'] == 'well'
+            and p not in w['away']]
+
+
+def wage(w, kind, seconds):
+    """A day wage (labourer or skilled), pro rata for the seconds worked, in the setting's money."""
+    import money
+    per_day = data()['wages_in_barley_g_per_day'][kind]
+    grams = per_day * seconds // (8 * HOUR)
+    return grams * money.currency(w['currency'])['base_per_kg_barley'] // 1000
+
+
+def hire_handyman(w, building_key, payer, why):
+    """Queue a paid repair; the payer covers materials and a skilled wage for the hours worked."""
+    P = _p()
+    import buildings
+    b = w['layout']['buildings'][building_key]
+    if any(j['building'] == building_key for j in w['repair_jobs']) or not handymen(w):
+        return False
+    u = data()['upkeep']
+    spec = buildings.building(b['type'])['upkeep_per_year']
+    restore = u['condition_max'] - b['condition']
+    seconds = spec['labour_seconds'] * restore // u['condition_max'] * 100 // data()['handyman']['speed_percent']
+    w['repair_jobs'].append({'building': building_key, 'payer': payer, 'seconds_left': max(HOUR, seconds),
+                             'worked': 0, 'restore': restore, 'why': why})
+    return True
+
+
+def handyman_hour(w, person):
+    """A handyman's hour on the oldest queued repair; on completion the payer pays a skilled wage."""
+    P = _p()
+    import buildings
+    if not w['repair_jobs']:
+        return False
+    job = w['repair_jobs'][0]
+    b = w['layout']['buildings'][job['building']]
+    payer = job['payer']
+    if job['worked'] == 0:
+        spec = buildings.building(b['type'])['upkeep_per_year']
+        need = {m: g * job['restore'] // data()['upkeep']['condition_max'] for m, g in spec['materials_g'].items()}
+        for m, g in need.items():
+            have = w['stocks'][payer].get(m, 0)
+            if have < g:
+                have += procure(w, payer, m, g - have, why='bought materials for a repair')
+            if have < g:
+                _gather_for_into(w, w['people'][person]['household'], payer, m, g - have)
+            P._consume(w, payer, m, min(g, w['stocks'][payer].get(m, 0)))
+    w['people'][person]['location'] = 'repair site'
+    job['worked'] += HOUR
+    job['seconds_left'] -= HOUR
+    if job['seconds_left'] > 0:
+        return True
+    w['repair_jobs'].pop(0)
+    b['condition'] = min(data()['upkeep']['condition_max'], b['condition'] + job['restore'])
+    b.pop('ruinous', None)
+    pay = min(wage(w, 'skilled', job['worked']), w['stocks'][payer].get('money', 0))
+    if pay:
+        P._pay(w, payer, w['people'][person]['household'], pay, 'paid the handyman')
+    P._record(w, person, f'repaired a {buildings.building(b["type"])["label"]} for pay',
+              f'handyman-1: {job["why"]}; paid {P._display_money(w, pay)}', building=job['building'])
+    return True
 
 
 def home_condition(w, household):

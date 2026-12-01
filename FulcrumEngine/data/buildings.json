@@ -925,6 +925,343 @@
     },
     "labour_seconds": 144000
    }
+  },
+  "handyman_yard": {
+   "category": "workplace",
+   "label": "handyman's yard (workshop, sawhorse, materials store)",
+   "footprint_m2": 35,
+   "materials_g": {
+    "timber": 700000,
+    "plank": 200000,
+    "wattle": 200000,
+    "earth": 1500000,
+    "thatch": 600000
+   },
+   "labour_seconds": 648000,
+   "tools": [
+    "axe",
+    "billhook",
+    "spade"
+   ],
+   "provides": [
+    "workplace:handyman",
+    "repairs_for_hire"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "thatch": 80000
+    },
+    "labour_seconds": 50400
+   },
+   "workers": 2,
+   "storage_g": 3000000
+  },
+  "dairy": {
+   "category": "workplace",
+   "label": "dairy (cool stone room, presses, churns)",
+   "footprint_m2": 20,
+   "materials_g": {
+    "stone": 3000000,
+    "timber": 300000,
+    "thatch": 300000,
+    "lime": 150000
+   },
+   "labour_seconds": 504000,
+   "tools": [
+    "spade"
+   ],
+   "provides": [
+    "workplace:dairymaid"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "lime": 20000
+    },
+    "labour_seconds": 36000
+   },
+   "workers": 2
+  },
+  "henhouse": {
+   "category": "workplace",
+   "label": "henhouse (on posts, with run)",
+   "footprint_m2": 6,
+   "materials_g": {
+    "timber": 80000,
+    "wattle": 60000,
+    "thatch": 50000
+   },
+   "labour_seconds": 36000,
+   "tools": [
+    "axe",
+    "billhook"
+   ],
+   "provides": [
+    "animals:hen"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "thatch": 10000
+    },
+    "labour_seconds": 10800
+   },
+   "animal_capacity": {
+    "hen": 30
+   }
+  },
+  "pigsty": {
+   "category": "workplace",
+   "label": "pigsty (stone pen and shelter)",
+   "footprint_m2": 12,
+   "materials_g": {
+    "stone": 2500000,
+    "timber": 60000,
+    "thatch": 60000
+   },
+   "labour_seconds": 144000,
+   "tools": [
+    "spade"
+   ],
+   "provides": [
+    "animals:pig"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "stone": 50000
+    },
+    "labour_seconds": 14400
+   },
+   "animal_capacity": {
+    "pig": 8
+   }
+  },
+  "stable": {
+   "category": "workplace",
+   "label": "stable (four stalls, loft)",
+   "footprint_m2": 48,
+   "materials_g": {
+    "timber": 1200000,
+    "plank": 400000,
+    "wattle": 300000,
+    "earth": 1500000,
+    "thatch": 1000000
+   },
+   "labour_seconds": 936000,
+   "tools": [
+    "axe",
+    "billhook",
+    "spade"
+   ],
+   "provides": [
+    "animals:horse"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "thatch": 100000
+    },
+    "labour_seconds": 57600
+   },
+   "animal_capacity": {
+    "horse": 4
+   }
+  },
+  "shepherds_hut": {
+   "category": "workplace",
+   "label": "shepherd's hut on the pasture",
+   "footprint_m2": 8,
+   "materials_g": {
+    "timber": 150000,
+    "wattle": 100000,
+    "earth": 400000,
+    "thatch": 150000
+   },
+   "labour_seconds": 108000,
+   "tools": [
+    "axe",
+    "billhook",
+    "spade"
+   ],
+   "provides": [
+    "workplace:herder"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "thatch": 20000
+    },
+    "labour_seconds": 14400
+   }
+  },
+  "healers_cottage": {
+   "category": "community",
+   "label": "healer's cottage (herb garden, sickroom)",
+   "footprint_m2": 24,
+   "materials_g": {
+    "timber": 500000,
+    "wattle": 250000,
+    "earth": 2500000,
+    "thatch": 700000,
+    "stone": 300000
+   },
+   "labour_seconds": 612000,
+   "tools": [
+    "axe",
+    "billhook",
+    "spade"
+   ],
+   "provides": [
+    "workplace:healer",
+    "care_of_the_sick",
+    "dwelling"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "thatch": 100000
+    },
+    "labour_seconds": 57600
+   },
+   "dwelling_capacity": 6
+  },
+  "moot_hall": {
+   "category": "community",
+   "label": "moot hall (meeting hall for the council and courts)",
+   "footprint_m2": 80,
+   "materials_g": {
+    "timber": 2500000,
+    "plank": 800000,
+    "stone": 5000000,
+    "lime": 400000,
+    "thatch": 2000000
+   },
+   "labour_seconds": 3240000,
+   "tools": [
+    "axe",
+    "spade"
+   ],
+   "provides": [
+    "council",
+    "court",
+    "records",
+    "gathering_place"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "thatch": 200000
+    },
+    "labour_seconds": 108000
+   },
+   "dwelling_capacity": 80
+  },
+  "schoolroom": {
+   "category": "community",
+   "label": "schoolroom",
+   "footprint_m2": 30,
+   "materials_g": {
+    "timber": 600000,
+    "plank": 300000,
+    "wattle": 200000,
+    "earth": 1800000,
+    "thatch": 700000
+   },
+   "labour_seconds": 648000,
+   "tools": [
+    "axe",
+    "billhook",
+    "spade"
+   ],
+   "provides": [
+    "workplace:teacher",
+    "schooling"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "thatch": 80000
+    },
+    "labour_seconds": 50400
+   },
+   "dwelling_capacity": 30
+  },
+  "almshouse": {
+   "category": "community",
+   "label": "almshouse (rooms for the old and poor)",
+   "footprint_m2": 60,
+   "materials_g": {
+    "timber": 1800000,
+    "plank": 400000,
+    "wattle": 500000,
+    "earth": 5000000,
+    "stone": 4000000,
+    "thatch": 1800000
+   },
+   "labour_seconds": 2520000,
+   "tools": [
+    "axe",
+    "billhook",
+    "spade"
+   ],
+   "provides": [
+    "dwelling:alms",
+    "care_of_the_poor"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "thatch": 200000
+    },
+    "labour_seconds": 108000
+   },
+   "dwelling_capacity": 12
+  },
+  "watch_house": {
+   "category": "community",
+   "label": "watch house and lock-up",
+   "footprint_m2": 20,
+   "materials_g": {
+    "stone": 6000000,
+    "timber": 300000,
+    "lime": 400000,
+    "iron": 40000,
+    "thatch": 300000
+   },
+   "labour_seconds": 936000,
+   "tools": [
+    "spade"
+   ],
+   "provides": [
+    "workplace:constable",
+    "lock_up"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "lime": 30000
+    },
+    "labour_seconds": 36000
+   },
+   "workers": 2
+  },
+  "warehouse": {
+   "category": "workplace",
+   "label": "warehouse (stone ground floor, timber loft)",
+   "footprint_m2": 120,
+   "materials_g": {
+    "stone": 12000000,
+    "timber": 2500000,
+    "plank": 1200000,
+    "lime": 800000,
+    "thatch": 2500000
+   },
+   "labour_seconds": 3960000,
+   "tools": [
+    "axe",
+    "spade"
+   ],
+   "provides": [
+    "storage"
+   ],
+   "upkeep_per_year": {
+    "materials_g": {
+     "thatch": 250000
+    },
+    "labour_seconds": 108000
+   },
+   "storage_g": 60000000
   }
  },
  "roads": {
@@ -1032,7 +1369,9 @@
    "common": [
     "granary",
     "byre",
-    "barn"
+    "barn",
+    "henhouse",
+    "pigsty"
    ],
    "roads": {
     "footpath": 600,
@@ -1056,7 +1395,16 @@
     "byre",
     "carpentry",
     "watermill",
-    "sheepfold"
+    "sheepfold",
+    "handyman_yard",
+    "dairy",
+    "henhouse",
+    "pigsty",
+    "healers_cottage",
+    "shepherds_hut",
+    "tannery",
+    "weaving_shed",
+    "butchers_shop"
    ],
    "roads": {
     "footpath": 1500,
@@ -1072,7 +1420,9 @@
     "market_place",
     "inn",
     "alehouse",
-    "pound"
+    "pound",
+    "moot_hall",
+    "watch_house"
    ],
    "common": [
     "smithy",
@@ -1088,7 +1438,17 @@
     "barn",
     "granary",
     "byre",
-    "timber_bridge"
+    "timber_bridge",
+    "handyman_yard",
+    "dairy",
+    "henhouse",
+    "pigsty",
+    "healers_cottage",
+    "shepherds_hut",
+    "schoolroom",
+    "almshouse",
+    "warehouse",
+    "stable"
    ],
    "roads": {
     "footpath": 2000,

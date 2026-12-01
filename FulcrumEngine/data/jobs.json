@@ -170,6 +170,106 @@
    ],
    "workplace": "quarry",
    "tools": []
+  },
+  "herder": {
+   "label": "herder (cattle, sheep, goats, pigs)",
+   "work": "herder",
+   "hours": [
+    6,
+    18
+   ],
+   "workplace": "pasture",
+   "tools": []
+  },
+  "dairymaid": {
+   "label": "dairymaid",
+   "work": "craft",
+   "hours": [
+    6,
+    12
+   ],
+   "workplace": "dairy",
+   "tools": []
+  },
+  "butcher": {
+   "label": "butcher",
+   "work": "craft",
+   "hours": [
+    7,
+    14
+   ],
+   "workplace": "butchers_shop",
+   "tools": [
+    "knife"
+   ]
+  },
+  "tanner": {
+   "label": "tanner",
+   "work": "craft",
+   "hours": [
+    7,
+    15
+   ],
+   "workplace": "tannery",
+   "tools": [
+    "knife"
+   ]
+  },
+  "weaver": {
+   "label": "spinner and weaver",
+   "work": "craft",
+   "hours": [
+    7,
+    16
+   ],
+   "workplace": "weaving_shed",
+   "tools": []
+  },
+  "handyman": {
+   "label": "handyman (repairs for hire)",
+   "work": "handyman",
+   "hours": [
+    7,
+    16
+   ],
+   "workplace": "handyman_yard",
+   "tools": [
+    "axe",
+    "billhook",
+    "spade"
+   ]
+  },
+  "healer": {
+   "label": "healer",
+   "work": "healer",
+   "hours": [
+    8,
+    14
+   ],
+   "workplace": "healers_cottage",
+   "tools": [
+    "knife"
+   ]
+  },
+  "teacher": {
+   "label": "schoolteacher",
+   "work": "teacher",
+   "hours": [
+    8,
+    13
+   ],
+   "workplace": "schoolroom",
+   "tools": []
+  },
+  "constable": {
+   "label": "constable and watchman",
+   "work": "constable",
+   "hours": [
+    18,
+    24
+   ],
+   "workplace": "watch_house",
+   "tools": []
   }
  },
  "routine": {

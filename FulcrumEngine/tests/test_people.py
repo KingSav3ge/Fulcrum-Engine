@@ -69,9 +69,10 @@ class PeopleModelTests(unittest.TestCase):
                 'conditions': {'trader': False}}
         w = people.build(lone)
         people.advance(w, 30 * DAY)
-        kinds = [n['kind'] for n in w['notices']]
+        health = [n for n in w['notices'] if n['kind'] in ('weak', 'ill', 'death_warning', 'death', 'recovered')]
+        kinds = [n['kind'] for n in health]
         self.assertEqual(kinds, ['weak', 'ill', 'death_warning', 'death'])
-        days = [n['at'] // DAY for n in w['notices']]
+        days = [n['at'] // DAY for n in health]
         self.assertEqual(days, [2, 5, 13, 15])
         self.assertFalse(w['people']['kit']['alive'])
         self.assertTrue(any(d['decision'] == 'died' for d in w['decisions']))
@@ -132,7 +133,8 @@ class GeneratedSettlementTests(unittest.TestCase):
         import settlement_gen
         w = people.build(settlement_gen.generate(7, 100))
         people.advance(w, 365 * DAY)
-        self.assertTrue(all(p['alive'] for p in w['people'].values()))
+        starved = [d for d in w['decisions'] if d['decision'] == 'died' and 'starvation' in d['reason']]
+        self.assertEqual(starved, [], 'nobody starves in an ordinary year (old age still takes some)')
         people.validate(w)
 
     def test_famine_kills_with_warnings_and_the_steward_runs_out(self):
