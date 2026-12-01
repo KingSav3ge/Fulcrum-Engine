@@ -80,17 +80,47 @@ Built on the engine branch; the finer-precision choice below is open for the use
   they eat; only how amounts are recorded and shown.
 
 **Numbers set by Claude, for the user to review:** wear and condition shown to four
-decimals (0.01%), cut down rather than rounded up; masses of 1,000 kg or more shown
-in tonnes.
+decimals (0.01%), cut down rather than rounded up.
 
-**Open decision: finer precision.** `mg` is a declared precision but no material may
-use it yet, because every recipe, rate and carry limit is written in grams.
+**Precision underneath (user, 1 December 2026):** measurements are not fixed; they
+can be taken from or added to in any quantity. The engine keeps grams, millilitres
+and pieces underneath; a typed amount in any unit is turned into the nearest whole
+base unit, and the difference is reported. `mg` stays declared but unused.
 
-| Option | What changes | Cost |
-| --- | --- | --- |
-| A. Keep grams, ml and pieces (current) | Nothing. A gram is already finer than any period measure. | None |
-| B. Milligrams for salt only | Salt (and later spices, medicines) tracked to 0.001 g, so a pinch in a meal is exact. | Recipe and rate fields for those materials converted from grams |
-| C. Coarser shown precision for bulk goods | Timber, stone, earth and hay shown to the whole kg ("1,260 kg") while still tracked in grams. | Display only |
+### Player-local measurement (user, 1 December 2026)
+
+WorldWard shows amounts in each player's own measurement system, and players can
+change in their settings which unit is used for what, and what each unit is called,
+including mixtures like the Canadian kilometres, feet, inches and pounds.
+Built in `runtime/measures.py` with unit definitions and presets in
+`data/measures.json`. Display and entry only: stock and outcomes are unchanged.
+
+- **Units:** metric (mg to t, ml and l, mm to km, m², ha, km²), US customary,
+  British imperial (stone, imperial pints and gallons, bushels), teaspoons,
+  tablespoons and the 250 ml metric cup, dozens, acres and square feet. Every
+  conversion uses the exact legal definition (1 lb = 453.59237 g, 1 in = 25.4 mm).
+- **Player settings** (every part optional, kept by the app per player):
+  - a **preset**: metric (default), Canadian everyday mix, US customary, British imperial;
+  - the **units for each kind** of measure (mass, volume, count, length, area),
+    several at once ("5 lb 3 oz", "5 ft 10 in"), and **size bands** (feet and inches
+    under a kilometre, kilometres above);
+  - **names** for any unit ("lbs" for lb, "klick" for km);
+  - **custom units** of their own ("sack" = 50 kg);
+  - **decimals** shown for conversions that aren't exact (default 2), and symbols
+    ("5 lb") or names ("5 pounds").
+- **Exactness:** an amount that converts exactly is shown exactly ("0.715 kg");
+  one that doesn't (grams into pounds) is rounded for display only.
+- **Entry:** players can type amounts in any unit of the right kind, by symbol,
+  name, their own name or a custom unit; a bare number is read in their first unit.
+
+**Presets set by Claude, for the user to review:**
+
+| Preset | Weight | Liquids | Length | Area |
+| --- | --- | --- | --- | --- |
+| Metric (default) | kg, t from 1,000 kg | l | m, km from 1 km | m², ha from 1 ha |
+| Canadian mix | lb and oz | ml, l from 1 l | ft and in, km from 1 km | acres |
+| US customary | lb and oz, short tons from 2,000 lb | qt and fl oz, gal from 1 gal | ft and in, mi from 1 mi | sq ft, acres from 1 acre |
+| British imperial | lb and oz, st and lb from 1 st, long tons | pints, gallons from 1 gal | yd and ft, mi from 1 mi | acres |
 
 ### Food and eating
 

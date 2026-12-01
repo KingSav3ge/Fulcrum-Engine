@@ -46,7 +46,7 @@ that each agent has one section holding everything it owns. Background:
 
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
-| C1.1 | **Decimals and precision.** Keep whole base units underneath for exact conservation, give each material a declared precision (g, mg, ml, piece), and show decimals everywhere ("0.715 kg"). Track wear and condition as fractions of whole items. | Built on the engine branch (1 Dec): declared precision per material (g, ml, piece), exact decimals in every view, tool wear and building condition as fractions. Open: finer precision (mg) for the user | P0 |
+| C1.1 | **Decimals and precision.** Keep whole base units underneath for exact conservation, give each material a declared precision (g, mg, ml, piece), and show decimals everywhere ("0.715 kg"). Track wear and condition as fractions of whole items. | Built on the engine branch (1 Dec): declared precision per material (g, ml, piece), exact decimals in every view, tool wear and building condition as fractions; player-local units with presets, renaming, custom and mixed units (user decision, 1 Dec) | P0 |
 | C1.2 | **The living world inside the Core.** The people simulation as Core state, with events, receipts, replay and atomic rejection; the player's household as player characters. | Separate state | P0 |
 | C1.3 | **Per-character knowledge.** Players and NPCs act only on what they saw, were told or inferred. | Core has actor-scoped records; the simulation is omniscient | P0 |
 | C1.4 | **Bounded logs and save size.** Rolling summaries for transfers, decisions and notices; full detail only for recent days and for what characters know. | A 120-household year leaves a 15 MB transfer log | P0 |
@@ -164,7 +164,7 @@ engine and presents what the engine returns. Its current detailed tasks are in
 | E1.5 | **Council view**: offices, minutes, petitions. | P1 |
 | E1.6 | **What happened while you were away**, from the engine's summary (C6.6). | P0 |
 | E1.7 | **Time controls** in the interface (C6.7). | P0 |
-| E1.8 | **Settings**: difficulty, pacing (C6.10), accessibility. | P1 |
+| E1.8 | **Settings**: difficulty, pacing (C6.10), accessibility, and measurement units (presets, units per kind, renamed and custom units; engine side in `runtime/measures.py`). | P1 |
 | E1.9 | **Onboarding**: a guided first day. | P1 |
 | E1.10 | **Rise rules `rise-needs-3`** in setup, with Oren's offers and the new actions (from the current work order). | P0 |
 

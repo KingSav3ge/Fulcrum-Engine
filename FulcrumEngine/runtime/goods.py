@@ -31,14 +31,17 @@ def item_record(w, household, tool):
             'remaining': _text(Decimal(whole) - worn), 'text': materials.display_items(tool, whole, worn)}
 
 
-def stock_view(w, account):
-    """Every material an account holds, as exact decimals; worn items as fractions of whole items."""
+def stock_view(w, account, settings=None):
+    """Every material an account holds, as exact decimals; worn items as fractions of whole items.
+
+    `settings` are the viewing player's measurement settings (measures.py).
+    """
     items = materials.data()['items']
     view = {}
     for material, quantity in sorted(w['stocks'][account].items()):
         if not quantity:
             continue
-        record = materials.amount_record(material, quantity)
+        record = materials.amount_record(material, quantity, settings)
         if material in items and items[material].get('wear_hours') and account in w.get('households', {}):
             record['wear'] = item_record(w, account, material)
             record['text'] = record['wear']['text']
@@ -48,9 +51,9 @@ def stock_view(w, account):
     return view
 
 
-def ledger_view(w):
+def ledger_view(w, settings=None):
     """The world's opening, produced and consumed totals per material, as exact decimals."""
-    return {part: {m: materials.amount_record(m, q) for m, q in sorted(totals.items()) if q}
+    return {part: {m: materials.amount_record(m, q, settings) for m, q in sorted(totals.items()) if q}
             for part, totals in w['ledger'].items()}
 
 

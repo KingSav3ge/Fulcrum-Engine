@@ -283,25 +283,22 @@ def _plain(value):
     return text.rstrip('0').rstrip('.') if '.' in text else text
 
 
-def amount_record(material, quantity):
-    """A JSON-safe amount for views: base units, exact decimal text and unit."""
+def amount_record(material, quantity, settings=None):
+    """A JSON-safe amount for views: base units, exact decimal text and unit, and text in the player's units."""
     value, unit = amount(material, quantity)
     return {'base': quantity, 'precision': precision(material), 'amount': _plain(value), 'unit': unit,
-            'text': display(material, quantity)}
+            'text': display(material, quantity, settings)}
 
 
-def display(material, quantity):
-    """A readable exact amount: '0.715 kg', '1.4 kg', '2.5 t', '0.5 l', '3 pieces'.
+def display(material, quantity, settings=None):
+    """A readable exact amount in the player's units (see measures.py).
 
-    Nothing is rounded: every base unit tracked is shown. Masses of a tonne or more
-    are given in tonnes.
+    Default (metric): '0.715 kg', '1.4 kg', '2.5 t', '0.5 l', '3 pieces'. Base units
+    that convert exactly are never rounded; masses of a tonne or more are in tonnes.
     """
-    value, unit = amount(material, quantity)
-    if unit == 'piece':
-        return f'{quantity} piece' + ('' if quantity == 1 else 's')
-    if unit == 'kg' and value >= 1000:
-        return f'{_plain(value / 1000)} t'
-    return f'{_plain(value)} {unit}'
+    import measures
+    assert type(quantity) is int, 'stock is whole base units'
+    return measures.display(_load()['materials'][material]['kind'], quantity, settings)
 
 
 def display_items(material, whole, worn=0):
