@@ -349,6 +349,36 @@
   "money": {
    "kind": "count",
    "label": "money, counted in the setting's smallest coin"
+  },
+  "malt": {
+   "kind": "mass",
+   "label": "malted barley"
+  },
+  "ale": {
+   "kind": "volume",
+   "label": "ale",
+   "food": {
+    "kcal_per_kg": 450,
+    "group": "drink",
+    "shelf_life_days": 10,
+    "spoil_bp_per_day": 300
+   }
+  },
+  "charcoal": {
+   "kind": "mass",
+   "label": "charcoal"
+  },
+  "cabbage_seed": {
+   "kind": "mass",
+   "label": "cabbage seed"
+  },
+  "onion_sets": {
+   "kind": "mass",
+   "label": "onion sets"
+  },
+  "turnip_seed": {
+   "kind": "mass",
+   "label": "turnip seed"
   }
  },
  "daily_need_kcal": {
@@ -507,6 +537,12 @@
    "tools": [
     "quern"
    ]
+  },
+  "gather_fuel": {
+   "output": "brush",
+   "real_g_per_hour": 20000,
+   "play_g_per_hour": 20000,
+   "tools": []
   }
  },
  "carry_limit_g_per_person": 25000,
@@ -707,46 +743,52 @@
    }
   },
   "cabbage": {
-   "seed": "cabbage",
+   "seed": "cabbage_seed",
    "seed_g_per_100m2": 20,
    "real_days": 90,
    "play_days": 27,
-   "real_yield_x": 12500,
-   "play_yield_x": 15000,
    "labour_seconds_per_100m2": {
     "sow": 7200,
     "tend": 36000,
     "harvest": 14400
    },
-   "note": "yield multiplier on seed weight; 100 m2 gives about 300 kg of greens at play scale Seed is drawn from the stored crop, a simplification until seed stock is modelled."
+   "note": "Seed is a separate material; part of the crop is left to seed, giving seed_yield_g_per_100m2 alongside the food harvest.",
+   "food": "cabbage",
+   "seed_yield_g_per_100m2": 150,
+   "real_yield_g_per_100m2": 250000,
+   "play_yield_g_per_100m2": 300000
   },
   "onions": {
-   "seed": "onions",
+   "seed": "onion_sets",
    "seed_g_per_100m2": 300,
    "real_days": 120,
    "play_days": 36,
-   "real_yield_x": 500,
-   "play_yield_x": 600,
    "labour_seconds_per_100m2": {
     "sow": 7200,
     "tend": 28800,
     "harvest": 14400
    },
-   "note": " Seed is drawn from the stored crop, a simplification until seed stock is modelled."
+   "note": "Seed is a separate material; part of the crop is left to seed, giving seed_yield_g_per_100m2 alongside the food harvest.",
+   "food": "onions",
+   "seed_yield_g_per_100m2": 4000,
+   "real_yield_g_per_100m2": 150000,
+   "play_yield_g_per_100m2": 180000
   },
   "turnips": {
-   "seed": "turnips",
+   "seed": "turnip_seed",
    "seed_g_per_100m2": 30,
    "real_days": 70,
    "play_days": 21,
-   "real_yield_x": 8000,
-   "play_yield_x": 10000,
    "labour_seconds_per_100m2": {
     "sow": 3600,
     "tend": 21600,
     "harvest": 14400
    },
-   "note": " Seed is drawn from the stored crop, a simplification until seed stock is modelled."
+   "note": "Seed is a separate material; part of the crop is left to seed, giving seed_yield_g_per_100m2 alongside the food harvest.",
+   "food": "turnips",
+   "seed_yield_g_per_100m2": 200,
+   "real_yield_g_per_100m2": 240000,
+   "play_yield_g_per_100m2": 300000
   }
  },
  "play_scale": {
@@ -792,7 +834,13 @@
    "dried_fish": 4500,
    "honey": 8000,
    "bread": 1600,
-   "milk": 500
+   "milk": 500,
+   "malt": 1400,
+   "ale": 300,
+   "charcoal": 150,
+   "cabbage_seed": 40000,
+   "onion_sets": 3000,
+   "turnip_seed": 30000
   },
   "per_piece": {
    "axe": 15000,
@@ -830,10 +878,27 @@
    "rye": 80000,
    "salt_pork": 15000,
    "dried_fish": 15000,
-   "cheese": 10000
+   "cheese": 10000,
+   "iron": 20000
   },
   "purse_coins": 480,
-  "note": "Brings food to sell and a purse to buy goods with, both for money at published prices; leaves with what is unsold."
+  "note": "Brings food to sell and a purse to buy goods with, both for money at published prices; leaves with what is unsold.",
+  "brings_items": {
+   "axe": 2,
+   "sickle": 2,
+   "spade": 1,
+   "billhook": 1,
+   "knife": 2
+  },
+  "brings_seed_g": {
+   "cabbage_seed": 300,
+   "onion_sets": 3000,
+   "turnip_seed": 300,
+   "wheat": 20000,
+   "rye": 15000,
+   "oats": 15000,
+   "pulses": 15000
+  }
  },
  "diet": {
   "note": "Meals mix what the household has: an equal share of the meal from each food group present (freshest food first within a group), topped up from whatever remains. A day eating from only one group is recorded as monotonous; no health effect is inferred yet. Spoilage is a daily loss in hundredths of a percent (spoil_bp_per_day): grain about 10% a year in store, greens 5% a day.",
@@ -849,7 +914,12 @@
    "plank",
    "iron",
    "wood",
-   "stone"
+   "stone",
+   "charcoal",
+   "malt",
+   "cabbage_seed",
+   "onion_sets",
+   "turnip_seed"
   ]
  }
 }

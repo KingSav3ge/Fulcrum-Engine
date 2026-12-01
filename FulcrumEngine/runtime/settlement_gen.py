@@ -30,7 +30,9 @@ WEALTH_GOODS = {'timber': 30, 'plank': 20, 'iron': 15, 'barley': 35}
 SHAPES = [('nuclear', 55), ('extended', 15), ('single', 10), ('widowed', 8), ('siblings', 7), ('old_couple', 5)]
 ADULT_JOBS = [('farmer', 55), ('woodcutter', 10), ('forager', 12), ('hurdler', 8), ('thatcher', 8), ('farmer', 7)]
 TOOLS = {'farmer': ['spade', 'sickle'], 'woodcutter': ['axe'], 'hurdler': ['billhook'], 'thatcher': ['sickle'],
-         'forager': ['knife'], 'steward': [], 'elder': [], 'child': []}
+         'forager': ['knife'], 'steward': [], 'elder': [], 'child': [],
+         'miller': [], 'baker': [], 'brewer': [], 'collier': ['axe'], 'carpenter': ['axe'], 'smith': [],
+         'quarryman': ['spade'], 'mason': []}
 CYCLE_KCAL_PER_100M2 = None
 
 
@@ -206,4 +208,48 @@ def generate(seed, households, *, name=None, currency='medieval_english'):
     cast['trader_scale'] = max(1, people_n // 11)
     import buildings
     cast['layout'] = buildings.plan(cast, rng)
+    _staff_workplaces(cast, rng)
+    # Next season's seed, kept apart from food.
+    cast['seed_stock'] = {}
+    for hid, fields in cast['fields'].items():
+        seeds = {}
+        for f in fields:
+            plan = materials.crop_plan(f['crop'], f['area_m2'])
+            seeds[plan['seed']] = seeds.get(plan['seed'], 0) + plan['seed_g']
+        cast['seed_stock'][hid] = seeds
     return cast
+
+
+# Starting inputs for each trade, so a workshop can work from day one.
+CRAFT_STOCK = {'miller': {'wheat': 120000, 'rye': 60000}, 'baker': {'flour': 60000, 'brush': 60000},
+               'brewer': {'barley': 80000, 'brush': 40000}, 'collier': {'timber': 200000, 'axe': 1},
+               'carpenter': {'timber': 150000, 'axe': 1}, 'smith': {'iron': 30000, 'charcoal': 60000, 'wood': 10000},
+               'quarryman': {'spade': 1}, 'mason': {'stone': 300000}}
+CRAFT_BUILDINGS = {'watermill': 'miller', 'windmill': 'miller', 'bakehouse': 'baker', 'brewhouse': 'brewer',
+                   'charcoal_clamp': 'collier', 'carpentry': 'carpenter', 'smithy': 'smith', 'quarry': 'quarryman'}
+
+
+def _staff_workplaces(cast, rng):
+    """Give each workshop in the layout its tradesperson, chosen from working adults, with starting inputs."""
+    kinds = {b['type'] for b in cast['layout']['buildings'].values()}
+    pool = [p for p, v in cast['people'].items() if 18 <= v['age'] < 60
+            and v['job'] in ('farmer', 'forager', 'woodcutter', 'hurdler')]
+    rng.shuffle(pool)
+    for building, job in sorted(CRAFT_BUILDINGS.items()):
+        if building not in kinds or not pool:
+            continue
+        worker = pool.pop()
+        person = cast['people'][worker]
+        person['job'] = job
+        person['need'] = 'adult_heavy' if job in ('smith', 'collier', 'quarryman', 'mason', 'miller') else 'adult'
+        stock = cast['households'][person['household']]['stock']
+        for m, q in CRAFT_STOCK[job].items():
+            stock[m] = stock.get(m, 0) + q
+        if job == 'smith' and 'quarry' in kinds and pool:
+            pass
+    if 'quarry' in kinds and pool:
+        mason = pool.pop()
+        cast['people'][mason]['job'] = 'mason'
+        stock = cast['households'][cast['people'][mason]['household']]['stock']
+        for m, q in CRAFT_STOCK['mason'].items():
+            stock[m] = stock.get(m, 0) + q

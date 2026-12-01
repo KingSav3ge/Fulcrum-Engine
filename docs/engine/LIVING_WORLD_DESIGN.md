@@ -446,3 +446,64 @@ Generated households start with coins by wealth class.
   purchases, 96 barters.
 - In a quarter-harvest year with no outside trader, 211 of 312 die: the village
   depends on outside supply in a bad year.
+
+### Seeds, production, tools and upkeep (1 December 2026)
+
+`runtime/production.py` and `data/production.json`.
+
+- **Seeds (`seed-1`).**
+  - Each household has a seed store that meals never touch.
+  - At harvest, grain and pulse farmers keep back next season's seed.
+  - Vegetable gardens left partly to seed give real seed: cabbage seed, onion
+    sets, turnip seed.
+  - Sowing takes seed from the store, then from spare crop, then buys it, from
+    neighbours or the trader.
+  - A starving household with no help eats its seed corn as a last resort. It is
+    recorded, and the next sowing is lost.
+- **Production chains (`craft-1`).** Each trade works in its building, while it has
+  inputs and its stock is below target:
+
+  | Trade | Turns | Into |
+  | --- | --- | --- |
+  | Miller (watermill) | 60 kg of grain an hour | 51 kg of flour |
+  | Baker (bakehouse) | flour and brushwood | bread, about 1.4 kg per kg of flour |
+  | Brewer (brewhouse) | barley | malt, then ale at about 4 l per kg of malt |
+  | Collier (charcoal clamp) | wood | charcoal, about 5:1 |
+  | Carpenter (carpentry) | timber | planks and offcut wood |
+  | Quarryman and mason (quarry) | the quarry | stone, then dressed stone |
+  | Smith (smithy) | iron, wood and charcoal (4 kg per kg of iron), 3 hours per kg of iron | the tools that are wanted |
+
+  Tradespeople fetch fuel themselves when short. The generator staffs each
+  workshop in a settlement's layout and gives it starting inputs.
+- **Supply (`supply-1`).**
+  - Producers and households buy what they lack from whoever has it spare, for
+    money at published prices. A household keeps 30 days of food, and a producer
+    keeps working stock, before anything counts as spare.
+  - The trader also brings iron, tools and seed.
+- **Tools (`tools-1`).**
+  - Tools wear out after their working hours: an axe after 600 hours, a sickle
+    after 400.
+  - The household then buys a replacement from the smith, a neighbour or the
+    trader. Worn-out tools raise demand at the smithy.
+- **Upkeep (`upkeep-1`).**
+  - Homes lose about all their condition in a year without upkeep.
+  - Below 70%, the household repairs with its yearly upkeep materials and labour,
+    in proportion to the condition restored. It buys materials it lacks, or digs,
+    cuts and fells them itself, paying in labour time.
+  - Below 40%, food spoils twice as fast. Below 15%, the home is ruinous.
+
+**Results:**
+- A 312-person village has a year of no deaths: 1.1 t of flour, 670 kg of bread,
+  30 tools made, 114 worn out and 183 repairs. Homes average about 70% condition.
+- In a famine year with no outside trade, 14 households eat their seed corn.
+- The 1,210-person town runs a year in about 41 s.
+
+**Known gaps:**
+- No livestock yet, so no wool, hides, meat, milk, cheese or eggs are produced,
+  and weavers, tanners and butchers have no inputs.
+- Community buildings decay but nobody maintains them; that should be the
+  steward's job, paid from the commons store.
+- Kin and neighbours don't yet help households with no able adult repair their
+  homes.
+- Prices are fixed and don't move with scarcity.
+- Each workshop has one tradesperson.

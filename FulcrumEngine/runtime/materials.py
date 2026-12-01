@@ -75,9 +75,16 @@ def validate(data):
             _int(grams, key + ' ' + material)
         _int(item['wear_hours'], key + ' wear', allow_none=True)
     for key, c in data['crops'].items():
-        assert c['seed'] in materials and 'food' in materials[c['seed']], key
-        for field in ('seed_g_per_100m2', 'real_days', 'play_days', 'real_yield_x', 'play_yield_x'):
+        food = c.get('food', c['seed'])
+        assert c['seed'] in materials and food in materials and 'food' in materials[food], key
+        for field in ('seed_g_per_100m2', 'real_days', 'play_days'):
             _int(c[field], key + ' ' + field)
+        if 'food' in c:
+            for field in ('real_yield_g_per_100m2', 'play_yield_g_per_100m2', 'seed_yield_g_per_100m2'):
+                _int(c[field], key + ' ' + field)
+        else:
+            _int(c['real_yield_x'], key)
+            _int(c['play_yield_x'], key)
         for value in c['labour_seconds_per_100m2'].values():
             _int(value, key + ' labour')
     _int(data['carry_limit_g_per_person'], 'carry limit')
@@ -234,8 +241,14 @@ def crop_plan(crop, area_m2, *, play=True):
     """Seed, harvest, growing time and labour for a crop on an area."""
     c = _load()['crops'][crop]
     seed = c['seed_g_per_100m2'] * area_m2 // 100
-    return {'crop': crop, 'area_m2': area_m2, 'seed': c['seed'], 'seed_g': seed,
-            'harvest_g': seed * c['play_yield_x' if play else 'real_yield_x'],
+    if 'food' in c:
+        harvest = c['play_yield_g_per_100m2' if play else 'real_yield_g_per_100m2'] * area_m2 // 100
+        new_seed = c['seed_yield_g_per_100m2'] * area_m2 // 100
+    else:
+        harvest = seed * c['play_yield_x' if play else 'real_yield_x']
+        new_seed = 0
+    return {'crop': crop, 'area_m2': area_m2, 'seed': c['seed'], 'seed_g': seed, 'food': c.get('food', c['seed']),
+            'harvest_g': harvest, 'seed_harvest_g': new_seed,
             'grow_seconds': c['play_days' if play else 'real_days'] * 86400,
             'labour_seconds': {k: v * area_m2 // 100 for k, v in c['labour_seconds_per_100m2'].items()}}
 

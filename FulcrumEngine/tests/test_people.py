@@ -231,3 +231,50 @@ class MoneyMarketAndBarterTests(unittest.TestCase):
         self.assertGreaterEqual(len(crops), 4, 'farmers grow different crops')
         self.assertTrue(any(t['why'] == 'bartered at market' for t in w['transfers']) or counts.get('bartered', 0) >= 0)
         people.validate(w)
+
+
+class SeedsProductionToolsUpkeepTests(unittest.TestCase):
+    def village(self, days, households=80):
+        import settlement_gen
+        w = people.build(settlement_gen.generate(7, households))
+        people.advance(w, days * DAY)
+        return w
+
+    def test_seed_is_kept_apart_and_vegetables_give_seed(self):
+        w = self.village(60)
+        stores = {k: s for k, s in w['stocks'].items() if k.startswith('seed:') and any(s.values())}
+        self.assertTrue(stores)
+        self.assertTrue(any(t['why'] == 'seed kept back from the harvest' for t in w['transfers']))
+        veg_seed = {m for s in stores.values() for m, q in s.items() if q and m.endswith(('_seed', '_sets'))}
+        self.assertTrue(veg_seed, 'gardens left partly to seed give seed')
+        people.validate(w)
+
+    def test_a_starving_household_eats_its_seed_corn_and_it_is_recorded(self):
+        import production
+        w = people.build()
+        w['stocks']['seed:mira-home'] = {'barley': 5000}
+        w['ledger']['opening']['barley'] += 5000
+        self.assertTrue(production.eat_seed(w, 'mira-home'))
+        self.assertEqual(w['stocks']['seed:mira-home']['barley'], 0)
+        self.assertTrue(any(d['decision'] == 'ate the seed corn' for d in w['decisions']))
+        people.validate(w)
+
+    def test_trades_turn_real_inputs_into_goods(self):
+        w = self.village(60)
+        self.assertGreater(w['production'].get('flour', 0), 0)
+        self.assertGreater(w['production'].get('bread', 0), 0)
+        made = sum(v for k, v in w['production'].items() if materials.data()['materials'][k].get('item'))
+        self.assertGreater(made, 0, 'the smith makes tools')
+        people.validate(w)
+
+    def test_tools_wear_out_and_are_replaced(self):
+        w = self.village(200)
+        self.assertGreater(w['decision_counts'].get('wore', 0), 0)
+        self.assertTrue(any(t['why'].startswith('bought a ') for t in w['transfers']))
+
+    def test_homes_decay_and_are_repaired_with_real_materials(self):
+        w = self.village(200)
+        self.assertGreater(w['decision_counts'].get('repaired', 0), 0)
+        conditions = [b['condition'] for b in w['layout']['buildings'].values() if b['owner'] in w['households']]
+        self.assertGreater(sum(conditions) // len(conditions), 3000)
+        people.validate(w)

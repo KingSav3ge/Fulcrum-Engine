@@ -84,6 +84,92 @@
    "hours": [],
    "workplace": "home",
    "tools": []
+  },
+  "miller": {
+   "label": "miller",
+   "work": "craft",
+   "hours": [
+    7,
+    15
+   ],
+   "workplace": "watermill",
+   "tools": []
+  },
+  "baker": {
+   "label": "baker",
+   "work": "craft",
+   "hours": [
+    5,
+    12
+   ],
+   "workplace": "bakehouse",
+   "tools": []
+  },
+  "brewer": {
+   "label": "brewer",
+   "work": "craft",
+   "hours": [
+    7,
+    14
+   ],
+   "workplace": "brewhouse",
+   "tools": []
+  },
+  "collier": {
+   "label": "charcoal burner",
+   "work": "craft",
+   "hours": [
+    7,
+    15
+   ],
+   "workplace": "charcoal_clamp",
+   "tools": [
+    "axe"
+   ]
+  },
+  "carpenter": {
+   "label": "carpenter",
+   "work": "craft",
+   "hours": [
+    7,
+    15
+   ],
+   "workplace": "carpentry",
+   "tools": [
+    "axe"
+   ]
+  },
+  "smith": {
+   "label": "smith",
+   "work": "craft",
+   "hours": [
+    7,
+    15
+   ],
+   "workplace": "smithy",
+   "tools": []
+  },
+  "quarryman": {
+   "label": "quarryman",
+   "work": "craft",
+   "hours": [
+    7,
+    15
+   ],
+   "workplace": "quarry",
+   "tools": [
+    "spade"
+   ]
+  },
+  "mason": {
+   "label": "mason",
+   "work": "craft",
+   "hours": [
+    7,
+    15
+   ],
+   "workplace": "quarry",
+   "tools": []
   }
  },
  "routine": {

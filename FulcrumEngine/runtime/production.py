@@ -1,0 +1,332 @@
+"""Seeds, production chains, buying inputs, tool wear and building upkeep.
+
+Called by people.py. Data: data/production.json, data/materials.json and
+data/buildings.json. Everything moves through conserved stock accounts and every
+choice is recorded with its reason (rules seed-1, craft-1, supply-1, tools-1,
+upkeep-1).
+"""
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import materials
+
+DATA = Path(__file__).resolve().parents[1] / 'data' / 'production.json'
+HOUR, DAY = 3600, 86400
+
+
+@lru_cache(maxsize=1)
+def data():
+    d = json.loads(DATA.read_text(encoding='utf-8'))
+    mats = materials.data()['materials']
+    for key, p in d['processes'].items():
+        for m in list(p.get('inputs', {})) + [p.get('output')] + list(p.get('byproducts', {})):
+            assert m is None or m in mats, (key, m)
+        for m in p.get('makes_items', []):
+            assert m in materials.data()['items'], (key, m)
+    return d
+
+
+def _p():
+    import people
+    return people
+
+
+# ---------------------------------------------------------------- seeds (seed-1)
+
+def seed_account(w, household):
+    key = 'seed:' + household
+    w['stocks'].setdefault(key, {})
+    return key
+
+
+def set_aside_seed(w, household, field, plan, person):
+    """At harvest: keep next season's seed apart from food. Staples keep part of the crop;
+    vegetables left partly to seed give separate seed."""
+    P = _p()
+    account = seed_account(w, household)
+    if plan['seed'] == plan['food']:
+        keep = min(plan['seed_g'] - w['stocks'][account].get(plan['seed'], 0), w['stocks'][household].get(plan['food'], 0))
+        if keep > 0:
+            P._move(w, household, account, plan['seed'], keep, 'seed kept back from the harvest')
+    elif plan['seed_harvest_g']:
+        P._produce(w, account, plan['seed'], plan['seed_harvest_g'])
+
+
+def take_seed(w, household, plan, person):
+    """Find seed for sowing: the seed store first, then spare crop, then buy it. True if sown seed is used."""
+    P = _p()
+    account = seed_account(w, household)
+    need = plan['seed_g']
+    have = w['stocks'][account].get(plan['seed'], 0)
+    if have < need and plan['seed'] == plan['food'] and materials.food_group(plan['seed']) in ('grain', 'pulse'):
+        spare = w['stocks'][household].get(plan['seed'], 0) - materials.grams_for_kcal(plan['seed'], 3 * P.daily_need(w, household))
+        move = min(need - have, max(0, spare))
+        if move > 0:
+            P._move(w, household, account, plan['seed'], move, 'spare crop set aside as seed')
+            have += move
+    if have < need:
+        have += procure(w, household, plan['seed'], need - have, into=account, why='bought seed')
+    if have < need:
+        return False
+    P._consume(w, account, plan['seed'], need)
+    return True
+
+
+def eat_seed(w, household):
+    """Rule seed-1 (desperate): a starving household eats its seed corn, losing next season's sowing."""
+    P = _p()
+    account = seed_account(w, household)
+    eaten = []
+    for material in list(w['stocks'][account]):
+        q = w['stocks'][account][material]
+        if q and 'food' in materials.data()['materials'][material]:
+            P._move(w, account, household, material, q, 'seed corn eaten')
+            eaten.append(material)
+    if eaten:
+        who = P.living(w, household)[0]
+        P._record(w, who, 'ate the seed corn', 'seed-1: starving and no help found; next sowing is lost', seed=eaten)
+        P._notice(w, household, 'seed_eaten', f'{w["households"][household]["name"]} have eaten their seed corn.')
+    return bool(eaten)
+
+
+# ---------------------------------------------------------------- buying inputs (supply-1)
+
+def _spare(w, seller, material, buyer):
+    P = _p()
+    if seller == buyer or seller.startswith(('area:', 'seed:')) or seller in ('trader', 'market', 'commons-store'):
+        return 0
+    have = w['stocks'][seller].get(material, 0)
+    if not have or seller not in w['households'] or not P.living(w, seller):
+        return 0
+    mats = materials.data()['materials']
+    if 'food' in mats[material]:
+        surplus_kcal = P.food_kcal(w, seller) - 30 * P.daily_need(w, seller)
+        return min(have, max(0, surplus_kcal) * 1000 // mats[material]['food']['kcal_per_kg'])
+    if mats[material].get('item'):
+        needed = sum(1 for p in P.living(w, seller)
+                     if material in P.jobs()['jobs'][w['people'][p]['job']].get('tools', []))
+        return max(0, have - needed - 0)
+    reserve = data().get('keep_inputs_g', {}).get(material, 0)
+    for p in P.living(w, seller):
+        job = w['people'][p]['job']
+        for proc in data()['processes'].values():
+            if proc.get('job') == job and material in proc.get('inputs', {}):
+                reserve = max(reserve, proc['inputs'][material] * 8)
+    return max(0, have - reserve)
+
+
+def _holders(w, material):
+    """Households holding a material, indexed once per simulated hour."""
+    cache = w.setdefault('_holders', {})
+    if cache.get('at') != w['seconds']:
+        index = {}
+        for h in w['households']:
+            for m, q in w['stocks'][h].items():
+                if q:
+                    index.setdefault(m, []).append(h)
+        cache.clear()
+        cache.update(at=w['seconds'], index=index)
+    return cache['index'].get(material, [])
+
+
+def procure(w, buyer, material, quantity, *, into=None, why='bought'):
+    """Buy up to `quantity` of a material from households that have it spare, for money at the published price.
+    Returns the quantity obtained."""
+    P = _p()
+    import money
+    into = into or buyer
+    got = 0
+    if w['stocks'][buyer].get('money', 0) <= 0:
+        return 0
+    candidates = _holders(w, material)
+    sellers = sorted((h for h in candidates if _spare(w, h, material, buyer) > 0),
+                     key=lambda h: -_spare(w, h, material, buyer))
+    for seller in sellers:
+        if got >= quantity:
+            break
+        purse = w['stocks'][buyer].get('money', 0)
+        if purse <= 0:
+            break
+        take = min(quantity - got, _spare(w, seller, material, buyer))
+        cost = P._price(w, material, take)
+        if cost > purse:
+            if materials.data()['materials'][material].get('item'):
+                take = purse // max(1, P._price(w, material, 1))
+            else:
+                take = money.quantity_for(material, purse, w['currency'])
+            cost = P._price(w, material, take)
+        if take <= 0 or cost > purse:
+            continue
+        P._move(w, seller, into, material, take, why)
+        P._pay(w, buyer, seller, cost, why)
+        got += take
+    return got
+
+
+# ---------------------------------------------------------------- crafts (craft-1)
+
+def craft_hour(w, person):
+    """One working hour at a trade. Makes goods while inputs are at hand and stock is below target;
+    buys missing inputs; fetches fuel when short. Returns True if the hour was spent."""
+    P = _p()
+    p = w['people'][person]
+    household = p['household']
+    stock = w['stocks'][household]
+    procs = [(k, v) for k, v in data()['processes'].items() if v['job'] == p['job']]
+    built = {b['type'] for b in w['layout'].get('buildings', {}).values()}
+    for key, proc in procs:
+        if proc['building'] not in built:
+            continue
+        if any(stock.get(t, 0) < 1 for t in proc['tools']):
+            continue
+        p['location'] = proc['building']
+        if key == 'forge':
+            return _forge_hour(w, person, proc)
+        if stock.get(proc['output'], 0) >= proc['target_g']:
+            continue
+        inputs = dict(proc.get('inputs', {}))
+        if 'inputs_any' in proc:
+            options = proc['inputs_any']['grain']
+            choice = max(options, key=lambda m: stock.get(m, 0))
+            inputs[choice] = proc['input_g']
+        missing = {m: q - stock.get(m, 0) for m, q in inputs.items() if stock.get(m, 0) < q}
+        for m, q in missing.items():
+            procure(w, household, m, q * 4, why=f'bought {m} for the {p["job"]}\'s work')
+        missing = {m: q - stock.get(m, 0) for m, q in inputs.items() if stock.get(m, 0) < q}
+        if missing:
+            if set(missing) == {'brush'}:
+                grams = materials.gather_yield('gather_fuel', HOUR)
+                P._produce(w, household, 'brush', grams)  # gathering fallen wood and brush for fuel
+                return True
+            continue
+        for m, q in inputs.items():
+            P._consume(w, household, m, q)
+        P._produce(w, household, proc['output'], proc['output_g'])
+        for m, q in proc.get('byproducts', {}).items():
+            P._produce(w, household, m, q)
+        w['production'][proc['output']] = w['production'].get(proc['output'], 0) + proc['output_g']
+        return True
+    return False
+
+
+def _forge_hour(w, person, proc):
+    P = _p()
+    p = w['people'][person]
+    household = p['household']
+    stock = w['stocks'][household]
+    work = w['forge'].setdefault(household, {'item': None, 'seconds': 0})
+    if work['item'] is None:
+        wanted = sorted(proc['makes_items'], key=lambda i: (stock.get(i, 0) - w['tool_demand'].get(i, 0), i))
+        item = next((i for i in wanted if stock.get(i, 0) < proc['target_items'] + w['tool_demand'].get(i, 0)), None)
+        if item is None:
+            return False
+        recipe = materials.item(item)['materials_g']
+        need = {**recipe, 'charcoal': recipe.get('iron', 0) * proc['charcoal_g_per_kg_iron'] // 1000}
+        for m, q in need.items():
+            if stock.get(m, 0) < q:
+                procure(w, household, m, (q - stock.get(m, 0)) * 3, why='bought materials for the smithy')
+        if any(stock.get(m, 0) < q for m, q in need.items()):
+            return False
+        for m, q in need.items():
+            P._consume(w, household, m, q)
+        work.update(item=item, seconds=0, needed=max(HOUR, recipe.get('iron', 0) * proc['labour_seconds_per_kg_iron'] // 1000))
+    work['seconds'] += HOUR
+    if work['seconds'] >= work['needed']:
+        P._produce(w, household, work['item'], 1)
+        w['production'][work['item']] = w['production'].get(work['item'], 0) + 1
+        P._record(w, person, f'made a {work["item"]}', 'craft-1: tools wanted in the settlement')
+        work.update(item=None, seconds=0)
+    return True
+
+
+# ---------------------------------------------------------------- tools (tools-1)
+
+def wear(w, household, tools, seconds):
+    """Tools wear with use; at the end of their working life one breaks and must be replaced."""
+    P = _p()
+    for tool in tools:
+        hours = materials.data()['items'][tool]['wear_hours']
+        if not hours or w['stocks'][household].get(tool, 0) < 1:
+            continue
+        used = w['tool_wear'].setdefault(household, {})
+        used[tool] = used.get(tool, 0) + seconds
+        if used[tool] >= hours * HOUR:
+            used[tool] = 0
+            P._consume(w, household, tool, 1)
+            w['tool_demand'][tool] = w['tool_demand'].get(tool, 0) + 1
+            P._record(w, P.living(w, household)[0], f'wore out a {tool}', f'tools-1: {hours} hours of use')
+
+
+def replace_tools(w):
+    """Each morning, households missing a tool their work needs try to buy one."""
+    P = _p()
+    for household in w['households']:
+        if not P.living(w, household):
+            continue
+        for p in P.living(w, household):
+            for tool in P.jobs()['jobs'][w['people'][p]['job']].get('tools', []):
+                if w['stocks'][household].get(tool, 0) < 1:
+                    if procure(w, household, tool, 1, why=f'bought a {tool}'):
+                        w['tool_demand'][tool] = max(0, w['tool_demand'].get(tool, 0) - 1)
+                        P._record(w, p, f'bought a {tool}', 'tools-1: work needs it')
+
+
+# ---------------------------------------------------------------- upkeep (upkeep-1)
+
+def upkeep_day(w):
+    """Homes decay daily; a household repairs its home with real materials and labour when it falls low."""
+    P = _p()
+    import buildings
+    u = data()['upkeep']
+    for key, b in w['layout'].get('buildings', {}).items():
+        b['condition'] = max(0, b.get('condition', u['condition_max']) - u['decay_per_day'])
+        owner = b['owner']
+        if owner not in w['households'] or b['condition'] >= u['repair_below'] or not P._able(w, owner):
+            if owner in w['households'] and b['condition'] < u['ruinous_below'] and not b.get('ruinous'):
+                b['ruinous'] = True
+                P._notice(w, owner, 'ruinous', f'The home of {w["households"][owner]["name"]} is falling down.')
+            continue
+        spec = buildings.building(b['type'])['upkeep_per_year']
+        restore = u['condition_max'] - b['condition']
+        need = {m: g * restore // u['condition_max'] for m, g in spec['materials_g'].items()}
+        labour = 0
+        for m, g in need.items():
+            have = w['stocks'][owner].get(m, 0)
+            if have < g:
+                have += procure(w, owner, m, g - have, why='bought materials to repair the home')
+            if have < g:
+                labour += _gather_for(w, owner, m, g - have)
+        fraction = min([u['condition_max']] + [w['stocks'][owner].get(m, 0) * u['condition_max'] // g
+                                               for m, g in need.items() if g]) if need else u['condition_max']
+        gained = restore * fraction // u['condition_max']
+        if gained <= 0:
+            continue
+        for m, g in need.items():
+            use = g * fraction // u['condition_max']
+            if use:
+                P._consume(w, owner, m, use)
+        worker = max(P._able(w, owner), key=lambda q: w['people'][q]['traits']['diligence'])
+        w['people'][worker]['repairing'] = spec['labour_seconds'] * gained // u['condition_max'] + labour
+        b['condition'] += gained
+        b.pop('ruinous', None)
+        P._record(w, worker, 'repaired the home', f'upkeep-1: condition was {(b["condition"] - gained) // 100}%',
+                  building=key)
+
+
+def _gather_for(w, household, material, grams):
+    """Dig, cut or fell a building material the household can gather itself; returns the labour it costs."""
+    P = _p()
+    for key, g in materials.data()['gathering'].items():
+        if g['output'] == material and not g.get('input') and not g.get('finite_per_area'):
+            if all(w['stocks'][household].get(tool, 0) >= 1 for tool in g['tools']):
+                rate = g['play_g_per_hour']
+                P._produce(w, household, material, grams)
+                return -(-grams * HOUR // rate)
+    return 0
+
+
+def home_condition(w, household):
+    key = w['households'][household].get('home_building')
+    b = w['layout'].get('buildings', {}).get(key)
+    return b['condition'] if b else data()['upkeep']['condition_max']
