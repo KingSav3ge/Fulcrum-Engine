@@ -135,6 +135,112 @@ world and people simulation lack, and who takes each item.
 
 ---
 
+## Claims (agreed 1 December 2026)
+
+### Claude: Fulcrum Engine and the local app
+
+Everything that changes how the world behaves, so the rules stay consistent,
+conserved and tested in one place.
+
+- **Section 1, all foundations:**
+  - decimals and precision;
+  - the living world inside the Core;
+  - per-character knowledge;
+  - bounded logs and save size;
+  - simulation detail by distance;
+  - geography, seasons and weather, regions;
+  - speed, data tools, module structure.
+- **Section 2, the people engine:** stats, skills, traits, needs, health, mood,
+  memory and beliefs, relationships, reputation and gossip, goals, class,
+  apprenticeship, courtship. Also the engine side of speech (2.15): choosing what
+  an NPC says or does from their state. Culture and faith (2.12) as engine rules,
+  with content from ChatGPT.
+- **Section 3, the whole economy.**
+- **Section 4:** law, taxes, outside authority, factions, defence, relations
+  between settlements, and getting community work done.
+- **Section 5:** contests, injuries, weapons, wildlife, outlaws, disasters,
+  accidents.
+- **Section 6, the engine side of Rise:**
+  - Rise on the living world, with larger generated casts;
+  - the verbs;
+  - free text: the action grammar, splitting the attempt from the hoped-for
+    outcome, reactions and interruption, contest resolution, the rule-based parser
+    and the interpretation API;
+  - what happened while you were away, as data limited to the character's knowledge;
+  - time controls, household management rules, story hooks, difficulty settings.
+- **The local WorldWard app** (`WorldWard/`): keep it playable and in step with each
+  engine release.
+- **Joining, versioning, testing and releasing** all four repositories.
+
+**Order:**
+1. Bounded logs, and community work that gets done (4.1).
+2. Stats, skills and traits.
+3. Decimal precision.
+4. A labour market and an economy with a margin.
+5. Rise on the living world, with per-character knowledge.
+6. Free text with contests and injuries.
+7. Then the rest by priority.
+
+### Emergent: the WorldWard web app
+
+Everything players see and touch in the browser, and everything that calls an AI
+model.
+
+- **Section 7, all of it:**
+  - household, people, map, market and council views;
+  - the free-text composer with clarifying questions and risky-action confirmation;
+  - Alpha-grade narration;
+  - the what-happened summary and time controls in the interface;
+  - settings and accessibility;
+  - the six open billing and sharing issues.
+- **6.3, the AI interpreter:** turning a player's words into the engine's
+  interpretation format, and writing the scene from the engine's results.
+- **2.15, voicing NPC speech:** prose and voice for what the engine decides an NPC
+  says.
+- **6.11:** onboarding and the guided first day.
+- **Playtesting the web app** with its test agent after each engine release,
+  reporting broken flows and confusing moments.
+
+Emergent never decides outcomes. It calls the engine and presents what it
+returns.
+
+### ChatGPT: research and content
+
+Everything that needs reading, sourcing and writing rather than engine code.
+
+- **The research brief:** all 21 topics.
+- **Turning research into data:** proposed values for `materials.json`,
+  `animals.json`, `production.json`, `buildings.json` and `currencies.json`, in those
+  files' existing formats, each value with its source and confidence. Claude checks
+  and merges them.
+- **Content:**
+  - name lists by setting and region;
+  - notable authored characters for Greywater Reach and other starts, with history,
+    family, job and personality, in the cast format;
+  - banks of NPC lines and reactions by trait, mood and situation;
+  - descriptions of buildings, goods, animals and trades;
+  - culture and faith content: holy days, feasts and rites, by setting.
+- **Other campaigns:** opening designs for the eight held Rise families (H01 to
+  N01, F01) and the historical starts, in the catalogue's formats.
+- **Review and options:**
+  - check every threshold in `LIVING_WORLD_DESIGN.md` against the research and
+    flag implausible ones;
+  - draft balance-target options for the user to choose from (6.12);
+  - draft the stat list and ranges for the user's decision (2.1).
+
+ChatGPT's work arrives as documents or data files. Content and catalogue data may go
+to the WorldWard-Catalog repository.
+
+### The user: decisions
+
+- The stat list and ranges.
+- How deadly contests are.
+- Balance targets.
+- A review pass on the thresholds Claude set.
+- Tone, and anything that sets the game's character.
+
+---
+
 ## Research brief for ChatGPT
 
 **Purpose:** give the Fulcrum Engine sourced, plausible numbers and practices. The
