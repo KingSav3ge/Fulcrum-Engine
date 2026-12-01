@@ -83,7 +83,7 @@ that each agent has one section holding everything it owns. Background:
 | # | Need | Now | Pri |
 | --- | --- | --- | --- |
 | C3.1 | **Prices that move** with supply, demand, season and scarcity; haggling. | Fixed from the value table | P1 |
-| C3.2 | **A labour market**: day labourers, servants, seasonal hiring. | Built as opt-in profile `labour-1` (1 Dec 2026): a daily hiring call, money wages with a harvest rate, servants; wage figures await the user | P0 |
+| C3.2 | **A labour market**: day labourers, servants, seasonal hiring. | Built as opt-in profile `labour-1` (1 Dec 2026): a daily hiring call, money wages with a harvest rate, servants; wages adopted (6 kg, 8 kg at harvest) | P0 |
 | C3.3 | **Land**: ownership, tenancy, rent, strips and common fields, clearing new land. | Household fields, no tenure | P1 |
 | C3.4 | **Soil and farming practice**: fertility, fallow, rotation, manure, ploughing with oxen, sowing seasons, pests. | Fixed yields, any time of year | P1 |
 | C3.5 | **Storage**: capacity limits, pests, theft risk, better keeping in good stores. | Unlimited stock | P1 |

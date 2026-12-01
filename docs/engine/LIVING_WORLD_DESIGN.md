@@ -670,6 +670,8 @@ home to eat. In famine runs the first deaths moved from day 199 to day 220.
 - **Wages are paid in the setting's money, never food,** unless the agreement for
   a day's task was itself for food or other goods (the existing work-for-food rule,
   `desperate-1`). **Servants are fed by their masters.**
+- **Wages: 6 kg of barley's worth a day, 8 kg at harvest,** and servants get their
+  meals plus 1.5 kg a day (option B of three).
 - **Those who cannot work** are provided for by kin, with a supplement from the
   steward's stores. If that is not enough, they may go to an almshouse, if one has
   room.
@@ -702,8 +704,7 @@ changes). Code in `runtime/labour.py`, numbers in `data/labour.json`.
   hold under 5 days and an almshouse has room (12 places), they move in, and the
   treasury buys their food at published prices from households with over 40 days.
 
-**Numbers Claude set, for review:** the wage figures (the wage decision is
-still open), 3 idle hours, 20 days, 3 days of outstanding work, 4 labourers, the
+**Numbers Claude set, for review:** 3 idle hours, 20 days, 3 days of outstanding work, 4 labourers, the
 servant quota, wage and quarter day, unmarried servants from households that keep
 another worker, 12 days of care, 5 days for the almshouse, and the treasury
 paying for the almshouse.
