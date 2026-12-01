@@ -9,6 +9,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+import abilities
 import materials
 
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'production.json'
@@ -190,6 +191,9 @@ def craft_hour(w, person):
             options = proc['inputs_any']['grain']
             choice = max(options, key=lambda m: stock.get(m, 0))
             inputs[choice] = proc['input_g']
+        # Abilities-1: a skilled worker gets through more in the hour, using inputs in proportion.
+        pct = abilities.output_percent(p, abilities.skill_for('process', key))
+        inputs = {m: q * pct // 100 for m, q in inputs.items()}
         missing = {m: q - stock.get(m, 0) for m, q in inputs.items() if stock.get(m, 0) < q}
         for m, q in missing.items():
             procure(w, household, m, q * 4, why=f'bought {m} for the {p["job"]}\'s work')
@@ -202,10 +206,12 @@ def craft_hour(w, person):
             continue
         for m, q in inputs.items():
             P._consume(w, household, m, q)
-        P._produce(w, household, proc['output'], proc['output_g'])
+        made = proc['output_g'] * pct // 100
+        P._produce(w, household, proc['output'], made)
         for m, q in proc.get('byproducts', {}).items():
-            P._produce(w, household, m, q)
-        w['production'][proc['output']] = w['production'].get(proc['output'], 0) + proc['output_g']
+            P._produce(w, household, m, q * pct // 100)
+        w['production'][proc['output']] = w['production'].get(proc['output'], 0) + made
+        abilities.practice(w, person, abilities.skill_for('process', key), HOUR)
         return True
     return False
 
@@ -231,7 +237,7 @@ def _forge_hour(w, person, proc):
         for m, q in need.items():
             P._consume(w, household, m, q)
         work.update(item=item, seconds=0, needed=max(HOUR, recipe.get('iron', 0) * proc['labour_seconds_per_kg_iron'] // 1000))
-    work['seconds'] += HOUR
+    work['seconds'] += abilities.effective(w, person, 'process', 'forge', HOUR)
     if work['seconds'] >= work['needed']:
         P._produce(w, household, work['item'], 1)
         w['production'][work['item']] = w['production'].get(work['item'], 0) + 1
@@ -398,7 +404,7 @@ def handyman_hour(w, person):
             P._consume(w, payer, m, min(g, w['stocks'][payer].get(m, 0)))
     w['people'][person]['location'] = 'repair site'
     job['worked'] += HOUR
-    job['seconds_left'] -= HOUR
+    job['seconds_left'] -= abilities.effective(w, person, 'work', 'repair', HOUR)
     if job['seconds_left'] > 0:
         return True
     w['repair_jobs'].pop(0)

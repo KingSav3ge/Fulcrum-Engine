@@ -5,6 +5,7 @@ import copy
 import json
 import unittest
 
+import abilities
 import materials
 import people
 
@@ -40,8 +41,9 @@ class PeopleModelTests(unittest.TestCase):
         w = people.build()
         timber = w['stocks']['oren-home']['timber']
         people.advance(w, DAY)
-        # Oren works 08:00-14:00 felling timber at the play-scale rate.
-        self.assertEqual(w['stocks']['oren-home']['timber'] - timber, 6 * materials.gather_yield('fell_timber', 3600))
+        # Oren works 08:00-14:00 felling timber at the play-scale rate, scaled by his woodcraft (abilities-1).
+        pct = abilities.output_percent(w['people']['oren'], 'woodcraft')
+        self.assertEqual(w['stocks']['oren-home']['timber'] - timber, 6 * (materials.gather_yield('fell_timber', 3600) * pct // 100))
         w2 = people.build()
         w2['stocks']['oren-home']['axe'] = 0
         w2['ledger']['opening']['axe'] -= 2
@@ -79,7 +81,7 @@ class PeopleModelTests(unittest.TestCase):
 
     def test_fields_ripen_harvest_and_are_sown_again(self):
         w = people.build()
-        people.advance(w, 12 * DAY)
+        people.advance(w, 14 * DAY)  # 12 days before abilities-1; Elin's household are not farmers and harvest slower
         harvests = [d for d in w['decisions'] if d['decision'].startswith('harvested')]
         self.assertTrue(harvests)
         people.advance(w, 30 * DAY)
@@ -141,6 +143,10 @@ class GeneratedSettlementTests(unittest.TestCase):
         import settlement_gen
         cast = settlement_gen.generate(5, 30)
         cast['conditions'] = {'harvest_percent': 0, 'trader': False}
+        # Half the usual stores: with full stores this village was on a knife-edge (two deaths before
+        # abilities-1, none after), which tested luck rather than the famine rules.
+        for h in cast['households'].values():
+            h['stock']['barley'] = h['stock'].get('barley', 0) // 2
         w = people.build(cast)
         people.advance(w, 200 * DAY)
         kinds = collections.Counter(n['kind'] for n in w['notices'])
@@ -174,7 +180,7 @@ class DesperateMeasuresTests(unittest.TestCase):
 
     def test_every_harvest_tithes_a_tenth_to_the_commons_store(self):
         w = people.build()
-        people.advance(w, 12 * DAY)
+        people.advance(w, 14 * DAY)
         tithes = [t for t in w['transfers'] if t['to'] == 'commons-store']
         self.assertTrue(tithes)
         self.assertGreater(w['stocks']['commons-store'].get('barley', 0), 0)

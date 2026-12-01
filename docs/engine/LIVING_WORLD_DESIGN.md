@@ -590,3 +590,95 @@ replayable chance draw.
   them, and the decision.
 - **The treasury:** takes a twentieth of market sales and fines from caught
   thieves, and sells the commons store's surplus over 60 days at market.
+
+### Stats, skills and traits (`abilities-1`, built 1 December 2026, PROVISIONAL)
+
+Needs C2.1 to C2.3. Built in `runtime/abilities.py` with every number in
+`data/abilities.json`. **Nothing here is adopted yet.** The stat list is user
+decision U1: on 1 December 2026 the user chose to wait for ChatGPT's stat options
+(G3.3), so the eight stats below are placeholders. Every other figure was set by
+Claude to make the system work and is for the user to review; training figures
+should later come from ChatGPT's research (G1.19).
+
+- **Stats (placeholder list, 0 to 100):** strength, endurance, agility,
+  dexterity, health, wits, perception and presence.
+  - Each person has an adult *potential*: a mean of 50 with a spread of about 12,
+    a strength offset of +6 for men and -6 for women (Claude's figure), and half
+    of it inherited from the parents.
+  - Current stats follow an age curve: about 35% of potential at 5, 70% at 13,
+    full from 20, then slow decline (physical stats from 35, fine handwork from
+    50, the mind from 60).
+  - Heavy work raises strength and endurance by 6. Crafts raise dexterity by 6.
+    Hunger (3 or more hungry days in a week) lowers strength, endurance and health
+    by 5, starvation by 15, and illness lowers health by 20.
+  - Stats move one point at a time toward that target, checked weekly: gaining
+    a point takes 14 days, losing one takes 10 days (5 when hungry, 2 when
+    starving).
+- **Skills (22, 0 to 100):** farming, herding, foraging, woodcraft, thatching,
+  milling, baking, brewing, carpentry, smithing, masonry, dairying, butchery,
+  tanning, weaving, building, healing, letters, trading, persuasion, brawling
+  and stealth. Each names its governing stats and the work it is used for.
+  - **Output:** work gives `100% + 0.6% per skill point above 65 + 0.2% per
+    point of governing stats above 50`, kept between 50% and 150%. A beginner
+    with average stats works at about 61%, a master at about 121%. The reference
+    of 65 is set so that the average generated worker in their own trade works at
+    100%, as before (measured: 101% on two 120-household villages). Gathering
+    output, farm labour, hay, herding care, building labour, repairs, crafts
+    (with inputs used in proportion) and smithing time all follow it.
+  - **Learning:** the next point costs `48 hours x 1.045^skill` of practice. At
+    about 1,500 working hours a year, that is about 20 after a year, 35 after
+    three, 50 after about six and the high 70s after twenty or more.
+    Practice counts at 70% plus 0.6% per point of wits, adjusted by curiosity,
+    patience and ambition.
+  - **Disuse:** after 90 days unused, a skill loses a point every 60 days, down
+    to 60% of its best.
+  - **Children:** from 8 to 15, children practise 2 hours a day at the trade of
+    the household's most skilled working adult; a better teacher teaches faster.
+    From 6 to 12, where a teacher lives and is well, they also learn letters for
+    2 hours a day. This gives the teacher a real effect (part of C2.13).
+  - **Starting casts:** everyone from 8 has some farming and foraging, and each
+    adult has their trade's skill from years of work since 14.
+  - **Authored values:** stats, skills or traits written in a cast are kept, and
+    only missing ones are filled in.
+- **Traits (13, 0 to 100):** generosity, diligence, caution, sociability and
+  pride, plus courage, honesty, temper, ambition, piety, loyalty, curiosity and
+  patience.
+  - Children take half from the average of their parents (with noise) and half
+    from chance.
+  - At 13, each trait moves 20% of the way toward the household's grown-ups
+    (upbringing).
+  - **Used now:**
+    - Only people with honesty under 45 steal.
+    - Loyalty adds or removes up to 10 points of willingness to help kin and
+      friends.
+    - Curiosity, patience and ambition speed learning.
+    - Stealth lowers the odds of a thief being caught, and the sharpest watcher's
+      perception raises them (15 hundredths of a percent per point).
+  - **Waiting for later work:** courage and temper wait for contests (C5.1),
+    piety for faith (C2.12), and ambition's goals for C2.10.
+- **Starting values** use replayable draws keyed to the cast, so the same cast
+  always gives the same people.
+- **For the app:** `abilities.describe(world, person)` gives labelled stats,
+  skills with bands (novice to master) and traits for the household and people
+  views (E1.1, E1.2). `abilities.carry_limit_g(person)` scales the carry limit
+  by strength and endurance, ready for transport (C3.6).
+
+**What the simulation shows (stress runs, 120 households, one year, seed 7 and
+seed 5).** These were compared with the same runs before abilities-1:
+
+- Deaths, final health and population were unchanged.
+- The number of households under 5 days of food at year end rose from 21 to 22
+  (seed 7) and from 12 to 15 (seed 5).
+- Food given between households rose by about 10%.
+- In a half-harvest year (seed 7) the households under 5 days fell from 103
+  to 93.
+- Run time rose by about 10 to 30% (15.5 to 20.1 s for seed 7). The new rules
+  take about a fifth of the hourly loop.
+- Thefts drop. In a 30-household famine with half stores there were 7 thefts
+  before abilities-1 and none after, because of the honesty limit. Theft still
+  happens in the 40-household famine test.
+- Non-farming households harvest more slowly (about 85% of a farmer's pace), so
+  two Greywater test timings moved from 12 to 14 days.
+- The 30-household famine test was on a knife-edge: it had 2 deaths before
+  abilities-1 and none after. It now uses half stores, where the rules give 26
+  deaths before abilities-1 and 28 after.
