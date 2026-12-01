@@ -1,17 +1,27 @@
 """Fulcrum material model: real units, food energy, recipes, gathering and crops.
 
 All quantities are whole numbers in base units (grams, pieces, millilitres), so
-the Core's exact stock conservation holds. Values come from data/materials.json
+the Core's exact stock conservation holds. Each material declares its precision,
+the smallest amount tracked; amounts are shown as exact decimals of a display
+unit ("0.715 kg", "0.5 l") and never rounded away. Values come from data/materials.json
 (adopted authored approximations; see docs/engine/LIVING_WORLD_DESIGN.md).
 This module only computes; it never changes a world.
 """
 import copy
 import json
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'materials.json'
 KINDS = {'mass', 'count', 'volume'}
+# precision -> (kind, display unit, base units per display unit)
+PRECISIONS = {'mg': ('mass', 'kg', 1_000_000), 'g': ('mass', 'kg', 1000),
+              'ml': ('volume', 'l', 1000), 'piece': ('count', 'piece', 1)}
+# Precisions the engine's recipes and rates can use today. Every recipe, rate and
+# carry limit is written in grams, so a finer precision (mg) needs those fields
+# converted before a material may adopt it.
+ADOPTABLE = {'g', 'ml', 'piece'}
 
 
 @lru_cache(maxsize=1)
@@ -42,6 +52,8 @@ def validate(data):
     materials = data['materials']
     for key, m in materials.items():
         assert m['kind'] in KINDS, key
+        assert m.get('precision') in PRECISIONS and PRECISIONS[m['precision']][0] == m['kind'], key + ' precision'
+        assert m['precision'] in ADOPTABLE, f'{key}: precision {m["precision"]} is not supported by grams-based recipes yet'
         if 'food' in m:
             assert m['kind'] in ('mass', 'volume'), key
             _int(m['food']['kcal_per_kg'], key + ' kcal')
@@ -253,15 +265,43 @@ def crop_plan(crop, area_m2, *, play=True):
             'labour_seconds': {k: v * area_m2 // 100 for k, v in c['labour_seconds_per_100m2'].items()}}
 
 
-def display(material, quantity):
-    """A readable amount: '1.4 kg', '2 t', '3 pieces', '0.5 l'."""
-    kind = _load()['materials'][material]['kind']
-    if kind == 'count':
-        return f'{quantity} piece' + ('' if quantity == 1 else 's')
-    if kind == 'volume':
-        return f'{quantity / 1000:g} l' if quantity >= 1000 else f'{quantity} ml'
-    if quantity >= 1_000_000:
-        return f'{quantity / 1_000_000:.3g} t'
-    if quantity >= 1000:
-        return f'{quantity / 1000:.3g} kg'
-    return f'{quantity} g'
+def precision(material):
+    """The smallest amount of a material the engine tracks: 'g', 'ml' or 'piece'."""
+    return _load()['materials'][material]['precision']
+
+
+def amount(material, quantity):
+    """An exact decimal amount in the material's display unit: (Decimal('0.715'), 'kg')."""
+    assert type(quantity) is int, 'stock is whole base units'
+    _, unit, per = PRECISIONS[precision(material)]
+    return Decimal(quantity) / per, unit
+
+
+def _plain(value):
+    """A Decimal as plain text without trailing zeros or exponent: '0.715', '2', '1200'."""
+    text = format(value, 'f')
+    return text.rstrip('0').rstrip('.') if '.' in text else text
+
+
+def amount_record(material, quantity, settings=None):
+    """A JSON-safe amount for views: base units, exact decimal text and unit, and text in the player's units."""
+    value, unit = amount(material, quantity)
+    return {'base': quantity, 'precision': precision(material), 'amount': _plain(value), 'unit': unit,
+            'text': display(material, quantity, settings)}
+
+
+def display(material, quantity, settings=None):
+    """A readable exact amount in the player's units (see measures.py).
+
+    Default (metric): '0.715 kg', '1.4 kg', '2.5 t', '0.5 l', '3 pieces'. Base units
+    that convert exactly are never rounded; masses of a tonne or more are in tonnes.
+    """
+    import measures
+    assert type(quantity) is int, 'stock is whole base units'
+    return measures.display(_load()['materials'][material]['kind'], quantity, settings)
+
+
+def display_items(material, whole, worn=0):
+    """Pieces with the one in use partly worn: display_items('sickle', 2, Decimal('0.38')) -> '1.62 pieces'."""
+    value = Decimal(whole) - Decimal(worn)
+    return f'{_plain(value)} piece' + ('' if value == 1 else 's')

@@ -71,7 +71,10 @@ class MaterialModelTests(unittest.TestCase):
         self.assertEqual(m.display('barley', 1400), '1.4 kg')
         self.assertEqual(m.display('earth', 2500000), '2.5 t')
         self.assertEqual(m.display('axe', 1), '1 piece')
-        self.assertEqual(m.display('water', 500), '500 ml')
+        self.assertEqual(m.display('water', 500), '0.5 l')
+        self.assertEqual(m.display('barley', 715), '0.715 kg')
+        self.assertEqual(m.display('salt', 7), '0.007 kg')
+        self.assertEqual(m.display('earth', 2500001), '2.500001 t')  # nothing rounded away
 
 
 class ChanceTests(unittest.TestCase):

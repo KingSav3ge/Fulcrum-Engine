@@ -56,6 +56,72 @@ All stock is a whole number in a base unit, so the Core keeps exact conservation
 Displays convert to sensible units (kg, tonnes). A "portion" or "bundle" is a
 display convenience defined in grams, never a separate unit.
 
+### Decimals and precision (C1.1, 1 December 2026)
+
+Built on the engine branch; the finer-precision choice below is open for the user.
+
+- **Declared precision.** Every material in `data/materials.json` declares its
+  `precision`, the smallest amount the engine tracks. Stock is still a whole number
+  of that amount, so conservation stays exact. Today every material keeps the
+  precision it already had: grams for masses, millilitres for liquids, pieces for
+  tools, animals and coins. The validator rejects a material without one, or with
+  one that doesn't suit its kind.
+- **Decimals everywhere.** Amounts are shown as exact decimals of a display unit,
+  never rounded: 715 g is "0.715 kg", 500 ml is "0.5 l", 2,500,001 g is
+  "2.500001 t". Views (`runtime/goods.py`) give each amount as base units, decimal
+  text and unit, so the apps never do their own arithmetic.
+- **Wear as fractions.** The wear on the tool in use, already tracked in seconds
+  of use, is shown as a fraction of a whole item: two sickles with the one in use
+  38% worn show as "1.62 pieces". A tool still breaks only when its working life
+  is used up, and then one whole piece leaves stock, exactly as before. Building
+  condition is shown the same way (0 to 1). Animals stay whole; they have no
+  condition yet.
+- **No change to the simulation.** Nothing here alters what people do or how much
+  they eat; only how amounts are recorded and shown.
+
+**Numbers set by Claude, for the user to review:** wear and condition shown to four
+decimals (0.01%), cut down rather than rounded up.
+
+**Precision underneath (user, 1 December 2026):** measurements are not fixed; they
+can be taken from or added to in any quantity. The engine keeps grams, millilitres
+and pieces underneath; a typed amount in any unit is turned into the nearest whole
+base unit, and the difference is reported. `mg` stays declared but unused.
+
+### Player-local measurement (user, 1 December 2026)
+
+WorldWard shows amounts in each player's own measurement system, and players can
+change in their settings which unit is used for what, and what each unit is called,
+including mixtures like the Canadian kilometres, feet, inches and pounds.
+Built in `runtime/measures.py` with unit definitions and presets in
+`data/measures.json`. Display and entry only: stock and outcomes are unchanged.
+
+- **Units:** metric (mg to t, ml and l, mm to km, m², ha, km²), US customary,
+  British imperial (stone, imperial pints and gallons, bushels), teaspoons,
+  tablespoons and the 250 ml metric cup, dozens, acres and square feet. Every
+  conversion uses the exact legal definition (1 lb = 453.59237 g, 1 in = 25.4 mm).
+- **Player settings** (every part optional, kept by the app per player):
+  - a **preset**: metric (default), Canadian everyday mix, US customary, British imperial;
+  - the **units for each kind** of measure (mass, volume, count, length, area),
+    several at once ("5 lb 3 oz", "5 ft 10 in"), and **size bands** (feet and inches
+    under a kilometre, kilometres above);
+  - **names** for any unit ("lbs" for lb, "klick" for km);
+  - **custom units** of their own ("sack" = 50 kg);
+  - **decimals** shown for conversions that aren't exact (default 2), and symbols
+    ("5 lb") or names ("5 pounds").
+- **Exactness:** an amount that converts exactly is shown exactly ("0.715 kg");
+  one that doesn't (grams into pounds) is rounded for display only.
+- **Entry:** players can type amounts in any unit of the right kind, by symbol,
+  name, their own name or a custom unit; a bare number is read in their first unit.
+
+**Presets set by Claude, for the user to review:**
+
+| Preset | Weight | Liquids | Length | Area |
+| --- | --- | --- | --- | --- |
+| Metric (default) | kg, t from 1,000 kg | l | m, km from 1 km | m², ha from 1 ha |
+| Canadian mix | lb and oz | ml, l from 1 l | ft and in, km from 1 km | acres |
+| US customary | lb and oz, short tons from 2,000 lb | qt and fl oz, gal from 1 gal | ft and in, mi from 1 mi | sq ft, acres from 1 acre |
+| British imperial | lb and oz, st and lb from 1 st, long tons | pints, gallons from 1 gal | yd and ft, mi from 1 mi | acres |
+
 ### Food and eating
 
 | Food | Energy |
