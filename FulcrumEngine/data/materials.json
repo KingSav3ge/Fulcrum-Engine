@@ -11,6 +11,7 @@
  "materials": {
   "barley": {
    "kind": "mass",
+   "precision": "g",
    "food": {
     "kcal_per_kg": 3500,
     "group": "grain",
@@ -21,6 +22,7 @@
   },
   "wheat": {
    "kind": "mass",
+   "precision": "g",
    "food": {
     "kcal_per_kg": 3300,
     "group": "grain",
@@ -31,6 +33,7 @@
   },
   "oats": {
    "kind": "mass",
+   "precision": "g",
    "food": {
     "kcal_per_kg": 3800,
     "group": "grain",
@@ -41,6 +44,7 @@
   },
   "pulses": {
    "kind": "mass",
+   "precision": "g",
    "food": {
     "kcal_per_kg": 3400,
     "group": "pulse",
@@ -51,6 +55,7 @@
   },
   "flour": {
    "kind": "mass",
+   "precision": "g",
    "food": {
     "kcal_per_kg": 3400,
     "group": "grain",
@@ -61,6 +66,7 @@
   },
   "forage": {
    "kind": "mass",
+   "precision": "g",
    "food": {
     "kcal_per_kg": 1500,
     "group": "forage",
@@ -71,143 +77,175 @@
   },
   "timber": {
    "kind": "mass",
+   "precision": "g",
    "label": "dressed timber"
   },
   "wattle": {
    "kind": "mass",
+   "precision": "g",
    "label": "wattle rods"
   },
   "earth": {
    "kind": "mass",
+   "precision": "g",
    "label": "daub earth or clay"
   },
   "thatch": {
    "kind": "mass",
+   "precision": "g",
    "label": "thatch or reed"
   },
   "brush": {
    "kind": "mass",
+   "precision": "g",
    "label": "brushwood"
   },
   "stone": {
    "kind": "mass",
+   "precision": "g",
    "label": "fieldstone"
   },
   "iron": {
    "kind": "mass",
+   "precision": "g",
    "label": "wrought iron"
   },
   "wood": {
    "kind": "mass",
+   "precision": "g",
    "label": "worked wood (hafts, shafts)"
   },
   "yew": {
    "kind": "mass",
+   "precision": "g",
    "label": "yew stave"
   },
   "water": {
    "kind": "volume",
+   "precision": "ml",
    "label": "water"
   },
   "axe": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "axe"
   },
   "billhook": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "billhook"
   },
   "spade": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "iron-shod spade"
   },
   "sickle": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "sickle"
   },
   "knife": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "knife"
   },
   "quern": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "hand quern"
   },
   "spear": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "spear"
   },
   "bow": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "bow"
   },
   "arrow": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "arrow"
   },
   "plank": {
    "kind": "mass",
+   "precision": "g",
    "label": "sawn planks"
   },
   "lime": {
    "kind": "mass",
+   "precision": "g",
    "label": "lime (for mortar and plaster)"
   },
   "sand": {
    "kind": "mass",
+   "precision": "g",
    "label": "sand"
   },
   "gravel": {
    "kind": "mass",
+   "precision": "g",
    "label": "gravel"
   },
   "dressed_stone": {
    "kind": "mass",
+   "precision": "g",
    "label": "dressed (cut) stone"
   },
   "glass": {
    "kind": "mass",
+   "precision": "g",
    "label": "window glass"
   },
   "lead": {
    "kind": "mass",
+   "precision": "g",
    "label": "lead (roofing, glazing)"
   },
   "anvil": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "anvil"
   },
   "bellows": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "bellows"
   },
   "millstones": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "pair of millstones"
   },
   "bell": {
    "kind": "count",
+   "precision": "piece",
    "item": true,
    "label": "church bell"
   },
   "bronze": {
    "kind": "mass",
+   "precision": "g",
    "label": "bronze"
   },
   "rye": {
    "kind": "mass",
+   "precision": "g",
    "label": "rye grain",
    "food": {
     "kcal_per_kg": 3400,
@@ -218,6 +256,7 @@
   },
   "cabbage": {
    "kind": "mass",
+   "precision": "g",
    "label": "cabbages and greens",
    "food": {
     "kcal_per_kg": 250,
@@ -228,6 +267,7 @@
   },
   "onions": {
    "kind": "mass",
+   "precision": "g",
    "label": "onions and leeks",
    "food": {
     "kcal_per_kg": 400,
@@ -238,6 +278,7 @@
   },
   "turnips": {
    "kind": "mass",
+   "precision": "g",
    "label": "turnips and roots",
    "food": {
     "kcal_per_kg": 280,
@@ -248,6 +289,7 @@
   },
   "apples": {
    "kind": "mass",
+   "precision": "g",
    "label": "apples",
    "food": {
     "kcal_per_kg": 520,
@@ -258,6 +300,7 @@
   },
   "cheese": {
    "kind": "mass",
+   "precision": "g",
    "label": "hard cheese",
    "food": {
     "kcal_per_kg": 3700,
@@ -268,6 +311,7 @@
   },
   "butter": {
    "kind": "mass",
+   "precision": "g",
    "label": "salted butter",
    "food": {
     "kcal_per_kg": 7000,
@@ -278,6 +322,7 @@
   },
   "eggs": {
    "kind": "mass",
+   "precision": "g",
    "label": "eggs",
    "food": {
     "kcal_per_kg": 1450,
@@ -288,6 +333,7 @@
   },
   "salt_pork": {
    "kind": "mass",
+   "precision": "g",
    "label": "salted pork",
    "food": {
     "kcal_per_kg": 2600,
@@ -298,6 +344,7 @@
   },
   "fresh_meat": {
    "kind": "mass",
+   "precision": "g",
    "label": "fresh meat",
    "food": {
     "kcal_per_kg": 2200,
@@ -308,6 +355,7 @@
   },
   "dried_fish": {
    "kind": "mass",
+   "precision": "g",
    "label": "dried or salted fish",
    "food": {
     "kcal_per_kg": 2900,
@@ -318,6 +366,7 @@
   },
   "honey": {
    "kind": "mass",
+   "precision": "g",
    "label": "honey",
    "food": {
     "kcal_per_kg": 3000,
@@ -328,6 +377,7 @@
   },
   "bread": {
    "kind": "mass",
+   "precision": "g",
    "label": "bread",
    "food": {
     "kcal_per_kg": 2500,
@@ -338,6 +388,7 @@
   },
   "milk": {
    "kind": "volume",
+   "precision": "ml",
    "label": "milk",
    "food": {
     "kcal_per_kg": 640,
@@ -348,14 +399,17 @@
   },
   "money": {
    "kind": "count",
+   "precision": "piece",
    "label": "money, counted in the setting's smallest coin"
   },
   "malt": {
    "kind": "mass",
+   "precision": "g",
    "label": "malted barley"
   },
   "ale": {
    "kind": "volume",
+   "precision": "ml",
    "label": "ale",
    "food": {
     "kcal_per_kg": 450,
@@ -366,82 +420,102 @@
   },
   "charcoal": {
    "kind": "mass",
+   "precision": "g",
    "label": "charcoal"
   },
   "cabbage_seed": {
    "kind": "mass",
+   "precision": "g",
    "label": "cabbage seed"
   },
   "onion_sets": {
    "kind": "mass",
+   "precision": "g",
    "label": "onion sets"
   },
   "turnip_seed": {
    "kind": "mass",
+   "precision": "g",
    "label": "turnip seed"
   },
   "hay": {
    "kind": "mass",
+   "precision": "g",
    "label": "hay"
   },
   "wool": {
    "kind": "mass",
+   "precision": "g",
    "label": "raw wool"
   },
   "yarn": {
    "kind": "mass",
+   "precision": "g",
    "label": "woollen yarn"
   },
   "cloth": {
    "kind": "mass",
+   "precision": "g",
    "label": "woollen cloth"
   },
   "hide": {
    "kind": "mass",
+   "precision": "g",
    "label": "raw hide"
   },
   "leather": {
    "kind": "mass",
+   "precision": "g",
    "label": "tanned leather"
   },
   "tallow": {
    "kind": "mass",
+   "precision": "g",
    "label": "tallow"
   },
   "salt": {
    "kind": "mass",
+   "precision": "g",
    "label": "salt"
   },
   "bark": {
    "kind": "mass",
+   "precision": "g",
    "label": "oak bark (tanning)"
   },
   "cow": {
    "kind": "count",
+   "precision": "piece",
    "label": "cow"
   },
   "ox": {
    "kind": "count",
+   "precision": "piece",
    "label": "ox"
   },
   "sheep": {
    "kind": "count",
+   "precision": "piece",
    "label": "sheep"
   },
   "goat": {
    "kind": "count",
+   "precision": "piece",
    "label": "goat"
   },
   "pig": {
    "kind": "count",
+   "precision": "piece",
    "label": "pig"
   },
   "hen": {
    "kind": "count",
+   "precision": "piece",
    "label": "hen"
   },
   "horse": {
    "kind": "count",
+   "precision": "piece",
    "label": "horse"
   }
  },
@@ -623,6 +697,15 @@
    "tools": [
     "axe"
    ]
+  },
+  "dig_gravel": {
+   "output": "gravel",
+   "real_g_per_hour": 250000,
+   "play_g_per_hour": 250000,
+   "tools": [
+    "spade"
+   ],
+   "note": "Claude's number (1 December 2026), for the user and research (G1.4) to review: about 250 kg of gravel dug and screened an hour, a little less than digging earth."
   }
  },
  "carry_limit_g_per_person": 25000,
@@ -976,7 +1059,8 @@
    "dried_fish": 15000,
    "cheese": 10000,
    "iron": 20000,
-   "salt": 20000
+   "salt": 20000,
+   "lead": 5000
   },
   "purse_coins": 480,
   "note": "Brings food to sell and a purse to buy goods with, both for money at published prices; leaves with what is unsold.",
@@ -995,7 +1079,8 @@
    "rye": 15000,
    "oats": 15000,
    "pulses": 15000
-  }
+  },
+  "note_lead": "Lead comes only from outside (user decision, 1 December 2026); 5 kg a visit is Claude's number for review."
  },
  "diet": {
   "note": "Meals mix what the household has: an equal share of the meal from each food group present (freshest food first within a group), topped up from whatever remains. A day eating from only one group is recorded as monotonous; no health effect is inferred yet. Spoilage is a daily loss in hundredths of a percent (spoil_bp_per_day): grain about 10% a year in store, greens 5% a day.",
@@ -1026,5 +1111,6 @@
    "tallow",
    "salt"
   ]
- }
+ },
+ "precision_note": "Each material's precision is the smallest amount the engine tracks; stock is a whole number of it. All materials keep the precision they had before decimals (g, ml, piece) until the user adopts finer ones; see docs/engine/LIVING_WORLD_DESIGN.md, Decimals."
 }

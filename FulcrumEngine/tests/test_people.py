@@ -5,6 +5,8 @@ import copy
 import json
 import unittest
 
+import abilities
+import logs
 import materials
 import people
 
@@ -40,8 +42,9 @@ class PeopleModelTests(unittest.TestCase):
         w = people.build()
         timber = w['stocks']['oren-home']['timber']
         people.advance(w, DAY)
-        # Oren works 08:00-14:00 felling timber at the play-scale rate.
-        self.assertEqual(w['stocks']['oren-home']['timber'] - timber, 6 * materials.gather_yield('fell_timber', 3600))
+        # Oren works 08:00-14:00 felling timber at the play-scale rate, scaled by his woodcraft (abilities-1).
+        pct = abilities.output_percent(w['people']['oren'], 'woodcraft')
+        self.assertEqual(w['stocks']['oren-home']['timber'] - timber, 6 * (materials.gather_yield('fell_timber', 3600) * pct // 100))
         w2 = people.build()
         w2['stocks']['oren-home']['axe'] = 0
         w2['ledger']['opening']['axe'] -= 2
@@ -68,22 +71,26 @@ class PeopleModelTests(unittest.TestCase):
                 'people': {'kit': {**cast['people']['mira'], 'household': 'h'}}, 'kin': [], 'affinity': [],
                 'conditions': {'trader': False}}
         w = people.build(lone)
-        people.advance(w, 30 * DAY)
-        health = [n for n in w['notices'] if n['kind'] in ('weak', 'ill', 'death_warning', 'death', 'recovered')]
+        seen = []
+        for _ in range(30):  # older notices fold into monthly counts (logs-1), so watch day by day
+            people.advance(w, DAY)
+            seen += [n for n in w['notices'] if n not in seen]
+        health = [n for n in seen if n['kind'] in ('weak', 'ill', 'death_warning', 'death', 'recovered')]
         kinds = [n['kind'] for n in health]
         self.assertEqual(kinds, ['weak', 'ill', 'death_warning', 'death'])
         days = [n['at'] // DAY for n in health]
         self.assertEqual(days, [2, 5, 13, 15])
         self.assertFalse(w['people']['kit']['alive'])
-        self.assertTrue(any(d['decision'] == 'died' for d in w['decisions']))
+        self.assertEqual(logs.decision_total(w, 'died'), 1)
+        self.assertEqual([n['kind'] for n in w['chronicle'] if n['kind'] != 'institution'], ['death'])
 
     def test_fields_ripen_harvest_and_are_sown_again(self):
         w = people.build()
-        people.advance(w, 12 * DAY)
+        people.advance(w, 14 * DAY)  # 12 days before abilities-1; Elin's household are not farmers and harvest slower
         harvests = [d for d in w['decisions'] if d['decision'].startswith('harvested')]
         self.assertTrue(harvests)
         people.advance(w, 30 * DAY)
-        self.assertTrue(any(d['decision'].startswith('sowed') for d in w['decisions']))
+        self.assertGreater(logs.decision_total(w, 'sowed'), 0)
         people.validate(w)
 
     def test_trader_demand_is_finite_and_trade_is_conserved(self):
@@ -141,9 +148,14 @@ class GeneratedSettlementTests(unittest.TestCase):
         import settlement_gen
         cast = settlement_gen.generate(5, 30)
         cast['conditions'] = {'harvest_percent': 0, 'trader': False}
+        # Half the usual stores: with full stores this village was on a knife-edge (two deaths before
+        # abilities-1, none after), which tested luck rather than the famine rules.
+        for h in cast['households'].values():
+            h['stock']['barley'] = h['stock'].get('barley', 0) // 2
         w = people.build(cast)
-        # 240 days: once herders took both meals (1 December 2026), the first famine deaths moved from day 199 to day 220.
-        people.advance(w, 240 * DAY)
+        logs.keep_detail(w, 365)  # every notice in full, to check each death was warned of
+        # 280 days: with community work the first deaths in this cast now come between day 240 and 280.
+        people.advance(w, 280 * DAY)
         kinds = collections.Counter(n['kind'] for n in w['notices'])
         self.assertGreater(kinds['death'], 0)
         warned = {n['about']: n['at'] for n in w['notices'] if n['kind'] == 'death_warning'}
@@ -175,7 +187,7 @@ class DesperateMeasuresTests(unittest.TestCase):
 
     def test_every_harvest_tithes_a_tenth_to_the_commons_store(self):
         w = people.build()
-        people.advance(w, 12 * DAY)
+        people.advance(w, 14 * DAY)
         tithes = [t for t in w['transfers'] if t['to'] == 'commons-store']
         self.assertTrue(tithes)
         self.assertGreater(w['stocks']['commons-store'].get('barley', 0), 0)
@@ -274,7 +286,7 @@ class SeedsProductionToolsUpkeepTests(unittest.TestCase):
     def test_tools_wear_out_and_are_replaced(self):
         w = self.village(200)
         self.assertGreater(w['decision_counts'].get('wore', 0), 0)
-        self.assertTrue(any(t['why'].startswith('bought a ') for t in w['transfers']))
+        self.assertTrue(any(r.startswith('bought a ') for r in logs.transfer_reasons(w)))
 
     def test_homes_decay_and_are_repaired_with_real_materials(self):
         w = self.village(200)

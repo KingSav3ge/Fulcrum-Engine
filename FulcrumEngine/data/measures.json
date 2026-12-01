@@ -1,0 +1,87 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-measures-1",
+ "status": "exact legal definitions for the units; presets are Claude's proposal for the user to review (2026-12-01)",
+ "note": "Display and entry only. The engine keeps stock in whole base units (g, ml, piece); amounts are converted for each player's chosen units. Factors are exact base units per unit, written as decimal text.",
+ "base_units": {"mass": "g", "volume": "ml", "count": "piece", "length": "m", "area": "m2"},
+ "units": {
+  "mg":    {"kind": "mass", "per": "0.001", "symbol": "mg", "one": "milligram", "many": "milligrams"},
+  "g":     {"kind": "mass", "per": "1", "symbol": "g", "one": "gram", "many": "grams"},
+  "kg":    {"kind": "mass", "per": "1000", "symbol": "kg", "one": "kilogram", "many": "kilograms"},
+  "t":     {"kind": "mass", "per": "1000000", "symbol": "t", "one": "tonne", "many": "tonnes"},
+  "oz":    {"kind": "mass", "per": "28.349523125", "symbol": "oz", "one": "ounce", "many": "ounces"},
+  "lb":    {"kind": "mass", "per": "453.59237", "symbol": "lb", "one": "pound", "many": "pounds"},
+  "st":    {"kind": "mass", "per": "6350.29318", "symbol": "st", "one": "stone", "many": "stone"},
+  "ton_short": {"kind": "mass", "per": "907184.74", "symbol": "ton", "one": "short ton", "many": "short tons"},
+  "ton_long":  {"kind": "mass", "per": "1016046.9088", "symbol": "ton", "one": "long ton", "many": "long tons"},
+  "ml":    {"kind": "volume", "per": "1", "symbol": "ml", "one": "millilitre", "many": "millilitres"},
+  "l":     {"kind": "volume", "per": "1000", "symbol": "l", "one": "litre", "many": "litres"},
+  "tsp":   {"kind": "volume", "per": "4.92892159375", "symbol": "tsp", "one": "teaspoon", "many": "teaspoons"},
+  "tbsp":  {"kind": "volume", "per": "14.78676478125", "symbol": "tbsp", "one": "tablespoon", "many": "tablespoons"},
+  "cup_metric": {"kind": "volume", "per": "250", "symbol": "cup", "one": "cup", "many": "cups"},
+  "fl_oz_us":  {"kind": "volume", "per": "29.5735295625", "symbol": "fl oz", "one": "fluid ounce", "many": "fluid ounces"},
+  "pt_us":     {"kind": "volume", "per": "473.176473", "symbol": "pt", "one": "pint", "many": "pints"},
+  "qt_us":     {"kind": "volume", "per": "946.352946", "symbol": "qt", "one": "quart", "many": "quarts"},
+  "gal_us":    {"kind": "volume", "per": "3785.411784", "symbol": "gal", "one": "gallon", "many": "gallons"},
+  "fl_oz_imp": {"kind": "volume", "per": "28.4130625", "symbol": "fl oz", "one": "fluid ounce", "many": "fluid ounces"},
+  "pt_imp":    {"kind": "volume", "per": "568.26125", "symbol": "pt", "one": "pint", "many": "pints"},
+  "qt_imp":    {"kind": "volume", "per": "1136.5225", "symbol": "qt", "one": "quart", "many": "quarts"},
+  "gal_imp":   {"kind": "volume", "per": "4546.09", "symbol": "gal", "one": "gallon", "many": "gallons"},
+  "bu_imp":    {"kind": "volume", "per": "36368.72", "symbol": "bu", "one": "bushel", "many": "bushels"},
+  "piece": {"kind": "count", "per": "1", "symbol": "", "one": "piece", "many": "pieces"},
+  "dozen": {"kind": "count", "per": "12", "symbol": "doz", "one": "dozen", "many": "dozen"},
+  "mm":    {"kind": "length", "per": "0.001", "symbol": "mm", "one": "millimetre", "many": "millimetres"},
+  "cm":    {"kind": "length", "per": "0.01", "symbol": "cm", "one": "centimetre", "many": "centimetres"},
+  "m":     {"kind": "length", "per": "1", "symbol": "m", "one": "metre", "many": "metres"},
+  "km":    {"kind": "length", "per": "1000", "symbol": "km", "one": "kilometre", "many": "kilometres"},
+  "in":    {"kind": "length", "per": "0.0254", "symbol": "in", "one": "inch", "many": "inches"},
+  "ft":    {"kind": "length", "per": "0.3048", "symbol": "ft", "one": "foot", "many": "feet"},
+  "yd":    {"kind": "length", "per": "0.9144", "symbol": "yd", "one": "yard", "many": "yards"},
+  "mi":    {"kind": "length", "per": "1609.344", "symbol": "mi", "one": "mile", "many": "miles"},
+  "m2":    {"kind": "area", "per": "1", "symbol": "m²", "one": "square metre", "many": "square metres"},
+  "ha":    {"kind": "area", "per": "10000", "symbol": "ha", "one": "hectare", "many": "hectares"},
+  "km2":   {"kind": "area", "per": "1000000", "symbol": "km²", "one": "square kilometre", "many": "square kilometres"},
+  "sq_ft": {"kind": "area", "per": "0.09290304", "symbol": "sq ft", "one": "square foot", "many": "square feet"},
+  "acre":  {"kind": "area", "per": "4046.8564224", "symbol": "ac", "one": "acre", "many": "acres"}
+ },
+ "presets": {
+  "metric": {
+   "label": "Metric",
+   "units": {
+    "mass": [{"below": "1000000", "units": ["kg"]}, {"units": ["t"]}],
+    "volume": ["l"], "count": ["piece"],
+    "length": [{"below": "1000", "units": ["m"]}, {"units": ["km"]}],
+    "area": [{"below": "10000", "units": ["m2"]}, {"units": ["ha"]}]
+   }
+  },
+  "canadian": {
+   "label": "Canadian everyday mix",
+   "units": {
+    "mass": ["lb", "oz"],
+    "volume": [{"below": "1000", "units": ["ml"]}, {"units": ["l"]}], "count": ["piece"],
+    "length": [{"below": "1000", "units": ["ft", "in"]}, {"units": ["km"]}],
+    "area": ["acre"]
+   }
+  },
+  "us": {
+   "label": "United States customary",
+   "units": {
+    "mass": [{"below": "907184.74", "units": ["lb", "oz"]}, {"units": ["ton_short"]}],
+    "volume": [{"below": "3785.411784", "units": ["qt_us", "fl_oz_us"]}, {"units": ["gal_us"]}], "count": ["piece"],
+    "length": [{"below": "1609.344", "units": ["ft", "in"]}, {"units": ["mi"]}],
+    "area": [{"below": "4046.8564224", "units": ["sq_ft"]}, {"units": ["acre"]}]
+   }
+  },
+  "imperial": {
+   "label": "British imperial",
+   "units": {
+    "mass": [{"below": "6350.29318", "units": ["lb", "oz"]}, {"below": "1016046.9088", "units": ["st", "lb"]}, {"units": ["ton_long"]}],
+    "volume": [{"below": "4546.09", "units": ["pt_imp"]}, {"units": ["gal_imp"]}], "count": ["piece"],
+    "length": [{"below": "1609.344", "units": ["yd", "ft"]}, {"units": ["mi"]}],
+    "area": ["acre"]
+   }
+  }
+ },
+ "default_preset": "metric",
+ "default_decimals": 2
+}
