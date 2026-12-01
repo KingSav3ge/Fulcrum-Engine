@@ -395,3 +395,54 @@ present.
 2. **Construction and upkeep as work.** Buildings decay without upkeep, people
    repair and build them from real materials, and roads affect travel.
 3. **Phase 3:** Rise on all of this, with larger starting casts.
+
+### Money, foods, markets and barter (user direction, 1 December 2026)
+
+**Money in line with the setting.** `data/currencies.json` and `runtime/money.py`.
+Money is a whole number of the setting's smallest coin (material `money`), so
+it's conserved like any stock. Each currency has a price level (coins per 1 kg of
+barley's worth), and every price follows the value table.
+
+| Currency | Coins | Example prices |
+| --- | --- | --- |
+| Medieval English | £1 = 20s = 240d = 960 farthings | a quarter of barley (about 200 kg) costs 4s 2d; 1 kg of cheese 1½d; an axe about 4d |
+| Roman Republic | aureus, denarius, sestertius, as, quadrans | a modius of wheat costs about 2 sestertii 1 as |
+| Fantasy crowns | gold crown, silver mark, copper bit | |
+
+Generated households start with coins by wealth class.
+
+**Many foods.**
+- Foods: wheat, rye, oats, barley, pulses, flour and bread; cabbage, onions and
+  turnips; apples; cheese, butter, eggs and milk; salt pork and fresh meat; dried
+  fish; honey; foraged food.
+- Each has its energy, a food group and a daily spoilage rate: stored grain loses
+  about 10% a year, greens 5% a day.
+- Feeding is measured in energy across everything a household holds; barley is
+  only the yardstick for value.
+- Meals mix an equal share from each food group present, freshest first within a
+  group. A day eating from only one group is recorded as monotonous, with no
+  health effect yet.
+- Farmers grow different crops (wheat, rye, barley, oats, pulses), and most
+  households keep a vegetable garden (cabbage, onions or turnips).
+
+**Trade.**
+- **The trader:** brings grain, salt pork, dried fish and cheese to sell for money,
+  and a purse to buy surplus timber, wattle and thatch at 80% of value.
+  Households under 20 days of food buy from them. Credit is now in money.
+- **Weekly market (villages and towns):**
+  - households over 40 days of food bring their surplus;
+  - the shortest of food buy first, preferring food groups they lack;
+  - each seller is paid for what was taken;
+  - unsold food goes home.
+- **Barter (user rule):** goods and food are exchanged for an **equal value** of
+  another good at the published values, never an equal quantity. 1 kg of cheese
+  is worth 6 kg of barley, and 100 kg of timber is worth 6 kg of barley.
+  Households short of money barter surplus timber, wattle, thatch, planks, iron,
+  wood or stone, or food of a group they hold plenty of. Each swap is rounded so
+  the seller is never short.
+
+**Results:**
+- A generated village of 312 people lives a year with no deaths: 524 sales, 493
+  purchases, 96 barters.
+- In a quarter-harvest year with no outside trader, 211 of 312 die: the village
+  depends on outside supply in a bad year.

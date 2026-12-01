@@ -34,7 +34,8 @@
     "timber": 60000,
     "axe": 1,
     "sickle": 1,
-    "spade": 1
+    "spade": 1,
+    "money": 960
    }
   },
   "oren-home": {
@@ -45,7 +46,8 @@
     "timber": 120000,
     "axe": 2,
     "spade": 1,
-    "knife": 2
+    "knife": 2,
+    "money": 480
    }
   },
   "mira-home": {
@@ -56,7 +58,8 @@
     "forage": 4000,
     "billhook": 1,
     "sickle": 1,
-    "knife": 1
+    "knife": 1,
+    "money": 60
    }
   },
   "bram-home": {
@@ -66,7 +69,8 @@
     "barley": 30000,
     "thatch": 80000,
     "sickle": 2,
-    "knife": 1
+    "knife": 1,
+    "money": 240
    }
   }
  },
@@ -370,5 +374,6 @@
     "sown_day": -22
    }
   ]
- }
+ },
+ "currency": "medieval_english"
 }

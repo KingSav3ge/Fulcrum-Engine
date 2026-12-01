@@ -12,42 +12,60 @@
   "barley": {
    "kind": "mass",
    "food": {
-    "kcal_per_kg": 3500
+    "kcal_per_kg": 3500,
+    "group": "grain",
+    "shelf_life_days": 365,
+    "spoil_bp_per_day": 3
    },
    "label": "barley grain"
   },
   "wheat": {
    "kind": "mass",
    "food": {
-    "kcal_per_kg": 3300
+    "kcal_per_kg": 3300,
+    "group": "grain",
+    "shelf_life_days": 365,
+    "spoil_bp_per_day": 3
    },
    "label": "wheat grain"
   },
   "oats": {
    "kind": "mass",
    "food": {
-    "kcal_per_kg": 3800
+    "kcal_per_kg": 3800,
+    "group": "grain",
+    "shelf_life_days": 365,
+    "spoil_bp_per_day": 3
    },
    "label": "oats"
   },
   "pulses": {
    "kind": "mass",
    "food": {
-    "kcal_per_kg": 3400
+    "kcal_per_kg": 3400,
+    "group": "pulse",
+    "shelf_life_days": 540,
+    "spoil_bp_per_day": 2
    },
    "label": "dried peas or beans"
   },
   "flour": {
    "kind": "mass",
    "food": {
-    "kcal_per_kg": 3400
+    "kcal_per_kg": 3400,
+    "group": "grain",
+    "shelf_life_days": 120,
+    "spoil_bp_per_day": 20
    },
    "label": "flour"
   },
   "forage": {
    "kind": "mass",
    "food": {
-    "kcal_per_kg": 1500
+    "kcal_per_kg": 1500,
+    "group": "forage",
+    "shelf_life_days": 4,
+    "spoil_bp_per_day": 2500
    },
    "label": "foraged food (nuts, roots, greens)"
   },
@@ -187,6 +205,150 @@
   "bronze": {
    "kind": "mass",
    "label": "bronze"
+  },
+  "rye": {
+   "kind": "mass",
+   "label": "rye grain",
+   "food": {
+    "kcal_per_kg": 3400,
+    "group": "grain",
+    "shelf_life_days": 365,
+    "spoil_bp_per_day": 3
+   }
+  },
+  "cabbage": {
+   "kind": "mass",
+   "label": "cabbages and greens",
+   "food": {
+    "kcal_per_kg": 250,
+    "group": "vegetable",
+    "shelf_life_days": 14,
+    "spoil_bp_per_day": 500
+   }
+  },
+  "onions": {
+   "kind": "mass",
+   "label": "onions and leeks",
+   "food": {
+    "kcal_per_kg": 400,
+    "group": "vegetable",
+    "shelf_life_days": 120,
+    "spoil_bp_per_day": 40
+   }
+  },
+  "turnips": {
+   "kind": "mass",
+   "label": "turnips and roots",
+   "food": {
+    "kcal_per_kg": 280,
+    "group": "vegetable",
+    "shelf_life_days": 90,
+    "spoil_bp_per_day": 60
+   }
+  },
+  "apples": {
+   "kind": "mass",
+   "label": "apples",
+   "food": {
+    "kcal_per_kg": 520,
+    "group": "fruit",
+    "shelf_life_days": 120,
+    "spoil_bp_per_day": 60
+   }
+  },
+  "cheese": {
+   "kind": "mass",
+   "label": "hard cheese",
+   "food": {
+    "kcal_per_kg": 3700,
+    "group": "dairy",
+    "shelf_life_days": 180,
+    "spoil_bp_per_day": 10
+   }
+  },
+  "butter": {
+   "kind": "mass",
+   "label": "salted butter",
+   "food": {
+    "kcal_per_kg": 7000,
+    "group": "dairy",
+    "shelf_life_days": 120,
+    "spoil_bp_per_day": 30
+   }
+  },
+  "eggs": {
+   "kind": "mass",
+   "label": "eggs",
+   "food": {
+    "kcal_per_kg": 1450,
+    "group": "dairy",
+    "shelf_life_days": 21,
+    "spoil_bp_per_day": 300
+   }
+  },
+  "salt_pork": {
+   "kind": "mass",
+   "label": "salted pork",
+   "food": {
+    "kcal_per_kg": 2600,
+    "group": "meat",
+    "shelf_life_days": 270,
+    "spoil_bp_per_day": 5
+   }
+  },
+  "fresh_meat": {
+   "kind": "mass",
+   "label": "fresh meat",
+   "food": {
+    "kcal_per_kg": 2200,
+    "group": "meat",
+    "shelf_life_days": 3,
+    "spoil_bp_per_day": 3000
+   }
+  },
+  "dried_fish": {
+   "kind": "mass",
+   "label": "dried or salted fish",
+   "food": {
+    "kcal_per_kg": 2900,
+    "group": "fish",
+    "shelf_life_days": 300,
+    "spoil_bp_per_day": 5
+   }
+  },
+  "honey": {
+   "kind": "mass",
+   "label": "honey",
+   "food": {
+    "kcal_per_kg": 3000,
+    "group": "sweet",
+    "shelf_life_days": 1000,
+    "spoil_bp_per_day": 0
+   }
+  },
+  "bread": {
+   "kind": "mass",
+   "label": "bread",
+   "food": {
+    "kcal_per_kg": 2500,
+    "group": "grain",
+    "shelf_life_days": 5,
+    "spoil_bp_per_day": 2000
+   }
+  },
+  "milk": {
+   "kind": "volume",
+   "label": "milk",
+   "food": {
+    "kcal_per_kg": 640,
+    "group": "dairy",
+    "shelf_life_days": 2,
+    "spoil_bp_per_day": 5000
+   }
+  },
+  "money": {
+   "kind": "count",
+   "label": "money, counted in the setting's smallest coin"
   }
  },
  "daily_need_kcal": {
@@ -504,6 +666,87 @@
     "tend": 21600,
     "harvest": 36000
    }
+  },
+  "wheat": {
+   "seed": "wheat",
+   "seed_g_per_100m2": 1800,
+   "real_days": 110,
+   "play_days": 33,
+   "real_yield_x": 4,
+   "play_yield_x": 8,
+   "labour_seconds_per_100m2": {
+    "sow": 3600,
+    "tend": 21600,
+    "harvest": 36000
+   }
+  },
+  "rye": {
+   "seed": "rye",
+   "seed_g_per_100m2": 1600,
+   "real_days": 100,
+   "play_days": 30,
+   "real_yield_x": 4,
+   "play_yield_x": 8,
+   "labour_seconds_per_100m2": {
+    "sow": 3600,
+    "tend": 18000,
+    "harvest": 36000
+   }
+  },
+  "oats": {
+   "seed": "oats",
+   "seed_g_per_100m2": 1600,
+   "real_days": 95,
+   "play_days": 28,
+   "real_yield_x": 4,
+   "play_yield_x": 8,
+   "labour_seconds_per_100m2": {
+    "sow": 3600,
+    "tend": 18000,
+    "harvest": 32400
+   }
+  },
+  "cabbage": {
+   "seed": "cabbage",
+   "seed_g_per_100m2": 20,
+   "real_days": 90,
+   "play_days": 27,
+   "real_yield_x": 12500,
+   "play_yield_x": 15000,
+   "labour_seconds_per_100m2": {
+    "sow": 7200,
+    "tend": 36000,
+    "harvest": 14400
+   },
+   "note": "yield multiplier on seed weight; 100 m2 gives about 300 kg of greens at play scale Seed is drawn from the stored crop, a simplification until seed stock is modelled."
+  },
+  "onions": {
+   "seed": "onions",
+   "seed_g_per_100m2": 300,
+   "real_days": 120,
+   "play_days": 36,
+   "real_yield_x": 500,
+   "play_yield_x": 600,
+   "labour_seconds_per_100m2": {
+    "sow": 7200,
+    "tend": 28800,
+    "harvest": 14400
+   },
+   "note": " Seed is drawn from the stored crop, a simplification until seed stock is modelled."
+  },
+  "turnips": {
+   "seed": "turnips",
+   "seed_g_per_100m2": 30,
+   "real_days": 70,
+   "play_days": 21,
+   "real_yield_x": 8000,
+   "play_yield_x": 10000,
+   "labour_seconds_per_100m2": {
+    "sow": 3600,
+    "tend": 21600,
+    "harvest": 14400
+   },
+   "note": " Seed is drawn from the stored crop, a simplification until seed stock is modelled."
   }
  },
  "play_scale": {
@@ -535,7 +778,21 @@
    "dressed_stone": 30,
    "glass": 6000,
    "lead": 3000,
-   "bronze": 4000
+   "bronze": 4000,
+   "rye": 950,
+   "cabbage": 250,
+   "onions": 400,
+   "turnips": 220,
+   "apples": 450,
+   "cheese": 6000,
+   "butter": 9000,
+   "eggs": 3000,
+   "salt_pork": 5000,
+   "fresh_meat": 4000,
+   "dried_fish": 4500,
+   "honey": 8000,
+   "bread": 1600,
+   "milk": 500
   },
   "per_piece": {
    "axe": 15000,
@@ -557,7 +814,6 @@
   "label": "a travelling trader from the market town",
   "every_days": 7,
   "arrives_hour": 10,
-  "grain_brought_g": 300000,
   "buys_at_percent": 80,
   "keep_g": {
    "timber": 100000,
@@ -568,6 +824,32 @@
    "timber": 400000,
    "wattle": 150000,
    "thatch": 150000
-  }
+  },
+  "brings_g": {
+   "barley": 120000,
+   "rye": 80000,
+   "salt_pork": 15000,
+   "dried_fish": 15000,
+   "cheese": 10000
+  },
+  "purse_coins": 480,
+  "note": "Brings food to sell and a purse to buy goods with, both for money at published prices; leaves with what is unsold."
+ },
+ "diet": {
+  "note": "Meals mix what the household has: an equal share of the meal from each food group present (freshest food first within a group), topped up from whatever remains. A day eating from only one group is recorded as monotonous; no health effect is inferred yet. Spoilage is a daily loss in hundredths of a percent (spoil_bp_per_day): grain about 10% a year in store, greens 5% a day.",
+  "prefer_groups_per_day": 2,
+  "eat_first": "shortest shelf life first, so fresh food is eaten before it spoils"
+ },
+ "barter": {
+  "note": "Barter swaps goods for an equal value of another good at the published values, never an equal quantity.",
+  "tradeable": [
+   "timber",
+   "wattle",
+   "thatch",
+   "plank",
+   "iron",
+   "wood",
+   "stone"
+  ]
  }
 }

@@ -43,8 +43,10 @@ def validate(data):
     for key, m in materials.items():
         assert m['kind'] in KINDS, key
         if 'food' in m:
-            assert m['kind'] == 'mass'
+            assert m['kind'] in ('mass', 'volume'), key
             _int(m['food']['kcal_per_kg'], key + ' kcal')
+            _int(m['food']['shelf_life_days'], key + ' shelf life')
+            assert m['food']['group'], key
         if m.get('item'):
             assert m['kind'] == 'count' and key in data['items'], key
     for key, value in data['daily_need_kcal'].items():
@@ -106,9 +108,26 @@ def meal_need(category):
 
 
 def foods(stock):
-    """Food materials present in a stock, in data order."""
+    """Food materials present in a stock, shortest shelf life first (eat fresh food before it spoils)."""
     materials = _load()['materials']
-    return [m for m in materials if 'food' in materials[m] and stock.get(m, 0) > 0]
+    present = [m for m in materials if 'food' in materials[m] and stock.get(m, 0) > 0]
+    return sorted(present, key=lambda m: (materials[m]['food']['shelf_life_days'], m))
+
+
+def food_group(material):
+    return _load()['materials'][material]['food']['group']
+
+
+def spoilage(stock):
+    """One day's spoilage: {food: grams lost}, at each food's daily loss rate (hundredths of a percent)."""
+    materials = _load()['materials']
+    lost = {}
+    for m in foods(stock):
+        bp = materials[m]['food'].get('spoil_bp_per_day', 0)
+        q = stock[m] * bp // 10000
+        if q:
+            lost[m] = min(q, stock[m])
+    return lost
 
 
 def serve_meal(stock, categories, *, order=None):
@@ -123,12 +142,29 @@ def serve_meal(stock, categories, *, order=None):
     total_need = sum(needed)
     available = {m: stock[m] for m in (order or foods(stock)) if stock.get(m, 0) > 0}
     consumed, energy = {}, 0
-    for material, grams in available.items():
+    if order is None:
+        # Mix the meal: an equal share from each food group present, freshest first within a group.
+        groups = {}
+        for m in available:
+            groups.setdefault(food_group(m), []).append(m)
+        share = total_need // len(groups) if groups else 0
+        for members in groups.values():
+            got = 0
+            for m in members:
+                if got >= share:
+                    break
+                take = min(available[m], grams_for_kcal(m, share - got))
+                if take:
+                    consumed[m] = take
+                    available[m] -= take
+                    got += kcal(m, take)
+            energy += got
+    for material, grams in available.items():  # top up from whatever remains
         if energy >= total_need:
             break
         take = min(grams, grams_for_kcal(material, total_need - energy))
         if take:
-            consumed[material] = take
+            consumed[material] = consumed.get(material, 0) + take
             energy += kcal(material, take)
     energy = min(energy, total_need)
     received = [energy * n // total_need if total_need else 0 for n in needed]

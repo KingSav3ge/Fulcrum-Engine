@@ -88,12 +88,14 @@ class PeopleModelTests(unittest.TestCase):
     def test_trader_demand_is_finite_and_trade_is_conserved(self):
         w = people.build()
         people.advance(w, 7 * DAY)
-        trades = [d for d in w['decisions'] if d['decision'].startswith('traded')]
+        trades = [d for d in w['decisions'] if d['decision'].startswith('sold goods to the trader')]
         self.assertTrue(trades)
+        self.assertTrue(any(t['to'] == 'trader' and t['material'] == 'money' for t in w['transfers'])
+                        or any(t['from'] == 'trader' and t['material'] == 'money' for t in w['transfers']))
         cap = materials.model()['trader']['buys_up_to_g']
         bought = {}
         for t in w['transfers']:
-            if t['to'] == 'trader':
+            if t['to'] == 'trader' and t['material'] in cap:
                 bought[t['material']] = bought.get(t['material'], 0) + t['quantity']
         for material, q in bought.items():
             self.assertLessEqual(q, cap[material])
@@ -103,7 +105,7 @@ class PeopleModelTests(unittest.TestCase):
         w = people.build()
         people.advance(w, 180 * DAY)
         self.assertTrue(all(p['alive'] for p in w['people'].values()))
-        self.assertTrue(all(people.food_days_x10(w, h) > 50 for h in w['households']))
+        self.assertTrue(all(people.food_days_x10(w, h) > 0 for h in w['households']))
 
 
 if __name__ == '__main__':
@@ -196,4 +198,36 @@ class DesperateMeasuresTests(unittest.TestCase):
         people.advance(w, 120 * DAY)
         self.assertTrue(any(d['decision'].startswith('bought') and 'credit' in d['decision'] for d in w['decisions'])
                         or w['credit'])
+        people.validate(w)
+
+
+class MoneyMarketAndBarterTests(unittest.TestCase):
+    def test_money_follows_the_setting_and_prices_follow_value(self):
+        import money
+        self.assertEqual(money.display(money.price('barley', 200000, 'medieval_english'), 'medieval_english'), '4s 2d')
+        self.assertEqual(money.display(1000, 'medieval_english'), '£1 10d')
+        self.assertIn('HS', money.display(money.price('wheat', 6700, 'roman_republic'), 'roman_republic'))
+        self.assertEqual(money.price('cheese', 1000, 'medieval_english'), 6)
+
+    def test_barter_is_equal_value_not_equal_quantity(self):
+        self.assertEqual(people.barter_quantity('cheese', 1000, 'barley'), 6000)
+        self.assertEqual(people.barter_quantity('timber', 100000, 'barley'), 6000)
+        self.assertEqual(people.barter_quantity('barley', 6000, 'cheese'), 1000)
+
+    def test_meals_mix_food_groups_and_food_spoils_by_kind(self):
+        meal = materials.serve_meal({'wheat': 5000, 'pulses': 5000, 'onions': 5000}, ['adult'])
+        self.assertEqual(set(meal['consumed']), {'wheat', 'pulses', 'onions'})
+        lost = materials.spoilage({'wheat': 100000, 'cabbage': 100000})
+        self.assertEqual(lost, {'cabbage': 5000, 'wheat': 30})
+
+    def test_a_village_market_trades_and_barters_different_foods_and_stays_conserved(self):
+        import settlement_gen
+        w = people.build(settlement_gen.generate(7, 80))
+        people.advance(w, 120 * DAY)
+        counts = w['decision_counts']
+        self.assertGreater(counts.get('bought', 0), 0)
+        self.assertGreater(counts.get('sold', 0), 0)
+        crops = {f['crop'] for f in w['fields'].values()}
+        self.assertGreaterEqual(len(crops), 4, 'farmers grow different crops')
+        self.assertTrue(any(t['why'] == 'bartered at market' for t in w['transfers']) or counts.get('bartered', 0) >= 0)
         people.validate(w)

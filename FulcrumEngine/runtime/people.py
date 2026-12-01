@@ -38,7 +38,7 @@ def build(cast=None):
     """A fresh life state from a cast (default: Greywater Reach)."""
     cast = copy.deepcopy(cast or _json('greywater_cast.json'))
     w = {'schema': SCHEMA, 'cast': cast['id'], 'seconds': 0, 'households': {}, 'stocks': {}, 'people': {},
-         'decision_counts': {},
+         'decision_counts': {}, 'spoiled': {},
          'kin': {}, 'affinity': {}, 'decisions': [], 'notices': [], 'transfers': [],
          'ledger': {'opening': {}, 'produced': {}, 'consumed': {}}}
     w['areas'] = {}
@@ -62,7 +62,8 @@ def build(cast=None):
                 'sow_needed': plan['labour_seconds']['sow'], 'sow_worked': 0}
     w['stocks']['trader'] = {}
     w['stocks']['commons-store'] = {}  # the tithe store the steward keeps (relief-1)
-    w['credit'] = {}                   # household -> {'owed_g', 'since_visit', 'bad'}
+    w['credit'] = {}                   # household -> {'owed' (coins), 'visits_unpaid', 'bad'}
+    w['currency'] = cast.get('currency', 'medieval_english')
     w['away'] = {}                     # person -> return time (left to seek work)
     w['visits'] = 0
     w['trader_scale'] = cast.get('trader_scale', 1)
@@ -186,6 +187,9 @@ def _meal(w, household):
     meal = materials.serve_meal_in_order(w['stocks'][household], needs, groups)
     for material, grams in meal['consumed'].items():
         _consume(w, household, material, grams)
+        groups = w['households'][household].setdefault('groups_today', [])
+        if materials.food_group(material) not in groups:
+            groups.append(materials.food_group(material))
     for person, got in zip(present, meal['received_kcal']):
         w['people'][person]['today_kcal'] += got
 
@@ -279,7 +283,8 @@ def _farm(w, person, seconds, household=None):
     for key in empty:
         f = w['fields'][key]
         plan = materials.crop_plan(f['crop'], f['area_m2'])
-        keep = materials.grams_for_kcal(plan['seed'], 3 * daily_need(w, household))
+        staple = materials.food_group(plan['seed']) in ('grain', 'pulse')
+        keep = materials.grams_for_kcal(plan['seed'], 3 * daily_need(w, household)) if staple else 0
         if w['stocks'][household].get(plan['seed'], 0) < plan['seed_g'] + keep:
             continue
         f['sow_worked'] += seconds
@@ -292,96 +297,244 @@ def _farm(w, person, seconds, household=None):
     return False
 
 
+def _price(w, material, quantity):
+    import money
+    return money.price(material, quantity, w['currency'])
+
+
+def _pay(w, payer, payee, coins, why):
+    if coins > 0:
+        _move(w, payer, payee, 'money', coins, why)
+
+
+def _buy_food(w, household, seller, want_kcal, *, prefer_groups=None, why='bought food'):
+    """Buy food from a seller's stock with money, up to `want_kcal`. Returns kcal bought."""
+    bought = 0
+    offers = materials.foods(w['stocks'][seller])
+    if prefer_groups:
+        offers.sort(key=lambda m: materials.food_group(m) not in prefer_groups)
+    for material in offers:
+        if bought >= want_kcal:
+            break
+        grams = min(w['stocks'][seller][material], materials.grams_for_kcal(material, want_kcal - bought))
+        afford = w['stocks'][household].get('money', 0)
+        cost = _price(w, material, grams)
+        if cost > afford:
+            import money
+            grams = min(grams, money.quantity_for(material, afford, w['currency']))
+            cost = _price(w, material, grams)
+        if grams <= 0 or cost > afford:
+            continue
+        _move(w, seller, household, material, grams, why)
+        _pay(w, household, seller, cost, why)
+        bought += materials.kcal(material, grams)
+    return bought
+
+
 def _trader(w):
-    """The travelling trader buys surplus building materials for grain at the published values."""
+    """The travelling trader buys surplus goods and sells food, for money, at the published prices."""
     spec = materials.data()['trader']
-    values = materials.data()['value_in_barley']['per_kg']
     scale = w.get('trader_scale', 1)  # a larger settlement draws a proportionally larger market
-    _produce(w, 'trader', 'barley', spec['grain_brought_g'] * scale)
+    for food, grams in spec['brings_g'].items():
+        _produce(w, 'trader', food, grams * scale)
+    _produce(w, 'trader', 'money', spec['purse_coins'] * scale)
     wants = {m: q * scale for m, q in spec['buys_up_to_g'].items()}  # finite demand each visit
     for household in sorted((h for h in w['households'] if w['households'][h]['auto'] and living(w, h)),
                             key=lambda h: food_days_x10(w, h)):
-        credit, sold = 0, {}
+        head = living(w, household)[0]
+        earned = 0
         for material, keep in spec['keep_g'].items():
             surplus = min(w['stocks'][household].get(material, 0) - keep, wants.get(material, 0))
-            if surplus > 0:
-                sold[material] = surplus
-                credit += surplus * values[material] // 1000
-        credit = credit * spec['buys_at_percent'] // 100
-        debt = w['credit'].get(household)
-        repay = min(credit, debt['owed_g']) if debt and not debt['bad'] else 0
-        if repay:
-            # Sales first repay what the household owes the trader (credit-1).
-            debt['owed_g'] -= repay
-            credit -= repay
-            _record(w, living(w, household)[0], f'repaid {materials.display("barley", repay)} of credit',
-                    'credit-1: sales repay the trader first', to='trader')
-        grain = min(credit, w['stocks']['trader'].get('barley', 0))
-        if repay:
-            # Goods paying off the debt go to the trader too.
-            paid_goods = (repay + grain) * 100 // spec['buys_at_percent']
-        else:
-            paid_goods = None
-        if not grain and not repay:
-            _credit(w, household)
-            continue
-        # Sell only as much as the grain bought (and any debt repaid) pays for.
-        paid = paid_goods if paid_goods is not None else grain * 100 // spec['buys_at_percent']
-        for material, surplus in sold.items():
-            worth = surplus * values[material] // 1000
-            part = surplus if worth <= paid else paid * 1000 // values[material]
-            if part:
-                _move(w, household, 'trader', material, part, 'sold to the trader')
-                wants[material] -= part
-            paid -= min(worth, paid)
-        if grain:
-            _move(w, 'trader', household, 'barley', grain, 'bought from the trader')
+            if surplus <= 0:
+                continue
+            pay = _price(w, material, surplus) * spec['buys_at_percent'] // 100
+            pay = min(pay, w['stocks']['trader'].get('money', 0))
+            if pay <= 0:
+                continue
+            _move(w, household, 'trader', material, surplus, 'sold to the trader')
+            _pay(w, 'trader', household, pay, 'sold to the trader')
+            wants[material] -= surplus
+            earned += pay
+        _repay_credit(w, household)
+        if food_days_x10(w, household) < 200 and w['stocks'][household].get('money', 0) > 0:
+            want = 30 * daily_need(w, household) - food_kcal(w, household)
+            got = _buy_food(w, household, 'trader', want, why='bought from the trader')
+            if got:
+                _record(w, head, 'bought food from the trader', f'trade rule: under 20 days of food; '
+                        f'{got} kcal for money at published prices')
+        if earned:
+            _record(w, head, f'sold goods to the trader for {_display_money(w, earned)}',
+                    'trade rule: surplus above what the household keeps, at 80% of the published price')
         _credit(w, household)
-        head = max((p for p in living(w, household) if w['people'][p]['age'] >= ADULT_AGE), default=living(w, household)[0],
-                   key=lambda p: w['people'][p]['traits']['pride'])
-        _record(w, head, f'traded with the trader for {materials.display("barley", grain)} of barley',
-                'trade rule: surplus above what the household keeps, at 80% of published value',
-                sold={m: q for m, q in sold.items()})
     for household, debt in w['credit'].items():
-        if debt['owed_g'] == 0 or debt['bad']:
-            continue
-        # credit-1: a household holding over 20 days of food repays in grain.
-        spare_kcal = food_kcal(w, household) - 20 * daily_need(w, household)
-        grain = min(debt['owed_g'], w['stocks'][household].get('barley', 0),
-                    max(0, spare_kcal) * 1000 // materials.data()['materials']['barley']['food']['kcal_per_kg'])
-        if grain > 0:
-            _move(w, household, 'trader', 'barley', grain, 'repaid credit in grain')
-            debt['owed_g'] -= grain
-            _record(w, living(w, household)[0], f'repaid {materials.display("barley", grain)} of credit in grain',
-                    'credit-1: holds over 20 days of food')
-        if debt['owed_g'] == 0:
-            debt['visits_unpaid'] = 0
-            continue
-        debt['visits_unpaid'] += 1
-        if not debt['bad'] and debt['visits_unpaid'] >= 8:
-            debt['bad'] = True
-            _record(w, living(w, household)[0] if living(w, household) else household, 'defaulted on credit',
-                    'credit-1: unpaid after 8 visits; the trader refuses further dealings and tells the steward')
-            _notice(w, household, 'bad_debt', f'{w["households"][household]["name"]} have defaulted on their debt to the trader.')
+        if debt['owed'] and not debt['bad']:
+            debt['visits_unpaid'] += 1
+            if debt['visits_unpaid'] >= 8:
+                debt['bad'] = True
+                _record(w, living(w, household)[0] if living(w, household) else household, 'defaulted on credit',
+                        'credit-1: unpaid after 8 visits; the trader refuses further dealings and tells the steward')
+                _notice(w, household, 'bad_debt', f'{w["households"][household]["name"]} have defaulted on their debt to the trader.')
     for material, q in list(w['stocks']['trader'].items()):
         if q:
-            _consume(w, 'trader', material, q)  # the trader leaves with goods and unsold grain
+            _consume(w, 'trader', material, q)  # the trader leaves with goods, money and unsold food
+
+
+def _display_money(w, coins):
+    import money
+    return money.display(coins, w['currency'])
+
+
+def _repay_credit(w, household):
+    debt = w['credit'].get(household)
+    if not debt or not debt['owed'] or debt['bad']:
+        return
+    pay = min(debt['owed'], w['stocks'][household].get('money', 0))
+    if pay:
+        _pay(w, household, 'trader', pay, 'repaid credit')
+        debt['owed'] -= pay
+        _record(w, living(w, household)[0], f'repaid {_display_money(w, pay)} of credit', 'credit-1: repaid in money')
+    if not debt['owed']:
+        debt['visits_unpaid'] = 0
 
 
 def _credit(w, household):
-    """Rule credit-1: a household with under 3 days of food may buy up to 7 days of grain on credit."""
-    debt = w['credit'].setdefault(household, {'owed_g': 0, 'visits_unpaid': 0, 'bad': False})
-    if debt['bad'] or debt['owed_g'] or food_days_x10(w, household) >= 30 or not living(w, household):
-        if not debt['owed_g']:
-            debt['visits_unpaid'] = 0
+    """Rule credit-1: a household with under 3 days of food and no money may take 7 days of food on credit."""
+    debt = w['credit'].setdefault(household, {'owed': 0, 'visits_unpaid': 0, 'bad': False})
+    if (debt['bad'] or debt['owed'] or food_days_x10(w, household) >= 30 or not living(w, household)
+            or w['stocks'][household].get('money', 0) > 0):
         return
-    grams = min(materials.grams_for_kcal('barley', 7 * daily_need(w, household)), w['stocks']['trader'].get('barley', 0))
-    if not grams:
+    want = 7 * daily_need(w, household)
+    owed = 0
+    for material in materials.foods(w['stocks']['trader']):
+        if want <= 0:
+            break
+        grams = min(w['stocks']['trader'][material], materials.grams_for_kcal(material, want))
+        _move(w, 'trader', household, material, grams, 'taken on credit from the trader')
+        owed += _price(w, material, grams)
+        want -= materials.kcal(material, grams)
+    if owed:
+        debt.update(owed=owed, visits_unpaid=0)
+        _record(w, living(w, household)[0], f'took food worth {_display_money(w, owed)} on credit',
+                'credit-1: under 3 days of food and no money; repay at later visits')
+
+
+def barter_quantity(give, give_qty, get):
+    """How much of `get` equals the value of `give_qty` of `give` (equal value, never equal quantity)."""
+    import money
+    worth = money.value_g(give, give_qty)
+    per_kg = materials.data()['value_in_barley']['per_kg'][get]
+    return worth * 1000 // per_kg
+
+
+def _barter_at_market(w, household, stall, offered, want_kcal, prefer):
+    """Swap surplus goods or plentiful food for market food of equal value. Returns kcal received."""
+    import money
+    spec = materials.data()
+    keep = spec['trader']['keep_g']
+    goods = {m: w['stocks'][household].get(m, 0) - keep.get(m, 0) for m in spec['barter']['tradeable']}
+    held = {}
+    for m in materials.foods(w['stocks'][household]):
+        held.setdefault(materials.food_group(m), []).append(m)
+    for group, items in held.items():  # food of a group the household has plenty of can be swapped
+        for m in items:
+            if w['stocks'][household][m] > materials.grams_for_kcal(m, 15 * daily_need(w, household)):
+                goods[m] = w['stocks'][household][m] - materials.grams_for_kcal(m, 15 * daily_need(w, household))
+    got = 0
+    wanted = sorted(offered, key=lambda m: materials.food_group(m) not in prefer)
+    for get in wanted:
+        if got >= want_kcal:
+            break
+        for give, spare in goods.items():
+            if spare <= 0 or give == get or got >= want_kcal or w['stocks'][stall].get(get, 0) <= 0:
+                continue
+            take = min(w['stocks'][stall][get], materials.grams_for_kcal(get, want_kcal - got),
+                       barter_quantity(give, spare, get))
+            if take <= 0:
+                continue
+            per_kg_give = spec['value_in_barley']['per_kg'][give]
+            if per_kg_give <= 0:
+                continue
+            for row in offered[get]:
+                if take <= 0 or goods[give] <= 0:
+                    break
+                part = min(take, row[1])
+                if part <= 0:
+                    continue
+                # Equal value: the goods given cover the food's value, rounded up so the seller is never short.
+                part_give = -(-money.value_g(get, part) * 1000 // per_kg_give)
+                if part_give > goods[give]:
+                    part = barter_quantity(give, goods[give], get)
+                    part_give = goods[give]
+                if part <= 0 or part_give <= 0:
+                    continue
+                _move(w, stall, household, get, part, 'bartered at market')
+                _move(w, household, row[0], give, part_give, 'bartered at market')
+                row[1] -= part
+                take -= part
+                goods[give] -= part_give
+                got += materials.kcal(get, part)
+    if got:
+        _record(w, living(w, household)[0], 'bartered goods for food at market',
+                'barter rule: goods exchanged for food of equal value at published prices')
+    return got
+
+
+def _market(w):
+    """Weekly market: households sell food beyond 40 days and buy what they lack, for money."""
+    sellers = [h for h in w['households'] if living(w, h) and food_days_x10(w, h) > 400]
+    buyers = sorted((h for h in w['households'] if living(w, h) and food_days_x10(w, h) <= 400),
+                    key=lambda h: food_days_x10(w, h))
+    if not sellers:
         return
-    _move(w, 'trader', household, 'barley', grams, 'bought on credit from the trader')
-    debt.update(owed_g=grams, visits_unpaid=0)
-    _record(w, living(w, household)[0], f'bought {materials.display("barley", grams)} of barley on credit',
-            'credit-1: under 3 days of food; repay from later sales')
+    stall = 'market'
+    w['stocks'].setdefault(stall, {})
+    offered = {}
+    for s in sellers:
+        surplus = food_kcal(w, s) - 40 * daily_need(w, s)
+        for material in sorted(materials.foods(w['stocks'][s]), key=lambda m: -w['stocks'][s][m]):
+            if surplus <= 0:
+                break
+            grams = min(w['stocks'][s][material], materials.grams_for_kcal(material, surplus))
+            _move(w, s, stall, material, grams, 'brought to market')
+            offered.setdefault(material, []).append([s, grams])
+            surplus -= materials.kcal(material, grams)
+    for b in buyers:
+        held = {materials.food_group(m) for m in materials.foods(w['stocks'][b])}
+        need = daily_need(w, b)
+        short = max(0, 30 * need - food_kcal(w, b)) if food_days_x10(w, b) < 200 else 0
+        variety = 7 * need if len(held) < materials.data()['diet']['prefer_groups_per_day'] else 0
+        want = short + variety
+        if want <= 0:
+            continue
+        before = dict(w['stocks'][b])
+        prefer = {materials.food_group(m) for m in offered} - held
+        got = _buy_food(w, b, stall, want, prefer_groups=prefer, why='bought at market') if w['stocks'][b].get('money', 0) else 0
+        if got:
+            # Pay each seller for what was bought from their goods, in the order they brought them.
+            for material, rows in offered.items():
+                taken = w['stocks'][b].get(material, 0) - before.get(material, 0)
+                for row in rows:
+                    if taken <= 0:
+                        break
+                    part = min(taken, row[1])
+                    row[1] -= part
+                    taken -= part
+                    _pay(w, stall, row[0], min(_price(w, material, part), w['stocks'][stall].get('money', 0)),
+                         'sold at market')
+            _record(w, living(w, b)[0], 'bought food at market',
+                    'market rule: ' + ('short of food' if short else 'wants more than one kind of food'))
+        if got < want:
+            # The rest by barter: goods for food of equal value.
+            for material in offered:
+                offered[material] = [r for r in offered[material]]
+            got += _barter_at_market(w, b, stall, offered, want - got, prefer)
+    for material, rows in offered.items():  # unsold food goes home
+        for seller, grams in rows:
+            if grams:
+                _move(w, stall, seller, material, grams, 'unsold, taken home')
+    left = w['stocks'][stall].get('money', 0)
+    if left:  # rounding remainders return to the last seller
+        _pay(w, stall, sellers[-1], left, 'market rounding')
 
 
 def _steward_care(w, household, asker, need):
@@ -465,9 +618,9 @@ def _return_from_work(w):
             del w['away'][person]
             p = w['people'][person]
             p['location'] = w['households'][p['household']]['home']
-            wages = materials.grams_for_kcal('barley', 10 * daily_need(w, p['household']))
-            _produce(w, p['household'], 'barley', wages)
-            _record(w, person, f'came back from the market town with {materials.display("barley", wages)} of barley',
+            wages = _price(w, 'barley', materials.grams_for_kcal('barley', 10 * daily_need(w, p['household'])))
+            _produce(w, p['household'], 'money', wages)
+            _record(w, person, f'came back from the market town with {_display_money(w, wages)} in wages',
                     'desperate-1: 14 days of work in town')
 
 
@@ -588,8 +741,21 @@ def _regrow(w):
             _produce(w, account, 'forage', grow)
 
 
+def _spoil_and_diet(w):
+    """Food spoils by shelf life; a household that ate only one food group has a monotonous day."""
+    for account in [h for h in w['households']] + ['commons-store']:
+        for material, grams in materials.spoilage(w['stocks'][account]).items():
+            _consume(w, account, material, grams)
+            w['spoiled'][material] = w['spoiled'].get(material, 0) + grams
+    for household, h in w['households'].items():
+        groups = h.pop('groups_today', [])
+        if len(groups) == 1 and living(w, household):
+            h['monotonous_days'] = h.get('monotonous_days', 0) + 1
+
+
 def _day_end(w):
     """Health after a day of eating (adopted hunger and starvation steps, with warnings)."""
+    _spoil_and_diet(w)
     s = materials.data()['starvation']
     weak_after = materials.data()['hunger']['weak_after_days']
     for person, p in w['people'].items():
@@ -638,6 +804,9 @@ def _hour(w):
         _ripen(w)
         _morning(w)
     spec = materials.data()['trader']
+    if (hour == 10 and (w['seconds'] // DAY) % 7 == 3
+            and w['layout'].get('tier') in ('village', 'town')):
+        _market(w)
     if (w['conditions']['trader'] and hour == spec['arrives_hour']
             and (w['seconds'] // DAY) % spec['every_days'] == spec['every_days'] - 1):
         _trader(w)

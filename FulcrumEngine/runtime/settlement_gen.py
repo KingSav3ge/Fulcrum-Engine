@@ -20,6 +20,10 @@ GIVEN_M = ['Adam', 'Alan', 'Bram', 'Colin', 'Edmund', 'Geoffrey', 'Gilbert', 'Ha
 SURNAMES = ['Ash', 'Brook', 'Cotter', 'Dale', 'Fenn', 'Ford', 'Green', 'Hayward', 'Hill', 'Holt', 'Lane', 'Marsh',
             'Mill', 'Moor', 'Reed', 'Rowe', 'Shaw', 'Thatcher', 'Wade', 'Well', 'Wood', 'Wright', 'Croft', 'Hythe',
             'Lea', 'Stone', 'Thorn', 'Warren', 'Weald', 'Yew']
+CROPS = [('wheat', 30), ('rye', 20), ('barley', 20), ('oats', 15), ('pulses', 15)]
+GARDEN = [('cabbage', 40), ('onions', 30), ('turnips', 30)]
+# Coins by wealth class, in multiples of a penny's worth (scaled to the setting's coin).
+MONEY_PENCE = {'poor': (0, 6), 'modest': (12, 120), 'comfortable': (240, 720), 'wealthy': (1200, 4800)}
 WEALTH = [('poor', 40), ('modest', 40), ('comfortable', 15), ('wealthy', 5)]
 # Goods that make up a household's wealth beyond its food, as shares of the tier's value.
 WEALTH_GOODS = {'timber': 30, 'plank': 20, 'iron': 15, 'barley': 35}
@@ -55,13 +59,13 @@ def _traits(rng):
             ('generosity', 'diligence', 'caution', 'sociability', 'pride')}
 
 
-def generate(seed, households, *, name=None):
+def generate(seed, households, *, name=None, currency='medieval_english'):
     """A cast for people.build() with about `households` homes."""
     assert type(households) is int and households >= 1
     rng = random.Random(f'fulcrum-settlement:{seed}')
     cast = {'schema_version': 1, 'id': f'generated:{seed}:{households}', 'name': name or f'Settlement {seed}',
             'status': 'generated fictional cast', 'areas': {}, 'households': {}, 'people': {}, 'kin': [],
-            'affinity': [], 'fields': {}}
+            'affinity': [], 'fields': {}, 'currency': currency}
     count = 0
 
     def person(hid, sex, age, job=None):
@@ -149,7 +153,14 @@ def generate(seed, households, *, name=None):
     cycle_kcal = materials.crop_plan('barley', 100)['harvest_g'] * materials.data()['materials']['barley']['food']['kcal_per_kg'] // 1000
     for hid, h in cast['households'].items():
         need = sum(materials.daily_need(cast['people'][p]['need']) for p in h['members'])
-        h['stock']['barley'] = materials.grams_for_kcal('barley', need * rng.randint(30, 60))
+        farmer = any(cast['people'][p]['job'] == 'farmer' for p in h['members'])
+        crop = _pick(rng, CROPS) if farmer else rng.choice(['barley', 'rye', 'wheat', 'oats'])
+        h['crop'] = crop
+        days = rng.randint(30, 60)
+        # Stored food: mostly the household's grain or pulse, some pulses and roots.
+        mix = {crop: 75, 'pulses' if crop != 'pulses' else 'oats': 13, rng.choice(['onions', 'turnips']): 12}
+        for food, share in mix.items():
+            h['stock'][food] = h['stock'].get(food, 0) + materials.grams_for_kcal(food, need * days * share // 100)
         for p in h['members']:
             for tool in TOOLS[cast['people'][p]['job']]:
                 h['stock'][tool] = h['stock'].get(tool, 0) + 1
@@ -168,9 +179,24 @@ def generate(seed, households, *, name=None):
             if extra:
                 h['stock'][good] = h['stock'].get(good, 0) + extra * 1000 // values[good]
         h['wealth_class'] = cls
-        if any(cast['people'][p]['job'] == 'farmer' for p in h['members']):
-            area = -(-need * 30 * 13 // 10 * 100 // cycle_kcal // 50) * 50
-            cast['fields'][hid] = [{'area_m2': area, 'crop': 'barley', 'sown_day': -rng.randint(0, 29)}]
+        import money
+        pence = rng.randint(*MONEY_PENCE[cls])
+        coins = pence * money.currency(currency)['base_per_kg_barley'] * 4  # a penny buys about 4 kg of barley
+        if coins:
+            h['stock']['money'] = coins
+        if cls in ('comfortable', 'wealthy'):
+            h['stock']['cheese'] = h['stock'].get('cheese', 0) + rng.randint(2000, 8000)
+            h['stock']['salt_pork'] = h['stock'].get('salt_pork', 0) + rng.randint(3000, 12000)
+        fields = []
+        if farmer:
+            plan = materials.crop_plan(crop, 100)
+            per_100 = plan['harvest_g'] * materials.data()['materials'][crop]['food']['kcal_per_kg'] // 1000
+            area = -(-need * 30 * 13 // 10 * 100 // per_100 // 50) * 50
+            fields.append({'area_m2': area, 'crop': crop, 'sown_day': -rng.randint(0, 25)})
+        if rng.random() < 0.7:
+            fields.append({'area_m2': 100, 'crop': _pick(rng, GARDEN), 'sown_day': -rng.randint(0, 20)})
+        if fields:
+            cast['fields'][hid] = fields
         del h['members'], h['surname']
     people_n = len(cast['people'])
     cast['areas'] = {'village': {'forage_g': 0}, 'commons': {'forage_g': 0},
