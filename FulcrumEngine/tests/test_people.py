@@ -142,7 +142,8 @@ class GeneratedSettlementTests(unittest.TestCase):
         cast = settlement_gen.generate(5, 30)
         cast['conditions'] = {'harvest_percent': 0, 'trader': False}
         w = people.build(cast)
-        people.advance(w, 200 * DAY)
+        # 240 days: once herders took both meals (1 December 2026), the first famine deaths moved from day 199 to day 220.
+        people.advance(w, 240 * DAY)
         kinds = collections.Counter(n['kind'] for n in w['notices'])
         self.assertGreater(kinds['death'], 0)
         warned = {n['about']: n['at'] for n in w['notices'] if n['kind'] == 'death_warning'}
@@ -184,7 +185,8 @@ class DesperateMeasuresTests(unittest.TestCase):
         cast = settlement_gen.generate(5, 40)
         cast['conditions'] = {'harvest_percent': 0, 'trader': False}
         w = people.build(cast)
-        people.advance(w, 200 * DAY)
+        # 240 days: once herders took both meals (1 December 2026), the first famine deaths moved from day 199 to day 220.
+        people.advance(w, 240 * DAY)
         counts = w['decision_counts']
         self.assertGreater(counts.get('hired', 0) + counts.get('left', 0), 0)
         self.assertGreater(counts.get('came', 0), 0, 'some who left came back with food')
