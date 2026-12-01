@@ -1038,21 +1038,18 @@ farmland and animals and pay people to work them.
    herd's target and one farmhand's place, up to 7,500 m² in a village and
    20,000 m² in a town. It is a council proposal like any other, minuted.
 
-**Open question for the user: where the farm's produce goes.** As first written,
-the produce went into the steward's store, which only sells beyond 60 days of the
-whole settlement's food. A village farm adds about 2 days' worth a month, so it
-never sold anything. The treasury, which also pays community labourers, ran dry in
-about 25 days, and the workers left unpaid before the first harvest. Until the
-user decides, the profile uses Claude's interim choice (`produce: "sell"`):
+5. **The farm sells its produce and keeps its own purse** (user, 1 December 2026,
+   option A of three).
+   - The purse starts with 60 days of the farm's wages.
+   - The farm offers all its food at the weekly market. The steward's store takes the
+     usual harvest tithe from it, like any farm.
+   - Wages come from the purse, then the treasury.
+   - Once a month, takings above 90 days of wages go to the treasury.
 
-- the farm keeps its own purse, starting with 60 days of its wages;
-- it offers all its food at the weekly market, and the steward's store takes the
-  usual harvest tithe from it like any farm;
-- wages come from the purse, then the treasury;
-- once a month, takings above 90 days of wages go to the treasury.
-
-`produce: "store"`, with the farm's account set to `commons-store`, gives the first
-wording.
+   The alternative (`produce: "store"`, with the farm's account set to
+   `commons-store`) puts the produce into the steward's store, which only sells
+   beyond 60 days of the settlement's food. In tests, that left the treasury empty in
+   about 25 days, and the workers left unpaid before the first harvest.
 
 **What the profile does:**
 - **Building the world:** each household's home animals are raised to its
@@ -1098,6 +1095,7 @@ same settlement without `plots-1`; every run conserves every stock):
 | Hamlet, 20 households | 14.3% → 2.3% | 3 → 1 | 2 → 1 | 1 → 1 |
 | Town, 124 households | 4.2% → 2.2% | 8 → 5 | 5 → 5 | 16 → 16 |
 | Town, 124 households, 70% harvest | 18.0% → 8.3% | 48 → 13 | 47 → 17 | 16 → 16 |
+| Town, 318 households | 2.1% → 0.7% | 13 → 6 | 13 → 9 | 32 → 32 |
 
 - **What the plots produce** in the 124-household town in a year: 22.6 t of apples,
   1.6 t of honey and 2.4 t of butter (2 kg without the profile). Eggs rise from
@@ -1113,12 +1111,14 @@ same settlement without `plots-1`; every run conserves every stock):
     of barley, or 6.5 kg of wheat, against a 6 kg wage).
 
   The user's direction is to balance once the features are in (1 December 2026).
-- **Pies and cakes are still not baked,** although butter, apples and honey now
-  exist. The baker bakes pies only once the bread is at its target, and bread never
-  reaches it. Bread fell from 561 kg to 285 kg in the 124-household run, cause not
-  yet found.
-- A year takes about 1.8 times as long to simulate with the profile, because many
-  more people now do real work each hour.
+- **Pies and cakes are now baked in the 318-household town:** 530 kg of meat pie,
+  468 kg of apple pie and 320 kg of honey cake, against none without the profile.
+  In the 124-household town there are still none. Its baker bakes pies only once the
+  bread is at its target, and the bread never reaches it. Bread there fell from
+  561 kg to 285 kg with the profile, cause not yet found.
+- A year takes about 1.9 times as long to simulate with the profile (124
+  households: 55 s against 29 s), because many more people now do real work each
+  hour.
 
 **Known gaps:**
 - Trees and hives belong to the household record, not the building. A household

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "fulcrum-plots-1",
-  "status": "adopted by the user on 1 December 2026: a fixed sideline allowance by home (option A), chores by whoever is at home first and then workers (A), settlement farms paying money wages with the produce to the steward's store (A), and villages and towns starting with a farm the council can grow (A). All the amounts below are Claude's, for review, except the wages, which are labour-1's adopted wages.",
+  "status": "adopted by the user on 1 December 2026: a fixed sideline allowance by home (option A), chores by whoever is at home first and then workers (A), settlement farms paying money wages with the produce to the steward's store (A), and villages and towns starting with a farm the council can grow (A). Also adopted: the farm sells its produce and keeps its own purse (A). All the amounts below are Claude's, for review, except the wages, which are labour-1's adopted wages.",
   "note": "Opt-in rule profile plots-1 (a cast or campaign selects it with rules.plots = 'plots-1'). Without it nothing changes. Home sidelines are worked as chores, not as anyone's job. Trees and hives are fixtures of the home plot, recorded with the household; animals are ordinary counted stock.",
   "profiles": {
     "plots-1": {
@@ -52,7 +52,7 @@
       "settlement_farm": {
         "account": "settlement-farm",
         "produce": "sell",
-        "produce_note": "sell (Claude's interim choice, for the user): the farm sells its produce at the weekly market for the treasury, and the steward's store takes the harvest tithe from it like any farm. store (the first adopted wording): set account to commons-store and the produce goes into the steward's store, which only sells beyond 60 days of the settlement's food.",
+        "produce_note": "sell (adopted by the user on 1 December 2026, option A): the farm sells its produce at the weekly market for the treasury, and the steward's store takes the harvest tithe from it like any farm. store (the first adopted wording): set account to commons-store and the produce goes into the steward's store, which only sells beyond 60 days of the settlement's food.",
         "start": {
           "hamlet": null,
           "village": {"fields": [["wheat", 2500]], "animals": {"pig": 12}, "workers": {"farmhand": 2, "swineherd": 1}},
