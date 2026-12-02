@@ -85,7 +85,8 @@
      "oats": 4000,
      "pulses": 3000
     },
-    "note": "Option: the trader also buys grain a household holds beyond 60 days of its own food."
+    "note": "Option: the trader also buys grain a household holds beyond 60 days of its own food.",
+    "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Village grain, outside food limited\" (carriers buy village grain beyond 60 days of food for the city)"
    },
    "heirless_money_to": "treasury",
    "heirless_note": "The coin of a household that dies out with no kin goes to the treasury, which spends it on wages and repairs, instead of sitting unused in the steward's food store.",
