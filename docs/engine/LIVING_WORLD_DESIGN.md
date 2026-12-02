@@ -1097,6 +1097,24 @@ same settlement without `plots-1`; every run conserves every stock):
 | Town, 124 households, 70% harvest | 18.0% → 8.3% | 48 → 13 | 47 → 17 | 16 → 16 |
 | Town, 318 households | 2.1% → 0.7% | 13 → 6 | 13 → 9 | 32 → 32 |
 
+**Readiness checks** (2 December 2026: 80 households, seed 7, with `labour-1` and
+`cook-split-1`, as in the coordinator's checks; without → with `plots-1`):
+
+| Run | Deaths | Poor households: days short | Households over 10% of days short | Bad debts | Median money at the end (comfortable / modest / poor, farthings) |
+| --- | --- | --- | --- | --- | --- |
+| 1 year | 7 → 7 | 12.1% → 2.9% | 12 → 4 | 9 → 4 | 1,955 / 427 / 8 → 1,777 / 322 / 160 |
+| 3 years | 19 → 19 | 20.1% → 4.3% | 23 → 8 | 23 → 9 | 4 / 6 / 0 → 1,615 / 913 / 29 |
+| Famine (40% harvest, no trader, 1 year) | 244 → 7 | 49.5% → 52.0% | 82 → 77 | 0 → 0 | — |
+
+- **Over three years** the plots stop the slide the coordinator found: comfortable
+  and modest households keep their money instead of ending with almost none.
+- **In the famine** people are still hungry about as often, but almost nobody dies.
+  This is mostly the gardens. They use the existing vegetable figures (100 m² of
+  cabbage gives about 300 kg a month at play scale), and every home now has 100 to
+  600 m² of them, where before 70% of homes had 100 m². A 40% harvest is now
+  probably too gentle, which is a balancing question for the user.
+- No pies or cakes in the 80-household village; bread rises from 271 kg to 609 kg.
+
 - **What the plots produce** in the 124-household town in a year: 22.6 t of apples,
   1.6 t of honey and 2.4 t of butter (2 kg without the profile). Eggs rise from
   4.1 t to 5.8 t, and fresh meat from 15.9 t to 37.4 t.
