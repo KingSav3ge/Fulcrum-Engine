@@ -2,7 +2,7 @@
 
 Usage: python -B tools/stress_people.py [--households 120] [--days 365 | --years 3] [--seed 7]
        [--harvest 100] [--no-trader] [--stores-days 0] [--labour labour-1]
-       [--cooking cook-split-1] [--economy trade-1]
+       [--cooking cook-split-1] [--economy trade-1] [--plots plots-1] [--feasts feast-1]
 Reports population, deaths and causes, hunger, relief given, community building
 condition and projects, saved size, margin above survival, and run time, and a
 year-by-year money report: coin held by each wealth class, the treasury and the
@@ -21,13 +21,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'FulcrumEngine' / 'runtime'))
 import cooking as cooking_mod  # noqa: E402
+import plots as plots_mod  # noqa: E402
+import feasts as feasts_mod  # noqa: E402
 import materials  # noqa: E402
 import people  # noqa: E402
 import settlement_gen  # noqa: E402
 
 
-def run(households, days, seed, harvest, trader, stores_days, labour=None, cooking=None, economy=None):
-    cast = settlement_gen.generate(seed, households)
+def run(households, days, seed, harvest, trader, stores_days, labour=None, cooking=None, economy=None, plot_rules=None, feasts=None, *, cast=None,
+        make_world=None, step=None):
+    """make_world(cast) and step(w) let other tools run the same checks on a settlement in its region."""
+    cast = cast or settlement_gen.generate(seed, households)
     cast['conditions'] = {'harvest_percent': harvest, 'trader': trader}
     if labour:
         cast['rules'] = {'labour': labour}
@@ -35,16 +39,23 @@ def run(households, days, seed, harvest, trader, stores_days, labour=None, cooki
         cast['rules'] = {**cast.get('rules', {}), 'cooking': cooking}
     if economy:
         cast['rules'] = {**cast.get('rules', {}), 'economy': economy}
+    if plot_rules:
+        cast['rules'] = {**cast.get('rules', {}), 'plots': plot_rules}
+    if feasts:
+        cast['rules'] = {**cast.get('rules', {}), 'feasts': feasts}
     if stores_days is not None:
         for h in cast['households'].values():
             h['stock']['barley'] = h['stock']['barley'] * stores_days // 45
-    w = people.build(cast)
+    w = make_world(cast) if make_world else people.build(cast)
     start = time.time()
     under5 = collections.Counter()
     years = [money_snapshot(w)]
     year_short = collections.Counter()
     for day in range(days):
-        people.advance(w, 86400)
+        if step:
+            step(w)
+        else:
+            people.advance(w, 86400)
         for h in w['households']:
             if people.living(w, h):
                 short = people.food_days_x10(w, h) < 50
@@ -78,7 +89,24 @@ def run(households, days, seed, harvest, trader, stores_days, labour=None, cooki
             'cooking_profile': cooking_mod.profile(w)[0],
             'cooked_kg': {k: v // 1000 for k, v in sorted(w.get('cooked', {}).items())},
             'uncooked_meals': w.get('uncooked_meals', 0),
-            'baked_kg': {k: w['production'].get(k, 0) // 1000 for k in ('bread', 'meat_pie', 'apple_pie', 'honey_cake')}}
+            'baked_kg': {k: w['production'].get(k, 0) // 1000 for k in ('bread', 'meat_pie', 'apple_pie', 'honey_cake')},
+            'plots': plots_mod.summary(w),
+            'produced_kg': {k: w['ledger']['produced'].get(k, 0) // 1000 for k in ('apples', 'honey', 'butter', 'eggs', 'cheese', 'fresh_meat')},
+            'spoiled_kg': {k: w['spoiled'].get(k, 0) // 1000 for k in ('meat_pie', 'apple_pie', 'honey_cake')},
+            'feasts': _feasts(w)}
+
+
+def _feasts(w):
+    """Orders, deliveries and refunds under a feasts profile, and why households could not order."""
+    if 'feasts' not in w:
+        return {'profile': feasts_mod.profile(w)[0]}
+    s = w['feasts']['stats']
+    return {'profile': feasts_mod.profile(w)[0], 'feasts_held': s['feasts_held'], 'orders': s['orders'],
+            'ordered_kg': {k: v // 1000 for k, v in sorted(s['ordered_g'].items())},
+            'delivered_kg': {k: v // 1000 for k, v in sorted(s['delivered_g'].items())},
+            'refunds': s['refunds'], 'paid_coins': s['paid_coins'], 'refunded_coins': s['refunded_coins'],
+            'refunded_in_kind_coins': s.get('refunded_in_kind_coins', 0), 'unrefunded_coins': s.get('unrefunded_coins', 0),
+            'not_ordered': dict(sorted(s['not_ordered'].items(), key=lambda kv: -kv[1]))}
 
 
 def money_snapshot(w, previous=None, year_short=None, day=0):
@@ -148,7 +176,9 @@ if __name__ == '__main__':
     a.add_argument('--cooking', help='opt-in cooking rule profile from data/cooking.json, for example cook-split-1')
     a.add_argument('--labour', help='opt-in labour rule profile, for example labour-1')
     a.add_argument('--economy', help='opt-in trade rule profile from data/economy.json, for example trade-1')
+    a.add_argument('--plots', help='opt-in home plots and settlement farm profile, for example plots-1')
+    a.add_argument('--feasts', help='opt-in feasts rule profile from data/feasts.json, for example feast-1 (needs --cooking)')
     args = a.parse_args()
     days = 365 * args.years if args.years else args.days
     print(json.dumps(run(args.households, days, args.seed, args.harvest, not args.no_trader, args.stores_days,
-                         args.labour, args.cooking, args.economy), indent=1))
+                         args.labour, args.cooking, args.economy, args.plots, args.feasts), indent=1))

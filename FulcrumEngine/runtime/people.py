@@ -7,6 +7,7 @@ published rule. Health follows the adopted hunger and starvation steps, with
 warnings first. All stock is conserved; every decision is recorded with its reason.
 The engine decides; nothing here is chosen by AI or by chance.
 """
+import contextlib
 import copy
 import json
 from functools import lru_cache
@@ -24,6 +25,8 @@ import logs
 import materials
 import production
 import cooking
+import plots
+import feasts
 
 DATA = Path(__file__).resolve().parents[1] / 'data'
 SCHEMA = 'fulcrum-people-1'
@@ -47,6 +50,7 @@ def jobs():
 def build(cast=None):
     """A fresh life state from a cast (default: Greywater Reach)."""
     cast = copy.deepcopy(cast or _json('greywater_cast.json'))
+    plots.prepare_cast(cast)
     w = {'schema': SCHEMA, 'cast': cast['id'], 'seconds': 0, 'households': {}, 'stocks': {}, 'people': {},
          'decision_counts': {}, 'spoiled': {},
          'kin': {}, 'affinity': {}, 'decisions': [], 'notices': [], 'transfers': [],
@@ -70,6 +74,8 @@ def build(cast=None):
                 'tend_needed': plan['labour_seconds']['tend'], 'tended': plan['labour_seconds']['tend'] * fraction // 100,
                 'harvest_needed': plan['labour_seconds']['harvest'], 'harvest_worked': 0,
                 'sow_needed': plan['labour_seconds']['sow'], 'sow_worked': 0}
+            if f.get('plot'):
+                w['fields'][f'{hid}:field{n + 1}']['plot'] = True  # a home-plot garden bed (plots-1)
     w['stocks']['trader'] = {}
     w['stocks']['commons-store'] = {}  # the tithe store the steward keeps (relief-1)
     w['credit'] = {}                   # household -> {'owed' (coins), 'visits_unpaid', 'bad'}
@@ -90,6 +96,7 @@ def build(cast=None):
     governance.build(w)
     labour.build(w, cast)
     economy.validate_rules(w)
+    plots.build(w, cast)
     logs.build(w)
     community.build(w)
     for hid, seeds in cast.get('seed_stock', {}).items():
@@ -111,6 +118,7 @@ def build(cast=None):
     for a, b, value in cast['affinity']:
         w['affinity'][a][b] = w['affinity'][b][a] = value
     cooking.build(w)
+    feasts.build(w)
     for stock in w['stocks'].values():
         for material, q in stock.items():
             w['ledger']['opening'][material] = w['ledger']['opening'].get(material, 0) + q
@@ -180,11 +188,33 @@ def _consume(w, source, material, quantity):
     w['ledger']['consumed'][material] = w['ledger']['consumed'].get(material, 0) + quantity
 
 
+def land_take(w, material, grams, whole=False):
+    """What the land lets a gatherer take. Without a region (every profile before region-settle-1) the land
+    is unlimited, as before. In a region, only what is left within reach today can be taken, and what is
+    taken is recorded so the region's own stocks are drawn down (region_settlement.py). With whole=True it
+    is all or nothing."""
+    land = w.get('land')
+    if not land or material not in land['left']:
+        return grams
+    got = min(grams, land['left'][material])
+    if whole and got < grams:
+        got = 0
+    if got < grams:
+        land['short'][material] = land['short'].get(material, 0) + 1
+    land['left'][material] -= got
+    land['taken'][material] = land['taken'].get(material, 0) + got
+    return got
+
+
 def living(w, household):
+    if household not in w['households']:
+        return []  # an account that is not a household (the settlement farm's commons store)
     return [p for p in w['households'][household]['members'] if w['people'][p]['alive']]
 
 
 def daily_need(w, household):
+    if household not in w['households']:
+        return 0
     eaters = labour.diners(w, household) if w.get('labour') else living(w, household)
     return sum(materials.daily_need(w['people'][p]['need']) for p in eaters)
 
@@ -235,7 +265,7 @@ def _meal(w, household):
         groups = [list(range(len(needs)))]
     hour = (w['seconds'] // HOUR) % 24
     value_percent, cook = cooking.plan(w, household, present, hour)
-    meal = materials.serve_meal_in_order(w['stocks'][household], needs, groups, value_percent=value_percent)
+    meal = materials.serve_meal_in_order(feasts.meal_stock(w, household), needs, groups, value_percent=value_percent)
     for material, grams in meal['consumed'].items():
         _consume(w, household, material, grams)
         groups = w['households'][household].setdefault('groups_today', [])
@@ -247,16 +277,18 @@ def _meal(w, household):
         w['people'][person]['today_kcal'] += got
 
 
-def _work(w, person, hour, routine):
+def _work(w, person, hour, routine, summary=False):
     p = w['people'][person]
     job = jobs()['jobs'][p['job']]
     home = w['households'][p['household']]['home']
-    if p.get('cooking_at') == w['seconds']:
+    if not summary and p.get('cooking_at') == w['seconds']:
         p['location'] = home  # cooking the household's meal this hour
         return
     if cooking.fuel_hour(w, person, hour):
         return
     if community.hour(w, person, hour):
+        return
+    if plots.chore_hour(w, person, hour):
         return
     foraging_day = w['households'][p['household']].get('forage_today') and p['need'] in ('adult', 'adult_heavy')
     working = (_in_hours(hour, job['hours']) or (foraging_day and _in_hours(hour, [7, 13]))) and p['health'] in ('well',)
@@ -266,6 +298,8 @@ def _work(w, person, hour, routine):
     if p.get('repairing', 0) > 0 and _in_hours(hour, [8, 17]):
         p['repairing'] = max(0, p['repairing'] - HOUR)
         p['location'] = home
+        return
+    if plots.farm_hour(w, person, hour):
         return
     if labour.profile(w) and labour.work_hour(w, person, hour):
         return
@@ -285,7 +319,9 @@ def _work(w, person, hour, routine):
                 if grams:
                     _move(w, 'area:woods', employer, 'forage', grams, f'{p["name"]} forages for an employer')
             else:
-                _produce(w, employer, spec['output'], abilities.effective(w, person, 'work', etype, materials.gather_yield(etype, HOUR)))
+                grams = land_take(w, spec['output'], abilities.effective(w, person, 'work', etype, materials.gather_yield(etype, HOUR)))
+                if grams:
+                    _produce(w, employer, spec['output'], grams)
         return
     work = 'forage' if foraging_day else job['work']
     if not foraging_day and _special_work(w, person, hour, job):
@@ -308,6 +344,9 @@ def _work(w, person, hour, routine):
     if work is None:
         p['location'] = job['workplace'] if job['workplace'] != 'home' else home
         return
+    if (work != 'forage' and work in materials.data()['gathering']
+            and _felled_enough(w, p['household'], materials.data()['gathering'][work]['output'])):
+        work = 'forage'  # need-based felling: enough cut for the household and the buyer
     if labour.profile(w) and work == 'forage' and job['work'] != 'forage' and not foraging_day:
         labour.note_idle(w, person)  # their own trade had nothing for them this hour
     spec = materials.data()['gathering'][work]
@@ -325,7 +364,9 @@ def _work(w, person, hour, routine):
         if grams:
             _move(w, 'area:' + area, p['household'], 'forage', grams, f'{p["name"]} forages')
     elif grams:
-        _produce(w, p['household'], spec['output'], grams)
+        grams = land_take(w, spec['output'], grams)
+        if grams:
+            _produce(w, p['household'], spec['output'], grams)
     production.wear(w, p['household'], spec['tools'], HOUR)
 
 
@@ -371,11 +412,25 @@ def _ripen(w):
             f['state'] = 'ripe'
 
 
-def _farm(w, person, seconds, household=None):
+def fields_of(w, household):
+    """The keys of a household's fields, in the order of w['fields'] (fields are only ever added, never moved
+    between households, so the index is rebuilt only when one is added; it is dropped at each validate)."""
+    cache = w.get('_fields_by')
+    if cache is None or cache[0] != len(w['fields']):
+        index = {}
+        for k, f in w['fields'].items():
+            index.setdefault(f['household'], []).append(k)
+        cache = w['_fields_by'] = (len(w['fields']), index)
+    return cache[1].get(household, [])
+
+
+def _farm(w, person, seconds, household=None, plot_only=False):
     """An hour of field work: harvest ripe crops first, then tend, then sow. False if there is none."""
     p = w['people'][person]
     household = household or p['household']
-    mine = [k for k, f in w['fields'].items() if f['household'] == household]
+    mine = fields_of(w, household)
+    if plot_only:
+        mine = [k for k in mine if w['fields'][k].get('plot')]
     if not any(w['fields'][k]['state'] != 'growing' or w['fields'][k]['tended'] < w['fields'][k]['tend_needed'] for k in mine):
         return False
     seconds = abilities.effective(w, person, 'work', 'farm', seconds, seconds)
@@ -391,8 +446,13 @@ def _farm(w, person, seconds, household=None):
             care = max(25, min(100, f['tended'] * 100 // f['tend_needed']))
             crop = plan['harvest_g'] * care // 100 * w['conditions']['harvest_percent'] // 100
             _produce(w, household, plan['food'], crop)
+            straw = w.get('straw_thatch')
+            if straw and f['crop'] in straw['crops'] and crop:
+                _produce(w, household, 'thatch', crop * straw['g_per_kg_grain'] // 1000)
+                _record(w, person, f'kept the straw as thatch', f'straw rule (user, 2 December 2026): '
+                        f'{straw["g_per_kg_grain"]} g of straw per kg of grain', field=ripe[0], kind='straw_kept')
             tithe = crop * w['governance']['tithe_percent'] // 100
-            if tithe:
+            if tithe and household != 'commons-store':
                 _move(w, household, 'commons-store', plan['food'], tithe, 'harvest tithe to the commons store')
             production.set_aside_seed(w, household, ripe[0], plan, person)
             production.wear(w, household, ['sickle'], seconds)
@@ -458,17 +518,56 @@ def _buy_food(w, household, seller, want_kcal, *, prefer_groups=None, why='bough
     return bought
 
 
+def _wood_price_percent(w, material, percent):
+    """Moving prices (user, 2 December 2026; region-settle-2): the usual price for the first tonnes a settlement
+    sells in 30 days, then less for each further tonne. Unchanged without the rule."""
+    rule = w.get('wood_trade')
+    if not rule or material not in rule['materials']:
+        return percent
+    day = w['seconds'] // DAY
+    if day - rule['since_day'] >= 30:
+        rule['sold'], rule['since_day'] = {}, day
+    usual = rule['usual_g_per_month'] * w.get('trader_scale', 1)
+    extra_t = max(0, rule['sold'].get(material, 0) - usual) // 1_000_000
+    return percent * max(rule['floor_percent'], 100 - rule['price_drop_percent_per_t'] * extra_t) // 100
+
+
+def _wood_sold(w, material, grams):
+    rule = w.get('wood_trade')
+    if rule and material in rule['materials']:
+        rule['sold'][material] = rule['sold'].get(material, 0) + grams
+
+
+def _felled_enough(w, household, material):
+    """Need-based felling (user, 2 December 2026; region-settle-2): the household already holds what it keeps
+    plus one visit's order from the buyer."""
+    rule = w.get('wood_trade')
+    if not rule or not rule.get('fell_to_need') or material not in rule['materials']:
+        return False
+    t = materials.data()['trader']
+    return w['stocks'][household].get(material, 0) >= t['keep_g'].get(material, 0) + t['buys_up_to_g'].get(material, 0)
+
+
 def _trader(w):
     """The travelling trader buys surplus goods and sells food, for money, at the published prices."""
     spec = materials.data()['trader']
     scale = w.get('trader_scale', 1)  # a larger settlement draws a proportionally larger market
-    for food, grams in spec['brings_g'].items():
-        _produce(w, 'trader', food, grams * scale)
-    _produce(w, 'trader', 'money', spec['purse_coins'] * scale)
-    for item, n in spec.get('brings_items', {}).items():
-        _produce(w, 'trader', item, n * scale)
-    for seed, grams in spec.get('brings_seed_g', {}).items():
-        _produce(w, 'trader', seed, grams * scale)
+    incoming = w.pop('carrier_in', None)  # carrier-1 (R4, provisional): a region's carrier brings what it holds
+    if incoming is not None:
+        for material, q in sorted(incoming.items()):
+            if q:
+                _produce(w, 'trader', material, q)
+    else:
+        for food, grams in spec['brings_g'].items():
+            _produce(w, 'trader', food, grams * scale)
+        _produce(w, 'trader', 'money', spec['purse_coins'] * scale)
+        for item, n in spec.get('brings_items', {}).items():
+            _produce(w, 'trader', item, n * scale)
+        for seed, grams in spec.get('brings_seed_g', {}).items():
+            _produce(w, 'trader', seed, grams * scale)
+    for food, grams in feasts.trader_brings(w).items():
+        _produce(w, 'trader', food, grams * scale)  # feasts profiles only
+    feasts.at_trader(w)
     # Finite demand each visit; trade-1 adds worked and animal goods (and optionally grain).
     keep, wants = economy.trader_terms(w, spec['keep_g'], spec['buys_up_to_g'], scale)
     grain = economy.grain_terms(w, scale)
@@ -493,12 +592,14 @@ def _trader(w):
             if surplus <= 0:
                 continue
             percent = spec['buys_at_percent'] if material in spec['keep_g'] else economy.buys_at_percent(w, spec['buys_at_percent'])
+            percent = _wood_price_percent(w, material, percent)
             pay = _price(w, material, surplus) * percent // 100
             pay = min(pay, w['stocks']['trader'].get('money', 0))
             if pay <= 0:
                 continue
             _move(w, household, 'trader', material, surplus, 'sold to the trader')
             _pay(w, 'trader', household, pay, 'sold to the trader')
+            _wood_sold(w, material, surplus)
             wants[material] -= surplus
             earned += pay
         _repay_credit(w, household)
@@ -513,6 +614,16 @@ def _trader(w):
             _record(w, head, f'sold goods to the trader for {_display_money(w, earned)}',
                     'trade rule: surplus above what the household keeps, at 80% of the published price', kind='sold')
         _credit(w, household)
+    for account in plots.market_accounts(w):  # after the households: the settlement farm sells its surplus (plots-1)
+        for material in spec['keep_g']:
+            surplus = min(w['stocks'][account].get(material, 0), wants.get(material, 0))
+            percent = _wood_price_percent(w, material, spec['buys_at_percent'])
+            pay = min(_price(w, material, surplus) * percent // 100, w['stocks']['trader'].get('money', 0)) if surplus > 0 else 0
+            if pay > 0:
+                _move(w, account, 'trader', material, surplus, 'sold to the trader')
+                _pay(w, 'trader', account, pay, 'sold to the trader')
+                _wood_sold(w, material, surplus)
+                wants[material] -= surplus
     for household, debt in w['credit'].items():
         if debt['owed'] and not debt['bad']:
             debt['visits_unpaid'] += 1
@@ -522,9 +633,13 @@ def _trader(w):
                         'credit-1: unpaid after 8 visits; the trader refuses further dealings and tells the steward', kind='defaulted')
                 _notice(w, household, 'bad_debt', f'{w["households"][household]["name"]} have defaulted on their debt to the trader.')
     community.buy_from_trader(w)
+    out = {}
     for material, q in list(w['stocks']['trader'].items()):
         if q:
             _consume(w, 'trader', material, q)  # the trader leaves with goods, money and unsold food
+            out[material] = q
+    if incoming is not None:
+        w['carrier_out'] = out
 
 
 def _buy_tools_and_seed(w, household):
@@ -675,12 +790,20 @@ def _market(w):
         _move(w, 'commons-store', stall, material, grams, 'commons surplus brought to market')
         offered.setdefault(material, []).append(['commons-store', grams])
         surplus -= materials.kcal(material, grams)
+    for account in plots.market_accounts(w):  # the settlement farm sells its produce for the treasury (plots-1)
+        for material in sorted(materials.foods(w['stocks'][account])):
+            grams = w['stocks'][account][material]
+            _move(w, account, stall, material, grams, 'settlement farm produce brought to market')
+            offered.setdefault(material, []).append([account, grams])
     for s in sellers:
         surplus = food_kcal(w, s) - 40 * daily_need(w, s)
-        for material in sorted(materials.foods(w['stocks'][s]), key=lambda m: -w['stocks'][s][m]):
+        stock = feasts.meal_stock(w, s)  # feasts profiles: the baker's held ingredients stay in the bakehouse
+        for material in sorted(materials.foods(stock), key=lambda m: -stock[m]):
             if surplus <= 0:
                 break
-            grams = min(w['stocks'][s][material], materials.grams_for_kcal(material, surplus))
+            grams = min(stock[material], materials.grams_for_kcal(material, surplus))
+            if grams <= 0:
+                continue
             _move(w, s, stall, material, grams, 'brought to market')
             offered.setdefault(material, []).append([s, grams])
             surplus -= materials.kcal(material, grams)
@@ -714,7 +837,8 @@ def _market(w):
                 takings = min(_price(w, material, part), w['stocks'][stall].get('money', 0))
                 toll = governance.toll(w, takings)
                 _pay(w, stall, 'treasury', toll, 'market toll')
-                _pay(w, stall, 'treasury' if row[0] == 'commons-store' else row[0], takings - toll, 'sold at market')
+                _pay(w, stall, 'treasury' if row[0] == 'commons-store' or row[0] in plots.market_accounts(w) else row[0],
+                     takings - toll, 'sold at market')
         if got:
             _record(w, living(w, b)[0], 'bought food at market',
                     'market rule: ' + ('short of food' if short else 'wants more than one kind of food'), kind='bought')
@@ -877,8 +1001,8 @@ def _morning(w):
         h['desperate'] = False
         h.pop('hired_by', None)
         has_farmer = any(jobs()['jobs'][w['people'][p]['job']]['work'] == 'farm' for p in living(w, household))
-        h['harvest_today'] = (not has_farmer and any(f['household'] == household and f['state'] == 'ripe'
-                                                    for f in w['fields'].values()))
+        h['harvest_today'] = (not has_farmer and any(w['fields'][k]['state'] == 'ripe'
+                                                    for k in fields_of(w, household)))
         if not h['auto'] or not living(w, household):
             continue
         days = food_days_x10(w, household)
@@ -956,7 +1080,7 @@ def _regrow(w):
 def _spoil_and_diet(w):
     """Food spoils by shelf life; a household that ate only one food group has a monotonous day."""
     leaky = production.data()['upkeep']['leaky_below']
-    for account in [h for h in w['households']] + ['commons-store']:
+    for account in [h for h in w['households']] + ['commons-store'] + [a for a in plots.farm_accounts(w) if a != 'commons-store']:
         times = 2 if account in w['households'] and production.home_condition(w, account) < leaky else 1
         for _ in range(times):  # a leaking home spoils food twice as fast
             for material, grams in materials.spoilage(w['stocks'][account]).items():
@@ -974,6 +1098,7 @@ def _day_end(w):
     production.upkeep_day(w)
     if labour.profile(w):
         labour.day_end(w)
+    plots.day_end(w)
     s = materials.data()['starvation']
     weak_after = materials.data()['hunger']['weak_after_days']
     for person, p in w['people'].items():
@@ -1019,6 +1144,7 @@ def _hour(w):
     if hour == 2:
         _night_theft(w)
     if hour == 5:
+        plots.day(w)
         animals.day(w)
         demography.day(w)
         abilities.day(w)
@@ -1030,6 +1156,7 @@ def _hour(w):
         _morning(w)
         if labour.profile(w):
             labour.morning(w)
+        plots.morning(w)
         community.morning(w)
     spec = materials.data()['trader']
     if (hour == 10 and (w['seconds'] // DAY) % 7 == 3
@@ -1037,6 +1164,7 @@ def _hour(w):
         _market(w)
     if hour == 11:
         cooking.treats(w)
+    feasts.hour(w, hour)
     if (w['conditions']['trader'] and hour == spec['arrives_hour']
             and (w['seconds'] // DAY) % spec['every_days'] == spec['every_days'] - 1):
         _trader(w)
@@ -1045,15 +1173,73 @@ def _hour(w):
     for household, h in w['households'].items():
         if h['auto'] and hour in routine['meals']:
             _meal(w, household)
+    summary = w.get('detail') == 'daily_summary'
     for person, p in w['people'].items():
         if p['alive'] and not p['player'] and person not in w['away'] and w['households'][p['household']]['auto']:
             if _in_hours(hour, routine['sleep']):
                 p['location'] = w['households'][p['household']]['home']
-            else:
+            elif not summary:
                 _work(w, person, hour, routine)
+            else:
+                for anchor, hours in _summary_blocks(p, routine):
+                    if anchor == hour:
+                        _work_block(w, person, hour, routine, hours)
     w['seconds'] += HOUR
     if w['seconds'] % DAY == 0:
         _day_end(w)
+
+
+# ---------------------------------------------------------------- daily summary (detail by distance, PROVISIONAL)
+# A settlement far from the player (region_settlement.json 'detail') lives each person's waking day in two blocks
+# instead of hour by hour: the working hours at one go, then the rest of the waking day. The same rules run, with
+# an hour standing for the block's length, and every stock is still counted; only the order within a day blurs.
+
+_SPAN_MODULES = (abilities, animals, community, construction, cooking, labour, plots, production)
+
+
+@contextlib.contextmanager
+def _span(hours):
+    """Within this block, every work rule's hour stands for `hours` hours."""
+    saved = [(m, m.HOUR) for m in _SPAN_MODULES]
+    old = globals()['HOUR']
+    try:
+        for m, _ in saved:
+            m.HOUR = hours * HOUR
+        globals()['HOUR'] = hours * HOUR
+        yield
+    finally:
+        globals()['HOUR'] = old
+        for m, h in saved:
+            m.HOUR = h
+
+
+def _summary_blocks(p, routine):
+    """[(hour, hours)]: the working block (at the anchor hour, if within the job's hours) and the rest of the day."""
+    spec = jobs()['daily_summary']
+    wake, sleep = routine['sleep'][1], routine['sleep'][0]
+    awake = sleep - wake
+    job = jobs()['jobs'][p['job']]['hours']
+    if not job:
+        return [(spec['anchor_hour'], awake)]
+    start, end = max(job[0], wake), min(job[1], sleep)
+    if end <= start:
+        return [(spec['anchor_hour'], awake)]
+    anchor = spec['anchor_hour'] if start <= spec['anchor_hour'] < end else start
+    rest = awake - (end - start)
+    blocks = [(anchor, end - start)]
+    if rest > 0:
+        blocks.append((end if end < sleep else wake, rest))
+    return blocks
+
+
+def _work_block(w, person, hour, routine, hours):
+    """A block of `hours` hours of work: a planned hour of fuel gathering first, then the rest at one go."""
+    if hours > 1 and w['people'][person].get('fuel_hours', 0) > 0:
+        with _span(1):
+            if cooking.fuel_hour(w, person, hour):
+                hours -= 1
+    with _span(hours):
+        _work(w, person, hour, routine, summary=True)
 
 
 def advance(w, seconds):
@@ -1070,7 +1256,9 @@ def advance(w, seconds):
 def validate(w):
     assert w['schema'] == SCHEMA
     w.pop('_holders', None)  # a per-hour lookup index, not world state
+    w.pop('_fields_by', None)  # an index of fields by household, not world state
     animals.validate(w)
+    plots.validate(w)
     logs.validate(w)
     totals = {}
     for account, stock in w['stocks'].items():
@@ -1089,3 +1277,4 @@ def validate(w):
             assert person in w['kin'][other]
         assert all(-100 <= v <= 100 for v in w['affinity'][person].values())
     abilities.validate(w)
+    feasts.validate_world(w)

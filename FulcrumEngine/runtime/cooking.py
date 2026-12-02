@@ -205,15 +205,19 @@ def fuel_hour(w, person, hour):
         return False
     p['fuel_hours'] -= HOUR
     p['location'] = 'woods'
-    _p()._produce(w, p['household'], data()['fuel']['material'], materials.gather_yield('gather_fuel', HOUR))
+    grams = _p().land_take(w, data()['fuel']['material'], materials.gather_yield('gather_fuel', HOUR))
+    if grams:
+        _p()._produce(w, p['household'], data()['fuel']['material'], grams)
     return True
 
 
 # ---------------------------------------------------------------- treats
 
 def treats(w):
-    """Comfortable and wealthy households buy a pie or cake each week from whoever has one spare."""
-    if not enabled(w):
+    """Comfortable and wealthy households buy a pie or cake each week from whoever has one spare.
+    Under a feasts ordering profile (feasts.py), orders to the baker replace this."""
+    import feasts
+    if not enabled(w) or feasts.orders_on(w):
         return
     import production
     P = _p()

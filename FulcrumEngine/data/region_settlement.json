@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "status": "R3 (2 December 2026, PROVISIONAL): a settlement placed in its region. Built overnight on the user's instruction to keep staging work; every number here is Claude's, for review, and the harvest rule growth_index (fully, 40% to 140%) was adopted by the user on 2 December 2026.",
+  "profiles": {
+    "region-settle-1": {
+      "label": "a settlement in its region: its gathering draws on the region's land and stocks within reach, and the region's weather sets its harvests",
+      "harvest_rule": "growth_index",
+      "harvest_rule_options": {
+        "growth_index": "each harvest is scaled by the region's growth so far this year against an ordinary year (40% to 140%); early in the year, last year's figure",
+        "softened": "as growth_index, but held between softened_range percent",
+        "fixed": "harvests ignore the weather; the scenario's harvest_percent alone, as before"
+      },
+      "softened_range": [70, 120]
+    },
+    "region-settle-2": {
+      "label": "region-settle-1, with the user's rules of 2 December 2026 (7:20 AM Halifax): straw from the grain harvest is thatch; wood prices fall as more is sold; wood is felled only to need; people move between settlements",
+      "harvest_rule": "growth_index",
+      "harvest_rule_options": {
+        "growth_index": "as region-settle-1 (adopted by the user, 2 December 2026)"
+      },
+      "softened_range": [70, 120],
+      "straw_thatch": {
+        "adopted": "user, 2 December 2026: \"Straw from the harvest is thatch\"",
+        "crops": ["barley", "wheat", "rye", "oats"],
+        "g_per_kg_grain": 1000,
+        "note": "Claude's number, for review: about a kilogram of usable straw for each kilogram of grain threshed (real cereals give one to one and a half times the grain's weight in straw). It goes to the household that harvested, as thatch."
+      },
+      "wood_trade": {
+        "adopted": "user, 2 December 2026: \"Moving prices and need-based felling\"",
+        "materials": ["timber", "wattle", "thatch"],
+        "usual_g_per_month": 1000000,
+        "price_drop_percent_per_t": 10,
+        "floor_percent": 20,
+        "fell_to_need": true,
+        "note": "Claude's numbers, for review. Moving prices: the trader pays its usual price for the first tonne (times the settlement's market size) of each material a settlement sells in 30 days, then 10% less for each further whole tonne, never below 20% of the usual price. Need-based felling: a woodcutter, hurdler or thatcher stops cutting once the household holds what it keeps for itself plus one visit's order from the buyer (trader keep_g plus buys_up_to_g), and gathers food instead."
+      },
+      "migration": {
+        "adopted": "user, 2 December 2026: \"Both\" (young adults move for marriage and work, and hungry households move to where there is food or work)",
+        "day_walk_km": 30,
+        "hungry": {"short_below_food_days": 5, "short_days": 30},
+        "young": {"ages": [16, 25], "odds_permille_per_year": 50},
+        "destination": {"max_short_permille": 100},
+        "young_portion": {"food_days": 30, "money_share_permille": 250},
+        "note": "Claude's numbers, for review. Hungry: a household with under 5 days of food on 30 days running moves, with its food, coin, seed and tools, to the nearest settlement within a day's walk (30 km in a straight line) that has spare land or work: under 10% of its households short of food today and fewer people than the land within its reach feeds. Its animals and anything else pass to kin, as when a household dies out; its home falls vacant and its fields lie unworked. Young: each unmarried person aged 16 to 25 in a household of two or more has a 1 in 20 chance on their birthday of leaving for marriage or service, to a settlement with work within a day's walk, larger places drawing more (one draw for whether, one for where). They take a wedding portion (30 days of their own food and a quarter of the household's coin) and join the household there with the most food per head. Officers, servants, farm workers, players and anyone away stay. Whole-duchy runs split over several processes have no migration (it joins settlements every day)."
+      }
+    }
+  },
+  "detail": {
+    "status": "Detail by distance (C1.5): daily summary when far away, adopted by the user on 2 December 2026. The 10 km is Claude's number, for review.",
+    "rule": "daily_summary",
+    "rule_options": {
+      "full": "every settlement runs hour by hour, wherever the player is",
+      "daily_summary": "settlements further than full_detail_within_km from the player live each person's day in two blocks (work, then the rest of the waking day) by the same rules, with every stock counted"
+    },
+    "full_detail_within_km": 10
+  },
+  "land_draws": {
+    "note": "Materials people take from the land, and where each comes from within the settlement's reach (reach_km in region.json 'support', 'sites'). Stocks are drawn nearest cell first. A yearly allowance renews at the start of each year from the land within reach, scaled by last year's growth.",
+    "timber": {"stock": "timber_g"},
+    "wattle": {"stock": "timber_g"},
+    "bark": {"stock": "timber_g"},
+    "brush": {"stock": "deadwood_g"},
+    "stone": {"deposit": "stone"},
+    "thatch": {"yearly_g_per_m2": {"marsh": 600}},
+    "hay": {"yearly_g_per_m2": {"pasture": 300, "heath_moor": 40}}
+  },
+  "land_draws_note": "Claude's numbers, for review: reed for thatch about 600 g a square metre of fen a year; hay about 300 g a square metre of pasture a year (half a meadow's crop, the rest grazed) and 40 g on heath.",
+  "forage_areas": {
+    "note": "The settlement's gathering grounds take their wild food from the region's land within reach, each from its kinds of land: what is offered this month (region.json 'renewables', 'wild_food'), times the share people gather (wild_food_gathered_permille in 'support'). Unchanged areas (village, commons) keep none.",
+    "woods": ["woodland", "heath_moor"],
+    "reedbed": ["marsh", "water"],
+    "fields": ["arable", "pasture"]
+  },
+  "grazing_land": {
+    "note": "Common pasture is limited to the grazing within reach: pasture, and heath and moor at the share given.",
+    "pasture_permille": 1000,
+    "heath_moor_permille": 500
+  }
+}

@@ -1,0 +1,94 @@
+"""Roads between a region's settlements (stage R4, 2 December 2026, PROVISIONAL).
+
+Each settlement is joined to its nearest settlement of a larger level (a hamlet to
+the nearest village or town, a village to the nearest town), and the towns and the
+city site to each other, in the order of the founding plan. Each road follows the
+least effort over the land, as the animal trails do (region_trails costs), and keeps
+to cells already crossed by trails where it can, since those are cheaper to follow.
+A road records its cells, its length in km and how long it takes on foot. Which
+places are joined, and the walking speeds, are Claude's choices, for review.
+Numbers: data/region.json, section "roads". Deterministic.
+"""
+import math
+
+import region
+import region_support as S
+import region_trails
+
+
+def spec():
+    return region.data()['roads']
+
+
+def _rank(level):
+    names = ['hamlet', 'small village', 'large village', 'town', 'city site', 'city']
+    return names.index(level)
+
+
+def plan_links(settlements):
+    """Which settlements a road joins: (a id, b id) pairs, each once."""
+    by_id = {s['id']: s for s in settlements}
+    links = set()
+
+    def dist(a, b):
+        return math.hypot(a['x'] - b['x'], a['y'] - b['y'])
+
+    for s in settlements:
+        bigger = [o for o in settlements if _rank(o['level']) > _rank(s['level'])]
+        if bigger:
+            o = min(bigger, key=lambda o: (dist(s, o), o['id']))
+            links.add(tuple(sorted((s['id'], o['id']))))
+    top = [s for s in settlements if _rank(s['level']) >= _rank('town')]
+    for i, a in enumerate(top):
+        for b in top[i + 1:]:
+            links.add(tuple(sorted((a['id'], b['id']))))
+    return sorted(l for l in links if l[0] in by_id and l[1] in by_id)
+
+
+def make(r, settlements):
+    """Lay the roads and store them in r['roads']: [{'from', 'to', 'cells', 'km', 'hours'}]."""
+    t = spec()
+    costs = region_trails._costs(r)
+    trail = set(r.get('trails', {}).get('cells', []))
+    costs = [c * t['on_trail_cost_permille'] // 1000 if i in trail else c for i, c in enumerate(costs)]
+    n = r['side_cells']
+    side = math.isqrt(r['cell_m2'])
+    by_id = {s['id']: s for s in settlements}
+    roads = []
+    for a, b in plan_links(settlements):
+        ca = by_id[a]['y'] * n + by_id[a]['x']
+        cb = by_id[b]['y'] * n + by_id[b]['x']
+        cells = region_trails._link(r, costs, ca, cb, t['search_pad_cells'])
+        m = 0
+        effort = 0
+        for i, j in zip(cells, cells[1:]):
+            step = side * (14 if i % n != j % n and i // n != j // n else 10) // 10
+            m += step
+            effort += step * (costs[i] + costs[j]) // 2
+        km_x10 = m // 100
+        # walking time: base speed on easy ground, slower in proportion to the effort of the way
+        base = t['walk_m_per_hour']
+        easy = t['easy_cost']
+        hours_x10 = effort * 10 // max(1, base * easy)
+        roads.append({'from': a, 'to': b, 'cells': cells, 'km': km_x10 / 10, 'hours': hours_x10 / 10})
+    r['roads'] = roads
+    region._record(r, 'roads laid', f'{len(roads)} roads joining each settlement to its nearest larger one and the '
+                   f'towns to each other, by the easiest ground; {sum(x["km"] for x in roads):.0f} km in all',
+                   roads=len(roads))
+    return roads
+
+
+def leader(settlements):
+    """The region's de-facto leader (user rule, 2 December 2026): the first settlement to be 2 size levels
+    bigger than every other. Returns (id or None, reason). The city site counts only once it has people."""
+    live = [s for s in settlements if not s.get('reserved')]
+    names = [n for n, _ in S.levels()]
+    if len(live) < 2:
+        return (live[0]['id'] if live else None), 'the only settlement'
+    ranked = sorted(live, key=lambda s: (-names.index(S.level_of(s['people'])), s['id']))
+    top, second = ranked[0], ranked[1]
+    gap = names.index(S.level_of(top['people'])) - names.index(S.level_of(second['people']))
+    if gap >= 2:
+        return top['id'], f'{top["name"]} is a {S.level_of(top["people"])}, 2 or more levels above every other'
+    return None, (f'no leader: the largest, {top["name"]} ({S.level_of(top["people"])}), is only {gap} level(s) above '
+                  f'the next, {second["name"]} ({S.level_of(second["people"])})')

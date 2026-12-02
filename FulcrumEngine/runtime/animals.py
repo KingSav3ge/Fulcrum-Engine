@@ -66,11 +66,13 @@ def day(w):
                  for herds in w['herds'].values() for k, h in herds.items())
     pasture_fraction = min(100, w.get('pasture_m2', 0) * 100 // demand) if demand else 100
     for hid, herds in w['herds'].items():
-        if hid not in w['households']:
+        import plots
+        if hid not in w['households'] and hid not in plots.farm_accounts(w):
             continue
         stock = w['stocks'][hid]
         care_needed = sum(species()[k]['care_seconds_per_head_per_day'] * len(h['born']) for k, h in herds.items())
-        care_given = w['care_today'].get(hid, 0) + sum(2 * HOUR for p in P._able(w, hid))
+        free = sum(2 * HOUR for p in P._able(w, hid)) if hid in w['households'] and plots.free_animal_care(w) else 0
+        care_given = w['care_today'].get(hid, 0) + free
         care = min(100, care_given * 100 // care_needed) if care_needed else 100
         for kind, herd in herds.items():
             spec = species()[kind]
@@ -130,7 +132,7 @@ def day(w):
                     if wool:
                         P._produce(w, hid, 'wool', wool)
                         w['produced_animal']['wool'] = w['produced_animal'].get('wool', 0) + wool
-                        P._record(w, P.living(w, hid)[0], f'sheared {len(adults)} sheep', 'livestock-1: shearing day', kind='sheared')
+                        P._record(w, (P.living(w, hid) or [hid])[0], f'sheared {len(adults)} sheep', 'livestock-1: shearing day', kind='sheared')
                 if spec.get('births_per_female_per_year_x100') and females:
                     herd['births_milli'] += females * spec['births_per_female_per_year_x100'] * 10 // 365
                     while herd['births_milli'] >= 1000:
@@ -179,7 +181,9 @@ def cull(w, hid, small_only=False):
         spec = species()[kind]
         if small_only and kind not in ('hen', 'pig', 'goat'):
             continue
-        target = spec.get('herd_target')
+        import plots
+        own = plots.herd_target(w, hid, kind)
+        target = own if own is not None else spec.get('herd_target')
         excess = len(herd['born']) - target if target else 0
         for _ in range(max(0, excess)):
             slaughter(w, hid, kind, f'livestock-1: above the herd target of {target}')
@@ -212,7 +216,10 @@ def make_hay_hour(w, person):
         return False
     w['people'][person]['location'] = 'meadow'
     import abilities
-    P._produce(w, hid, 'hay', abilities.effective(w, person, 'work', 'make_hay', materials.gather_yield('make_hay', HOUR)))
+    hay = P.land_take(w, 'hay', abilities.effective(w, person, 'work', 'make_hay', materials.gather_yield('make_hay', HOUR)))
+    if not hay:
+        return False
+    P._produce(w, hid, 'hay', hay)
     import production
     production.wear(w, hid, ['sickle'], HOUR)
     return True
@@ -231,7 +238,9 @@ def herder_hour(w, person):
     if grazing and w['stocks'][hid].get('hay', 0) < hay_need and w['stocks'][hid].get('sickle', 0) >= 1 and doy % 2 == 0:
         p['location'] = 'meadow'
         import abilities
-        P._produce(w, hid, 'hay', abilities.effective(w, person, 'work', 'make_hay', materials.gather_yield('make_hay', HOUR)))
+        hay = P.land_take(w, 'hay', abilities.effective(w, person, 'work', 'make_hay', materials.gather_yield('make_hay', HOUR)))
+        if hay:
+            P._produce(w, hid, 'hay', hay)
         import production
         production.wear(w, hid, ['sickle'], HOUR)
         return True

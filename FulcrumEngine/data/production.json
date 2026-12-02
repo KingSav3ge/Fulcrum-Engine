@@ -52,6 +52,23 @@
    "target_g": 10000,
    "note": "Four pies of 2.5 kg: each 1 kg flour, 300 g butter, 1 kg meat, 200 g onions (Claude's recipe, for review)."
   },
+  "bake_pork_pie": {
+   "job": "baker",
+   "building": "bakehouse",
+   "feasts_only": true,
+   "inputs": {
+    "flour": 4000,
+    "butter": 1200,
+    "salt_pork": 3000,
+    "onions": 800,
+    "brush": 6000
+   },
+   "output": "meat_pie",
+   "output_g": 9000,
+   "tools": [],
+   "target_g": 0,
+   "note": "Feasts profiles only (proposed 2 December 2026): meat pies from the trader's salt pork when there is no fresh meat. Four pies of 2.25 kg: each 1 kg flour, 300 g butter, 750 g salt pork, 200 g onions (Claude's recipe, for review). Tried after the fresh-meat recipe."
+  },
   "bake_apple_pie": {
    "job": "baker",
    "building": "bakehouse",

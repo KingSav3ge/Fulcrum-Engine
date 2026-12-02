@@ -1,0 +1,483 @@
+{
+  "schema_version": 1,
+  "id": "fulcrum-plots-1",
+  "status": "adopted by the user on 1 December 2026: a fixed sideline allowance by home (option A), chores by whoever is at home first and then workers (A), settlement farms paying money wages with the produce to the steward's store (A), and villages and towns starting with a farm the council can grow (A). Also adopted: the farm sells its produce and keeps its own purse (A). All the amounts below are Claude's, for review, except the wages, which are labour-1's adopted wages.",
+  "note": "Opt-in rule profile plots-1 (a cast or campaign selects it with rules.plots = 'plots-1'). Without it nothing changes. Home sidelines are worked as chores, not as anyone's job. Trees and hives are fixtures of the home plot, recorded with the household; animals are ordinary counted stock.",
+  "profiles": {
+    "plots-1": {
+      "allowances": {
+        "note": "What each kind of home may keep on its back plot (user option A, 1 December 2026; amounts are Claude's). Larger herds (sheep, oxen, horses, more cattle) stay pasture farming.",
+        "hovel": {
+          "garden_m2": 100,
+          "hen": 6,
+          "pig": 0,
+          "goat": 1,
+          "cow": 0,
+          "apple_trees": 0,
+          "hives": 0
+        },
+        "cottage": {
+          "garden_m2": 200,
+          "hen": 12,
+          "pig": 1,
+          "goat": 2,
+          "cow": 0,
+          "apple_trees": 2,
+          "hives": 1
+        },
+        "longhouse": {
+          "garden_m2": 400,
+          "hen": 16,
+          "pig": 2,
+          "goat": 4,
+          "cow": 2,
+          "apple_trees": 6,
+          "hives": 2
+        },
+        "timber_house": {
+          "garden_m2": 600,
+          "hen": 20,
+          "pig": 4,
+          "goat": 4,
+          "cow": 2,
+          "apple_trees": 12,
+          "hives": 4
+        },
+        "manor_hall": {
+          "garden_m2": 1500,
+          "hen": 30,
+          "pig": 8,
+          "goat": 6,
+          "cow": 4,
+          "apple_trees": 30,
+          "hives": 8
+        }
+      },
+      "home_by_wealth": {
+        "note": "The home kind assumed for a household whose cast gives no home building.",
+        "poor": "hovel",
+        "modest": "cottage",
+        "comfortable": "longhouse",
+        "wealthy": "timber_house"
+      },
+      "home_animals": [
+        "hen",
+        "pig",
+        "goat",
+        "cow"
+      ],
+      "garden_crops": [
+        [
+          "cabbage",
+          40
+        ],
+        [
+          "onions",
+          30
+        ],
+        [
+          "turnips",
+          30
+        ]
+      ],
+      "garden_bed_m2": 100,
+      "orchard": {
+        "apples_g_per_tree_per_year": 40000,
+        "bearing_age_days": 1460,
+        "pick_days": [
+          240,
+          300
+        ],
+        "pick_seconds_per_tree": 10800,
+        "prune_days": [
+          0,
+          60
+        ],
+        "prune_seconds_per_tree": 3600,
+        "note": "About 40 kg of apples a tree a year, about 4 hours of pruning and picking; a new tree bears from its 5th year."
+      },
+      "hives": {
+        "honey_g_per_hive_per_year": 8000,
+        "take_days": [
+          200,
+          240
+        ],
+        "take_seconds_per_hive": 7200,
+        "care_seconds_per_hive_per_day": 80,
+        "note": "About 8 kg of honey a hive a year and about 10 hours of work."
+      },
+      "butter": {
+        "milk_ml_per_kg": 22000,
+        "churn_seconds": 7200,
+        "min_batch_ml": 4000,
+        "keep_milk_ml_per_person": 500,
+        "note": "A household with milk beyond what it drinks churns butter at home: about 22 litres for 1 kg, churned in batches of at least 4 litres (milk keeps only about two days)."
+      },
+      "chores": {
+        "min_age": 8,
+        "hours": [
+          6,
+          20
+        ],
+        "free_animal_care": false,
+        "note": "User rule (1 December 2026): whoever is at home and not at work does the chores first, oldest first; what they cannot cover comes out of the workers' day. Under plots-1 animal care is real work done this way, instead of the old free two hours per adult."
+      },
+      "settlement_farm": {
+        "account": "settlement-farm",
+        "produce": "sell",
+        "produce_note": "sell (adopted by the user on 1 December 2026, option A): the farm sells its produce at the weekly market for the treasury, and the steward's store takes the harvest tithe from it like any farm. store (the first adopted wording): set account to commons-store and the produce goes into the steward's store, which only sells beyond 60 days of the settlement's food.",
+        "start": {
+          "hamlet": null,
+          "village": {
+            "fields": [
+              [
+                "wheat",
+                2500
+              ]
+            ],
+            "animals": {
+              "pig": 12
+            },
+            "workers": {
+              "farmhand": 2,
+              "swineherd": 1
+            }
+          },
+          "town": {
+            "fields": [
+              [
+                "wheat",
+                7500
+              ]
+            ],
+            "animals": {
+              "pig": 30,
+              "cow": 8
+            },
+            "workers": {
+              "farmhand": 6,
+              "swineherd": 1,
+              "cowherd": 1
+            }
+          }
+        },
+        "start_treasury_wage_days": 60,
+        "tools": {
+          "spade": 2,
+          "sickle": 2
+        },
+        "work_hours": [
+          8,
+          16
+        ],
+        "wages_g_per_day": {
+          "day": 6000,
+          "harvest": 8000
+        },
+        "hire_every_days": 30,
+        "quit_after_unpaid_days": 14,
+        "hire_from_jobs": [
+          "farmer",
+          "forager",
+          "woodcutter",
+          "hurdler",
+          "thatcher"
+        ],
+        "hire_from_wealth": [
+          "poor",
+          "modest"
+        ],
+        "grow": {
+          "treasury_wage_days": 90,
+          "add_field_m2": 1250,
+          "add_animals": {
+            "pig": 6
+          },
+          "add_worker": "farmhand",
+          "max_field_m2": {
+            "village": 7500,
+            "town": 20000
+          }
+        },
+        "note": "User rules (1 December 2026): the council pays farm workers money wages from the treasury, and the produce goes to the steward's commons store, whose surplus the treasury already sells at market. Villages and towns start with a farm; the council may grow it when the treasury holds 90 days of wages for the larger farm. Sizes, start-up funds, hiring and quitting are Claude's numbers, for review."
+      }
+    },
+    "plots-2": {
+      "allowances": {
+        "note": "What each kind of home may keep on its back plot (user option A, 1 December 2026; amounts are Claude's). Larger herds (sheep, oxen, horses, more cattle) stay pasture farming.",
+        "hovel": {
+          "garden_m2": 100,
+          "hen": 6,
+          "pig": 0,
+          "goat": 1,
+          "cow": 0,
+          "apple_trees": 0,
+          "hives": 0
+        },
+        "cottage": {
+          "garden_m2": 200,
+          "hen": 12,
+          "pig": 1,
+          "goat": 2,
+          "cow": 0,
+          "apple_trees": 2,
+          "hives": 1
+        },
+        "longhouse": {
+          "garden_m2": 400,
+          "hen": 16,
+          "pig": 2,
+          "goat": 4,
+          "cow": 2,
+          "apple_trees": 6,
+          "hives": 2
+        },
+        "timber_house": {
+          "garden_m2": 600,
+          "hen": 20,
+          "pig": 4,
+          "goat": 4,
+          "cow": 2,
+          "apple_trees": 12,
+          "hives": 4
+        },
+        "manor_hall": {
+          "garden_m2": 1500,
+          "hen": 30,
+          "pig": 8,
+          "goat": 6,
+          "cow": 4,
+          "apple_trees": 30,
+          "hives": 8
+        }
+      },
+      "home_by_wealth": {
+        "note": "The home kind assumed for a household whose cast gives no home building.",
+        "poor": "hovel",
+        "modest": "cottage",
+        "comfortable": "longhouse",
+        "wealthy": "timber_house"
+      },
+      "home_animals": [
+        "hen",
+        "pig",
+        "goat",
+        "cow"
+      ],
+      "garden_crops": [
+        [
+          "cabbage",
+          40
+        ],
+        [
+          "onions",
+          30
+        ],
+        [
+          "turnips",
+          30
+        ]
+      ],
+      "garden_bed_m2": 100,
+      "orchard": {
+        "apples_g_per_tree_per_year": 40000,
+        "bearing_age_days": 1460,
+        "pick_days": [
+          240,
+          300
+        ],
+        "pick_seconds_per_tree": 10800,
+        "prune_days": [
+          0,
+          60
+        ],
+        "prune_seconds_per_tree": 3600,
+        "note": "About 40 kg of apples a tree a year, about 4 hours of pruning and picking; a new tree bears from its 5th year."
+      },
+      "hives": {
+        "honey_g_per_hive_per_year": 8000,
+        "take_days": [
+          200,
+          240
+        ],
+        "take_seconds_per_hive": 7200,
+        "care_seconds_per_hive_per_day": 80,
+        "note": "About 8 kg of honey a hive a year and about 10 hours of work."
+      },
+      "butter": {
+        "milk_ml_per_kg": 22000,
+        "churn_seconds": 7200,
+        "min_batch_ml": 4000,
+        "keep_milk_ml_per_person": 500,
+        "note": "A household with milk beyond what it drinks churns butter at home: about 22 litres for 1 kg, churned in batches of at least 4 litres (milk keeps only about two days)."
+      },
+      "chores": {
+        "min_age": 8,
+        "hours": [
+          6,
+          20
+        ],
+        "free_animal_care": false,
+        "note": "User rule (1 December 2026): whoever is at home and not at work does the chores first, oldest first; what they cannot cover comes out of the workers' day. Under plots-1 animal care is real work done this way, instead of the old free two hours per adult."
+      },
+      "settlement_farm": {
+        "account": "settlement-farm",
+        "produce": "sell",
+        "produce_note": "sell (adopted by the user on 1 December 2026, option A): the farm sells its produce at the weekly market for the treasury, and the steward's store takes the harvest tithe from it like any farm. store (the first adopted wording): set account to commons-store and the produce goes into the steward's store, which only sells beyond 60 days of the settlement's food.",
+        "start": {
+          "hamlet": null,
+          "village": {
+            "fields": [
+              [
+                "wheat",
+                2500
+              ]
+            ],
+            "animals": {
+              "pig": 12
+            },
+            "workers": {
+              "farmhand": 2,
+              "swineherd": 1
+            }
+          },
+          "town": {
+            "fields": [
+              [
+                "wheat",
+                7500
+              ]
+            ],
+            "animals": {
+              "pig": 30,
+              "cow": 8
+            },
+            "workers": {
+              "farmhand": 6,
+              "swineherd": 1,
+              "cowherd": 1
+            }
+          }
+        },
+        "start_treasury_wage_days": 60,
+        "tools": {
+          "spade": 2,
+          "sickle": 2
+        },
+        "work_hours": [
+          8,
+          16
+        ],
+        "wages_g_per_day": {
+          "day": 6000,
+          "harvest": 8000
+        },
+        "hire_every_days": 30,
+        "quit_after_unpaid_days": 14,
+        "hire_from_jobs": [
+          "farmer",
+          "forager",
+          "woodcutter",
+          "hurdler",
+          "thatcher"
+        ],
+        "hire_from_wealth": [
+          "poor",
+          "modest"
+        ],
+        "grow": {
+          "treasury_wage_days": 90,
+          "add_field_m2": 1250,
+          "add_animals": {
+            "pig": 6
+          },
+          "add_worker": "farmhand",
+          "max_field_m2": {
+            "village": 7500,
+            "town": 20000
+          }
+        },
+        "note": "User rules (1 December 2026): the council pays farm workers money wages from the treasury, and the produce goes to the steward's commons store, whose surplus the treasury already sells at market. Villages and towns start with a farm; the council may grow it when the treasury holds 90 days of wages for the larger farm. Sizes, start-up funds, hiring and quitting are Claude's numbers, for review.",
+        "wages_from": "purse_only",
+        "seasonal_roles": ["farmhand"],
+        "seasonal_note": "Adopted by the user, 2 December 2026 (\"Hire only at sowing and harvest\"): farmhands are taken on only while a farm field waits to be sown or harvested, and let go when every field is growing. The herders stay all year, since animals need daily care (Claude's reading, for review).",
+        "hire_needs_purse_days": 30,
+        "farm_fix_note": "Option A adopted by the user, 2 December 2026 (\"Only from the farm's own purse\"). Options were: A wages only from the farm's own purse, and it hires only the workers the purse can pay for 30 days (built here); B purse then treasury, as plots-1, but the treasury keeps a reserve for community work; C farm workers are paid a share of the produce instead of money."
+      },
+      "label": "home plots by circumstance (PROVISIONAL, 2 December 2026)",
+      "note": "plots-2 (built overnight, 2 December 2026, PROVISIONAL): the user's rule that home plots depend on circumstances (2 December 2026). plots-1's allowance by home becomes the upper limit; what a home keeps is cut by the household's affluence and hands, the settlement's size, the woodland at the site, what is permitted, and whether it can feed what it has, reviewed monthly. Its settlement farm pays wages only from its own purse and hires only workers the purse can pay (fixing plots-1's farm draining the treasury; adopted by the user 2 December 2026). Every number is Claude's, for review.",
+      "circumstance": {
+        "note": "Each cut multiplies what is left. Claude's numbers, for review.",
+        "review_every_days": 30,
+        "affluence_permille": {
+          "poor": 500,
+          "modest": 750,
+          "comfortable": 1000,
+          "wealthy": 1000,
+          "new": 500
+        },
+        "affluence_applies_to": [
+          "hen",
+          "pig",
+          "goat",
+          "cow",
+          "apple_trees",
+          "hives"
+        ],
+        "hands": {
+          "min_able": 2,
+          "short_permille": 500,
+          "applies_to": [
+            "pig",
+            "goat",
+            "cow",
+            "hives"
+          ],
+          "note": "members aged 8 to 69 who can do chores; fewer than min_able halves the animals that need daily work"
+        },
+        "settlement_permille": {
+          "hamlet": 1000,
+          "small village": 1000,
+          "large village": 900,
+          "town": 700,
+          "city": 500
+        },
+        "settlement_applies_to": [
+          "garden_m2",
+          "pig",
+          "cow"
+        ],
+        "site": {
+          "need_woodland_permille": {
+            "hives": 50,
+            "pig": 20
+          },
+          "note": "In a region: the share of woodland within reach. Hives need woods and hedges to forage, pigs need woods for pannage."
+        },
+        "permission": {
+          "pigs_on_commons": true,
+          "pigs_without_commons_permille": 500,
+          "max_home_animals": null,
+          "note": "What custom allows; the council could change it (not yet a council decision)."
+        },
+        "support": {
+          "short_food_x10_below": 50,
+          "short_food_days": 14,
+          "cut_permille": 500,
+          "cut_when_short": [
+            "pig",
+            "goat",
+            "cow",
+            "hen"
+          ],
+          "grazers": [
+            "goat",
+            "cow"
+          ],
+          "hay_permille_of_winter": 750,
+          "note": "A household under 5 days of food for 14 days running halves its animals (the cull sells or slaughters the rest); one with under 75% of its winter hay after the grazing season halves its grazers."
+        }
+      }
+    }
+  }
+}

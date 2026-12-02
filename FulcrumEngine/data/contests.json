@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "id": "fulcrum-contests-1",
+  "status": "PROPOSAL. Every figure here was set by Claude on 2 December 2026 for the user to review. How deadly contests are is user decision U2; the four profiles below are the options in docs/engine/CONTESTS_AND_INJURIES_OPTIONS.md. Nothing here runs unless a cast opts in with rules: {\"contests\": \"<profile>\"}. Research check later: ChatGPT G1.11 and G1.20.",
+  "provisional_profile": "contest-1-grounded",
+  "provisional_note": "U2 ADOPTED by the user on 2 December 2026: Grounded. It is used when a cast selects free text (freetext-1) without naming a contests profile. The figures inside every profile are still Claude's, for review against research (G1.11, G1.20).",
+  "odds": {
+    "note": "odds in hundredths of a percent. odds = base + (attacker score - defender score) x per_point, then clamped 5%..95% (chance.clamp_odds)",
+    "per_point": 100,
+    "base": {
+      "strike": 5500,
+      "grapple": 5000,
+      "shove": 5500,
+      "chase": 5000,
+      "notice": 5000,
+      "persuade": 4000,
+      "intimidate": 4000,
+      "deceive": 4500,
+      "grab_arm": 4500
+    }
+  },
+  "scores": {
+    "note": "score = weighted mean of the stats + skill x skill_percent / 100 + (trait - 50) x percent / 100 for each listed trait, minus condition and pain",
+    "strike":            {"stats": {"agility": 2, "dexterity": 1, "strength": 1}, "skill": "brawling", "skill_percent": 50},
+    "strike_defend":     {"stats": {"agility": 2, "perception": 1}, "skill": "brawling", "skill_percent": 50},
+    "grapple":           {"stats": {"strength": 2, "agility": 1, "endurance": 1}, "skill": "brawling", "skill_percent": 50},
+    "grapple_defend":    {"stats": {"strength": 2, "agility": 1, "endurance": 1}, "skill": "brawling", "skill_percent": 50},
+    "shove":             {"stats": {"strength": 2, "agility": 1}, "skill": "brawling", "skill_percent": 30},
+    "shove_defend":      {"stats": {"strength": 1, "agility": 2}, "skill": "brawling", "skill_percent": 30},
+    "chase":             {"stats": {"agility": 1, "endurance": 1}},
+    "chase_defend":      {"stats": {"agility": 1, "endurance": 1}},
+    "notice":            {"stats": {"agility": 2, "perception": 1}, "skill": "stealth", "skill_percent": 60},
+    "notice_defend":     {"stats": {"perception": 1}},
+    "persuade":          {"stats": {"presence": 2, "wits": 1}, "skill": "persuasion", "skill_percent": 60},
+    "persuade_defend":   {"stats": {"wits": 1, "presence": 1}, "traits": {"caution": 30}},
+    "intimidate":        {"stats": {"presence": 1, "strength": 1}, "skill": "persuasion", "skill_percent": 30, "traits": {"temper": 20}},
+    "intimidate_defend": {"stats": {"presence": 1, "wits": 1}, "traits": {"courage": 50}},
+    "deceive":           {"stats": {"wits": 2, "presence": 1}, "skill": "persuasion", "skill_percent": 40, "traits": {"honesty": -30}},
+    "deceive_defend":    {"stats": {"perception": 1, "wits": 1}, "traits": {"caution": 20}},
+    "grab_arm":          {"stats": {"agility": 2, "strength": 1}, "skill": "brawling", "skill_percent": 30},
+    "grab_arm_defend":   {"stats": {"agility": 2, "strength": 1}, "skill": "brawling", "skill_percent": 30}
+  },
+  "condition": {
+    "note": "points taken off every contest score",
+    "hungry": 5,
+    "starving": 15,
+    "ill": 20,
+    "pain_percent": 50,
+    "pain_cap": 60
+  },
+  "position": {
+    "note": "added to the attacker's odds",
+    "surprise": 2500,
+    "from_behind": 1500,
+    "target_down": 3000,
+    "reach_per_step": 400
+  },
+  "weapons": {
+    "note": "items from materials.json. class picks the injury table; reach is compared between the two sides",
+    "none":     {"class": "unarmed",     "reach": 0, "hit": 0},
+    "knife":    {"class": "blade",       "reach": 1, "hit": 0},
+    "sickle":   {"class": "blade",       "reach": 1, "hit": -500},
+    "billhook": {"class": "heavy_blade", "reach": 2, "hit": -500},
+    "axe":      {"class": "heavy_blade", "reach": 2, "hit": -500},
+    "spade":    {"class": "blunt",       "reach": 2, "hit": -500},
+    "spear":    {"class": "spear",       "reach": 3, "hit": 0}
+  },
+  "intent": {
+    "note": "how hard a fighter means it: percent applied to the serious and critical weights (the rest become bruises). subdue stops when the other yields or goes down; hurt keeps on until the other goes down; kill keeps striking someone who is down",
+    "subdue": 50,
+    "hurt": 100,
+    "kill": 150
+  },
+  "wound_death_percent": {
+    "note": "share of a wound's death odds that applies, by what made it: closed injuries from fists and blunt blows kill less often than open wounds, which bleed and fester",
+    "unarmed": 25,
+    "blunt": 70,
+    "blade": 100,
+    "heavy_blade": 100,
+    "spear": 100
+  },
+  "locations": {
+    "note": "where a blow lands (weights) and which stats lasting harm lowers",
+    "head": {"weight": 20, "lasting": ["perception", "wits"]},
+    "body": {"weight": 40, "lasting": ["endurance", "health"]},
+    "arm":  {"weight": 22, "lasting": ["dexterity", "strength"]},
+    "leg":  {"weight": 18, "lasting": ["agility", "endurance"]}
+  },
+  "fight": {
+    "note": "a fight is a series of blows; each side strikes once per exchange, the quicker first",
+    "max_exchanges": 12,
+    "yield_pain_base": 6,
+    "yield_pain_per_courage_x100": 30,
+    "yield_pain_per_temper_x100": 10,
+    "down_pain": 80,
+    "strength_shift_per_10_points": 2,
+    "practice_seconds_per_fight": 1800,
+    "affinity_struck": -30,
+    "affinity_witness": -10
+  },
+  "healing": {
+    "note": "a healer who is alive and well in the settlement cares for the wounded (prototype: no travel or supplies yet); each day of care heals 1 day plus skill x this / 100 percent of a day",
+    "faster_percent_per_healing_point_x100": 25,
+    "warn_days_before_crisis": 1
+  },
+  "severities": ["bruise", "minor", "serious", "critical"],
+  "profiles": {
+    "contest-1-forgiving": {
+      "label": "Rough but forgiving",
+      "severity_weights_per_1000": {
+        "unarmed":     [850, 140, 10, 0],
+        "blunt":       [550, 330, 110, 10],
+        "blade":       [350, 480, 150, 20],
+        "heavy_blade": [250, 450, 260, 40],
+        "spear":       [300, 450, 220, 30]
+      },
+      "injuries": {
+        "bruise":   {"pain": 6,  "heal_days": 3,  "work_percent": 95, "outright": 0,    "death": 0,    "death_cared": 0,    "lasting": 0,    "lasting_points": 0},
+        "minor":    {"pain": 15, "heal_days": 10, "work_percent": 85, "outright": 0,    "death": 0,    "death_cared": 0,    "lasting": 0,    "lasting_points": 0},
+        "serious":  {"pain": 35, "heal_days": 35, "work_percent": 40, "outright": 0,    "death": 200,  "death_cared": 50,   "lasting": 500,  "lasting_points": 4},
+        "critical": {"pain": 70, "heal_days": 70, "work_percent": 0,  "outright": 500,  "death": 2500, "death_cared": 1000, "lasting": 3000, "lasting_points": 8}
+      },
+      "crisis_day": 3,
+      "outright_needs_kill_intent": false
+    },
+    "contest-1-grounded": {
+      "label": "Grounded",
+      "severity_weights_per_1000": {
+        "unarmed":     [780, 190, 27, 3],
+        "blunt":       [450, 360, 160, 30],
+        "blade":       [250, 450, 230, 70],
+        "heavy_blade": [180, 380, 320, 120],
+        "spear":       [220, 400, 290, 90]
+      },
+      "injuries": {
+        "bruise":   {"pain": 6,  "heal_days": 4,  "work_percent": 95, "outright": 0,    "death": 0,    "death_cared": 0,    "lasting": 0,    "lasting_points": 0},
+        "minor":    {"pain": 18, "heal_days": 14, "work_percent": 80, "outright": 0,    "death": 50,   "death_cared": 0,    "lasting": 100,  "lasting_points": 2},
+        "serious":  {"pain": 40, "heal_days": 42, "work_percent": 35, "outright": 0,    "death": 1200, "death_cared": 500,  "lasting": 1500, "lasting_points": 5},
+        "critical": {"pain": 80, "heal_days": 90, "work_percent": 0,  "outright": 2500, "death": 6000, "death_cared": 3500, "lasting": 5000, "lasting_points": 10}
+      },
+      "crisis_day": 3,
+      "outright_needs_kill_intent": false
+    },
+    "contest-1-harsh": {
+      "label": "Harsh",
+      "severity_weights_per_1000": {
+        "unarmed":     [700, 240, 50, 10],
+        "blunt":       [350, 370, 220, 60],
+        "blade":       [150, 400, 320, 130],
+        "heavy_blade": [100, 300, 380, 220],
+        "spear":       [130, 350, 350, 170]
+      },
+      "injuries": {
+        "bruise":   {"pain": 8,  "heal_days": 5,   "work_percent": 90, "outright": 0,    "death": 0,    "death_cared": 0,    "lasting": 0,    "lasting_points": 0},
+        "minor":    {"pain": 20, "heal_days": 18,  "work_percent": 75, "outright": 0,    "death": 300,  "death_cared": 100,  "lasting": 300,  "lasting_points": 2},
+        "serious":  {"pain": 45, "heal_days": 56,  "work_percent": 30, "outright": 0,    "death": 3000, "death_cared": 1500, "lasting": 3000, "lasting_points": 6},
+        "critical": {"pain": 85, "heal_days": 120, "work_percent": 0,  "outright": 4000, "death": 8000, "death_cared": 6000, "lasting": 7000, "lasting_points": 12}
+      },
+      "crisis_day": 3,
+      "outright_needs_kill_intent": false
+    },
+    "contest-1-intent": {
+      "label": "Grounded, but killing takes intent",
+      "severity_weights_per_1000": {
+        "unarmed":     [780, 190, 27, 3],
+        "blunt":       [450, 360, 160, 30],
+        "blade":       [250, 450, 230, 70],
+        "heavy_blade": [180, 380, 320, 120],
+        "spear":       [220, 400, 290, 90]
+      },
+      "injuries": {
+        "bruise":   {"pain": 6,  "heal_days": 4,  "work_percent": 95, "outright": 0,    "death": 0,    "death_cared": 0,    "lasting": 0,    "lasting_points": 0},
+        "minor":    {"pain": 18, "heal_days": 14, "work_percent": 80, "outright": 0,    "death": 0,    "death_cared": 0,    "lasting": 100,  "lasting_points": 2},
+        "serious":  {"pain": 40, "heal_days": 42, "work_percent": 35, "outright": 0,    "death": 600,  "death_cared": 150,  "lasting": 1500, "lasting_points": 5},
+        "critical": {"pain": 80, "heal_days": 90, "work_percent": 0,  "outright": 2500, "death": 4000, "death_cared": 1500, "lasting": 5000, "lasting_points": 10}
+      },
+      "crisis_day": 3,
+      "outright_needs_kill_intent": true
+    }
+  }
+}
