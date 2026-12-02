@@ -185,6 +185,8 @@ def prepare_cast(cast):
             h['plot_limits'] = allow
             h['plot_limits_why'] = why
         h['plot_home'] = kind
+        if cast.get('founded_during_play'):
+            continue  # region-settle-4 founding: they bring what they own; nothing is added from nowhere
         for animal in spec['home_animals']:
             have = h['stock'].get(animal, 0)
             if allow[animal] > have:
@@ -207,7 +209,7 @@ def prepare_cast(cast):
         cast['seed_stock'][hid] = seeds
     farm = spec['settlement_farm']
     start = farm['start'].get((cast.get('layout') or {}).get('tier'))
-    if start:
+    if start and not cast.get('founded_during_play'):
         account = farm['account']
         cast['fields'][account] = [{'area_m2': area, 'crop': crop, 'sown_day': -(10 * n % 25)}
                                    for n, (crop, area) in enumerate(start['fields'])]
@@ -236,13 +238,13 @@ def build(w, cast):
     if spec.get('circumstance') and cast.get('site') is not None:
         w['plots']['site'] = dict(cast['site'])
     for hid, h in w['households'].items():
-        _home(w, hid, cast['households'][hid].get('plot_home'), established=True,
+        _home(w, hid, cast['households'][hid].get('plot_home'), established=not cast.get('founded_during_play'),
               limits_now=cast['households'][hid].get('plot_limits'))
         if 'limits' in w['plots']['homes'][hid]:
             w['plots']['homes'][hid]['limits_why'] = list(cast['households'][hid].get('plot_limits_why', []))
     farm = spec['settlement_farm']
     start = farm['start'].get(w['layout'].get('tier'))
-    if not start:
+    if not start or cast.get('founded_during_play'):
         return
     account = farm['account']
     stock = w['stocks'].setdefault(account, {})

@@ -54,28 +54,53 @@ def make(r, settlements):
     n = r['side_cells']
     side = math.isqrt(r['cell_m2'])
     by_id = {s['id']: s for s in settlements}
-    roads = []
-    for a, b in plan_links(settlements):
-        ca = by_id[a]['y'] * n + by_id[a]['x']
-        cb = by_id[b]['y'] * n + by_id[b]['x']
-        cells = region_trails._link(r, costs, ca, cb, t['search_pad_cells'])
-        m = 0
-        effort = 0
-        for i, j in zip(cells, cells[1:]):
-            step = side * (14 if i % n != j % n and i // n != j // n else 10) // 10
-            m += step
-            effort += step * (costs[i] + costs[j]) // 2
-        km_x10 = m // 100
-        # walking time: base speed on easy ground, slower in proportion to the effort of the way
-        base = t['walk_m_per_hour']
-        easy = t['easy_cost']
-        hours_x10 = effort * 10 // max(1, base * easy)
-        roads.append({'from': a, 'to': b, 'cells': cells, 'km': km_x10 / 10, 'hours': hours_x10 / 10})
+    roads = [_lay(r, costs, by_id[a], by_id[b]) for a, b in plan_links(settlements)]
     r['roads'] = roads
     region._record(r, 'roads laid', f'{len(roads)} roads joining each settlement to its nearest larger one and the '
                    f'towns to each other, by the easiest ground; {sum(x["km"] for x in roads):.0f} km in all',
                    roads=len(roads))
     return roads
+
+
+def _road_costs(r):
+    t = spec()
+    costs = region_trails._costs(r)
+    trail = set(r.get('trails', {}).get('cells', []))
+    return [c * t['on_trail_cost_permille'] // 1000 if i in trail else c for i, c in enumerate(costs)]
+
+
+def _lay(r, costs, sa, sb):
+    """One road between two settlements by the easiest ground."""
+    t = spec()
+    n = r['side_cells']
+    side = math.isqrt(r['cell_m2'])
+    ca = sa['y'] * n + sa['x']
+    cb = sb['y'] * n + sb['x']
+    cells = region_trails._link(r, costs, ca, cb, t['search_pad_cells'])
+    m = 0
+    effort = 0
+    for i, j in zip(cells, cells[1:]):
+        step = side * (14 if i % n != j % n and i // n != j // n else 10) // 10
+        m += step
+        effort += step * (costs[i] + costs[j]) // 2
+    km_x10 = m // 100
+    # walking time: base speed on easy ground, slower in proportion to the effort of the way
+    hours_x10 = effort * 10 // max(1, t['walk_m_per_hour'] * t['easy_cost'])
+    return {'from': sa['id'], 'to': sb['id'], 'cells': cells, 'km': km_x10 / 10, 'hours': hours_x10 / 10}
+
+
+def join_new(r, s):
+    """A settlement founded during play gets a road to its nearest settlement of a larger level (or the nearest
+    of any level, if none is larger), as the first roads were laid."""
+    others = [o for o in r['settlements'] if o['id'] != s['id'] and not o.get('reserved')]
+    if not others:
+        return None
+    bigger = [o for o in others if _rank(o['level']) > _rank(s['level'])] or others
+    o = min(bigger, key=lambda o: (math.hypot(s['x'] - o['x'], s['y'] - o['y']), o['id']))
+    road = _lay(r, _road_costs(r), s, o)
+    r.setdefault('roads', []).append(road)
+    region._record(r, 'road laid', f'a road from {s["name"]} to {o["name"]}, {road["km"]} km', road=[s['id'], o['id']])
+    return road
 
 
 def leader(settlements):

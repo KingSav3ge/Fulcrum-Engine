@@ -163,7 +163,8 @@ def hiring_call(w):
     seekers = _seekers(w, spec)
     for p in w['people'].values():
         p['idle_hours'] = 0
-    if not seekers:
+    track = 'unfilled' in w['labour']  # region-settle-4: day labour wanted but not found, for migration's work test
+    if not seekers and not track:
         return
     wants = []
     for household in w['households']:
@@ -178,6 +179,14 @@ def hiring_call(w):
         n = min(spec['employers']['max_day_labourers'], -(-over // span))
         rate = spec['wages_g_per_day']['harvest' if harvest else 'day']
         wants.append((-over, household, n, rate, work, capacity))
+    if track:
+        day = w['seconds'] // DAY
+        unmet = max(0, sum(n for _, _, n, _, _, _ in wants) - len(seekers))
+        w['labour']['unfilled'] = {k: v for k, v in w['labour']['unfilled'].items() if day - int(k) < 60}
+        if unmet:
+            w['labour']['unfilled'][str(day)] = unmet
+        if not seekers:
+            return
     for _, employer, n, rate, work, capacity in sorted(wants):
         head = max(P.living(w, employer), key=lambda q: (w['people'][q]['age'] >= P.ADULT_AGE, w['people'][q]['traits']['diligence']))
         for _ in range(n):

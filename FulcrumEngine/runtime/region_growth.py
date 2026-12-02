@@ -1,0 +1,285 @@
+"""How a region's settlements change over the years (profile region-settle-4, 2 December 2026, PROVISIONAL).
+
+Built after the 25-year run of the First Duchy. Three parts, each switched on by the settlements' profile in
+data/region_settlement.json; every number is Claude's, for review:
+
+- **Levels are re-read** ('relevel'): at each year's start a settlement's size level follows its people
+  (region_support.level_of). A place that reaches a carrier hub's level gets a carrier of its own, and the
+  circuits are drawn again. Levels never fall back.
+- **The hamlet due** ('hamlet_due', a card's recommended option): on the first day of each month every household
+  of a place with no market pays 1 farthing into the treasury, if it has it.
+- **Founding** ('founding', a card's recommended option): at a year's start, a place that holds more people than
+  its land feeds and has 5 or more hungry households sends its 5 hungriest households to found a hamlet on the
+  best lawful site within a day's walk. They take everything they own; their people keep their names, ages,
+  stats, skills and traits; kin among them stay kin.
+
+What leaves one settlement's books enters the new one's opening stock, and the region's totals of what moved are
+kept in rw['migration']['carried'], as for any move.
+"""
+import copy
+import random
+
+import buildings
+import materials
+import people as P
+import region
+import region_support as S
+
+DAY = 86400
+
+
+def _profile(rw):
+    import region_settlement as RS
+    sid = next(iter(sorted(rw['places'])), None)
+    return RS.data()['profiles'].get(rw['places'][sid]['profile'], {}) if sid else {}
+
+
+def _record(rw, kind, reason, **extra):
+    rec = rw.setdefault('growth', {'records': []})['records']
+    rec.append({'day': rw['region']['day'], 'kind': kind, 'reason': reason, **extra})
+    del rec[:-500]
+
+
+def _alive(w):
+    return sum(1 for p in w['people'].values() if p['alive'])
+
+
+def end_of_day(rw):
+    """Called once a day after every settlement's day (region_settlement.advance_all, region_trade.advance)."""
+    prof = _profile(rw)
+    if not prof:
+        return
+    cal = region.data()['calendar']
+    doy = rw['region']['day'] % cal['year_days']
+    if prof.get('hamlet_due') and doy in cal['month_start_day']:
+        _hamlet_due(rw, prof['hamlet_due'])
+    if doy == 0 and rw['region']['day']:
+        if prof.get('founding', {}).get('enabled'):
+            _founding(rw, prof)
+        if prof.get('relevel', {}).get('enabled'):
+            relevel(rw)
+
+
+# ---------------------------------------------------------------- the hamlet due
+
+def _hamlet_due(rw, spec):
+    import money
+    for sid in sorted(rw['places']):
+        w = rw['places'][sid]['world']
+        if any(b['type'] == spec['applies_without'] for b in w['layout']['buildings'].values()):
+            continue
+        coins = spec['farthings_per_month'] * dict((d[0], d[2]) for d in money.currency(w['currency'])['denominations'])['farthing']
+        paid = 0
+        for hid in sorted(w['households']):
+            if not w['households'][hid]['auto'] or not P.living(w, hid):
+                continue
+            pay = min(coins, w['stocks'][hid].get('money', 0))
+            if pay:
+                P._pay(w, hid, 'treasury', pay, 'the hamlet due for community upkeep')
+                paid += pay
+        if paid:
+            P._record(w, None, 'hamlet due collected', f'region-settle-4 (card, recommended option): no market here, so '
+                      f'each household pays {spec["farthings_per_month"]} farthing a month toward community upkeep; '
+                      f'{P._display_money(w, paid)} in all', kind='hamlet_due')
+
+
+# ---------------------------------------------------------------- levels
+
+def relevel(rw):
+    """Each settlement's level follows its people; a new hub gets a carrier and the circuits are drawn again."""
+    r = rw['region']
+    order = [name for name, _ in S.levels()]
+    changed = []
+    for s in r['settlements']:
+        if s['id'] not in rw['places']:
+            continue
+        n = _alive(rw['places'][s['id']]['world'])
+        now = S.level_of(n)
+        if s['level'] in order and order.index(now) > order.index(s['level']):
+            changed.append((s['id'], s['level'], now))
+            s['level'] = now
+        s['people_now'] = n
+    for sid, old, new in changed:
+        _record(rw, 'level changed', f'{_name(r, sid)} now has {rw["places"][sid]["world"] and _alive(rw["places"][sid]["world"])} '
+                f'people: {old} to {new}', settlement=sid, old=old, new=new)
+    if changed and 'trade' in rw:
+        import region_trade
+        region_trade.redraw(rw)
+
+
+def _name(r, sid):
+    return next((s['name'] or sid) for s in r['settlements'] if s['id'] == sid)
+
+
+# ---------------------------------------------------------------- founding
+
+def _hungry(w):
+    out = []
+    for hid, h in w['households'].items():
+        members = P.living(w, hid)
+        if h['auto'] and members and P.food_days_x10(w, hid) < 50:
+            out.append((P.food_days_x10(w, hid), hid))
+    return [hid for _, hid in sorted(out)]
+
+
+def _founding(rw, prof):
+    import region_migration as M
+    spec = prof['founding']
+    feeds = rw.get('migration', {}).get('feeds', {})
+    tied_cache = {}
+    for sid in sorted(rw['places']):
+        w = rw['places'][sid]['world']
+        if _alive(w) <= feeds.get(sid, 10 ** 9):
+            continue
+        tied = tied_cache.setdefault(sid, M._tied(w))
+        hungry = [h for h in _hungry(w) if not tied & set(P.living(w, h))]
+        if len(hungry) < spec['hungry_households']:
+            continue
+        found_from(rw, sid, hungry[:spec['founders']], prof)
+
+
+def _site_near(rw, sid, people_count):
+    """The best lawful site with water within a day's walk of a settlement, or None."""
+    import region_grant
+    import region_settlement as RS
+    r = rw['region']
+    n = r['side_cells']
+    walk = (_profile(rw).get('migration') or {}).get('day_walk_km', 30)
+    origin = rw['places'][sid]['site']
+    supply = [S.cell_supply(r, i, c['cover']) for i, c in enumerate(r['cells'])]
+    per_person = S._land_per_person(r, supply)
+    best = None
+    for i in range(len(r['cells'])):
+        if (i % n - origin % n) ** 2 + (i // n - origin // n) ** 2 > walk * walk:
+            continue
+        if not region_grant._wet(r, i) or not S.may_found(r, r['settlements'], i, per_person, people_count):
+            continue
+        reach = RS._reach(r, i)
+        fed = S._people(sum(supply[j]['food_kcal'] for j in reach), sum(supply[j]['fuel_g'] for j in reach))['people']
+        if best is None or fed > best[0]:
+            best = (fed, i)
+    return best
+
+
+def founding_cast(ws, hids, seed, name):
+    """A cast for people.build from households of an existing settlement: their people (whole records), kin and
+    friendships among them, their goods and seed, a field each, and a layout planned for them."""
+    rng = random.Random(f'fulcrum-founding:{seed}')
+    cast = {'schema_version': 1, 'id': f'founded:{seed}', 'name': name, 'status': 'founded during play',
+            'households': {}, 'people': {}, 'kin': [], 'affinity': [], 'fields': {}, 'currency': ws['currency'],
+            'seed_stock': {}, 'rules': dict(ws.get('rules', {})), 'founded_during_play': True}
+    ids = {}
+    beasts = set(materials.data()['materials']) & set(__import__('animals').species())
+    for n, hid in enumerate(hids):
+        new = f'h{n + 1}'
+        h = ws['households'][hid]
+        stock = {m: q for m, q in ws['stocks'][hid].items() if q}
+        cast['households'][new] = {'name': h['name'], 'home': 'village', 'stock': stock,
+                                   'wealth_class': h.get('wealth_class', 'poor')}
+        cast['seed_stock'][new] = {m: q for m, q in ws['stocks'].get('seed:' + hid, {}).items() if q}
+        for pid in P.living(ws, hid):
+            ids[pid] = f'p{len(ids) + 1}'
+            rec = {k: copy.deepcopy(v) for k, v in ws['people'][pid].items()
+                   if k not in ('alive', 'location', 'health', 'days_starving', 'days_ill_starving', 'recovery_days',
+                                'today_kcal', 'yesterday', 'player', 'moved_to')}
+            rec['household'] = new
+            cast['people'][ids[pid]] = rec
+        need = sum(materials.daily_need(ws['people'][p]['need']) for p in P.living(ws, hid))
+        crop = next((f['crop'] for f in ws['fields'].values() if f['household'] == hid), 'barley')
+        plan = materials.crop_plan(crop, 100)
+        per_100 = plan['harvest_g'] * materials.data()['materials'][plan['food']]['food']['kcal_per_kg'] // 1000
+        area = max(100, -(-need * 30 * 13 // 10 * 100 // per_100 // 50) * 50)
+        cast['fields'][new] = [{'area_m2': area, 'crop': crop, 'sown_day': 0}]
+    for a, rels in ws['kin'].items():
+        for b, rel in rels.items():
+            if a in ids and b in ids and a < b:
+                cast['kin'].append([ids[a], ids[b], rel])
+    for a, rels in ws['affinity'].items():
+        for b, v in rels.items():
+            if a in ids and b in ids and a < b:
+                cast['affinity'].append([ids[a], ids[b], v])
+    people_n = len(cast['people'])
+    cast['areas'] = {'village': {'forage_g': 0}, 'commons': {'forage_g': 0},
+                     'woods': {'forage_g': 6000 * people_n, 'regrow_g_per_day': 300 * people_n},
+                     'reedbed': {'forage_g': 1500 * people_n, 'regrow_g_per_day': 80 * people_n},
+                     'fields': {'forage_g': 2000 * people_n, 'regrow_g_per_day': 100 * people_n}}
+    cast['trader_scale'] = max(1, people_n // 11)
+    cast['layout'] = buildings.plan(cast, rng)
+    import animals
+    demand = sum(h['stock'].get(k, 0) * s['pasture_m2_per_head'] for h in cast['households'].values()
+                 for k, s in animals.species().items())
+    cast['pasture_m2'] = demand * 13 // 10
+    return cast, ids, beasts
+
+
+def found_from(rw, sid, hids, prof=None):
+    """Some households of settlement `sid` found a new hamlet nearby. Returns the new settlement's id or None."""
+    import region_migration as M
+    import region_settlement as RS
+    r = rw['region']
+    ws = rw['places'][sid]['world']
+    count = sum(len(P.living(ws, h)) for h in hids)
+    best = _site_near(rw, sid, count)
+    if best is None:
+        _record(rw, 'founding refused', f'{_name(r, sid)}: no lawful site with water within a day\'s walk', settlement=sid)
+        return None
+    fed, cell = best
+    new_id = f'f{len(rw.setdefault("growth", {"records": []}).setdefault("founded", [])) + 1}'
+    parts = region.data().get('place_names') or {}
+    name = f'New {_name(r, sid)}' if not parts else None
+    if name is None:
+        rng = random.Random(f'fulcrum-place-name:{new_id}:{r["day"]}')
+        name = rng.choice(parts.get('first', ['New'])) + rng.choice(parts.get('second', ['ton']))
+    cast, ids, beasts = founding_cast(ws, hids, f'{sid}:{r["day"]}:{new_id}', name)
+    why = (f'founding (region-settle-4, card, recommended option): {_name(r, sid)} holds more people than its land '
+           f'feeds, and these households were among its hungriest; they founded {name}')
+    # leave the old settlement's books: everything they own is carried to the new one
+    for hid in hids:
+        for account in (hid, 'seed:' + hid):
+            for m, q in sorted(ws['stocks'].get(account, {}).items()):
+                if q:
+                    P._consume(ws, account, m, q)
+                    rw['migration']['carried'][m] = rw['migration']['carried'].get(m, 0) + q
+    old_herds = {hid: ws.get('herds', {}).pop(hid, {}) for hid in hids}
+    for pid in ids:
+        M._leave(ws, pid, new_id, why)
+    for hid in hids:
+        ws['households'][hid]['auto'] = False
+        home = ws['households'][hid].get('home_building')
+        if home in ws['layout']['buildings']:
+            ws['layout']['buildings'][home]['owner'] = 'vacant'
+    rs = RS.found(r, cast, cell, profile=rw['places'][sid]['profile'])
+    wn = rs['world']
+    shift = wn['seconds'] - ws['seconds']
+    for n, hid in enumerate(hids):  # the animals keep their ages
+        for kind, herd in old_herds[hid].items():
+            mine = wn['herds'].get(f'h{n + 1}', {}).get(kind)
+            if mine and len(mine['born']) == len(herd['born']):
+                mine['born'] = sorted(b + shift for b in herd['born'])
+    owned = {i for other in rw['places'].values() for i in other['reach']}
+    rs['reach'] = [i for i in rs['reach'] if i not in owned]
+    rs['id'] = new_id
+    rs['clock_offset'] = ws['seconds']  # this settlement's clock started this many seconds after the first ones
+    RS._new_year(rs)
+    RS._new_month(rs)
+    RS._open_day(rs)
+    rw['places'][new_id] = rs
+    if rw.get('focus') is not None:
+        RS.set_focus(rw, rw['focus'])
+    x, y = r['cells'][cell]['x'], r['cells'][cell]['y']
+    r['settlements'].append({'id': new_id, 'name': name, 'level': S.level_of(count), 'cell': cell, 'people': count,
+                             'x': x, 'y': y, 'founded_day': r['day'], 'founded_from': sid})
+    supply = [S.cell_supply(r, i, r['cells'][i]['cover']) for i in rs['reach']]
+    rw['migration']['feeds'][new_id] = S._people(sum(c['food_kcal'] for c in supply), sum(c['fuel_g'] for c in supply))['people']
+    rw['growth']['founded'].append({'id': new_id, 'name': name, 'day': r['day'], 'from': sid, 'people': count,
+                                    'households': len(hids), 'cell': cell, 'land_feeds': fed})
+    _record(rw, 'settlement founded', why + f', {count} people on cell ({x}, {y}), whose land feeds about {fed}',
+            settlement=new_id, origin=sid)
+    import region_roads
+    region_roads.join_new(r, r['settlements'][-1])
+    if 'trade' in rw:
+        import region_trade
+        region_trade.redraw(rw)
+    P.validate(ws)
+    P.validate(wn)
+    return new_id

@@ -4,7 +4,8 @@ Usage: python -B tools/duchy_years.py [--years 25] [--city 2500] [--focus none|<
        [--out DIR] [--resume]
 
 Rules: labour-1, cook-split-1, trade-1, plots-2, feast-1, settlements in their region under region-settle-3
-(migration, newcomers get help first), carriers on the roads (carrier-1). --city N puts N people on the
+(migration, newcomers get help first), carriers on the roads (carrier-1). --proposed runs the recommended
+options on the cards of 2 December 2026 and the fixes instead (region-settle-4, carrier-2, trade-2). --city N puts N people on the
 duchy's city site at the start (made by the settlement generator like every other settlement); 0 leaves it
 empty. With no player (--focus none) every settlement is far from the player, so all run in daily summary
 (the adopted detail-by-distance rule).
@@ -38,7 +39,12 @@ def coin(w):
     return sum(s.get('money', 0) for s in w['stocks'].values())
 
 
-def setup(city=2500, focus=None, duchy_id='first-duchy', rules=None):
+PROPOSED = {'settle': 'region-settle-4', 'carrier': 'carrier-2', 'economy': 'trade-2'}
+ADOPTED = {'settle': 'region-settle-3', 'carrier': 'carrier-1', 'economy': 'trade-1'}
+
+
+def setup(city=2500, focus=None, duchy_id='first-duchy', rules=None, profiles=None):
+    profiles = profiles or ADOPTED
     r = duchy.build(duchy_id)
     places = {}
     for s in r['settlements']:
@@ -51,13 +57,13 @@ def setup(city=2500, focus=None, duchy_id='first-duchy', rules=None):
             cast = settlement_gen.generate(s['settlement_seed'], hh, name=s['name'])
         else:
             cast = duchy.cast(r, s['id'])
-        cast['rules'] = dict(rules or RULES)
+        cast['rules'] = {**(rules or RULES), 'economy': profiles['economy']}
         places[s['id']] = (cast, s['cell'])
-    rw = RS.found_all(r, places)
+    rw = RS.found_all(r, places, profile=profiles['settle'])
     far_corner = 0  # nobody stands within 10 km of the duchy's corner, so every settlement is "far from the player"
     RS.set_focus(rw, far_corner if focus in (None, 'none') else
                  next(s['cell'] for s in r['settlements'] if s['id'] == focus))
-    region_trade.start(rw, 'carrier-1')
+    region_trade.start(rw, profiles['carrier'])
     rw['years_run'] = {'done': 0, 'seen': {sid: {pid for pid, p in rs['world']['people'].items()}
                                            for sid, rs in rw['places'].items()},
                        'alive': {sid: {pid for pid, p in rs['world']['people'].items() if p['alive']}
@@ -85,7 +91,7 @@ def run_year(rw, out_dir, t_start):
                 if v.get('wealth_class') == 'poor':
                     tally[sid, 'poor_days'] += 1
                     tally[sid, 'poor_short'] += short
-            seen, alive = yr['seen'][sid], yr['alive'][sid]
+            seen, alive = yr['seen'].setdefault(sid, set()), yr['alive'].setdefault(sid, set())
             for pid, p in w['people'].items():
                 if pid not in seen:
                     seen.add(pid)
@@ -130,7 +136,7 @@ def run_year(rw, out_dir, t_start):
             'moved_in': tally[sid, 'moved_in'], 'moved_out': tally[sid, 'moved_out'],
             'short_percent': round(100 * tally[sid, 'hh_short'] / max(1, tally[sid, 'hh_days']), 1),
             'poor_short_percent': round(100 * tally[sid, 'poor_short'] / max(1, tally[sid, 'poor_days']), 1),
-            'coin_start': coin0[sid], 'coin_end': coin(w),
+            'coin_start': coin0.get(sid, 0), 'coin_end': coin(w),
             'treasury': w['stocks'].get('treasury', {}).get('money', 0),
             'community_buildings': len(comm),
             'community_condition_avg': round(sum(comm) / max(1, len(comm)) / 100, 1),
@@ -148,6 +154,8 @@ def run_year(rw, out_dir, t_start):
     tot['carriers'] = {hub: {k: c['stats'][k] - carriers0[hub].get(k, 0) for k in c['stats']} | {'coin_now': c['stock'].get('money', 0)}
                        for hub, c in rw['trade']['carriers'].items()}
     tot['moves'] = len(rw.get('migration', {}).get('moves', []))
+    tot['founded'] = list(rw.get('growth', {}).get('founded', []))
+    tot['levels'] = {s['id']: s['level'] for s in r['settlements'] if s['id'] in rw['places']}
     tot['seconds'] = round(time.time() - t0)
     tot['seconds_total'] = round(time.time() - t_start)
     out = {'year': yr['done'], 'total': tot, 'settlements': rows}
@@ -162,6 +170,9 @@ def main():
     a.add_argument('--focus', default='none')
     a.add_argument('--out', default='duchy_years_out')
     a.add_argument('--resume', action='store_true')
+    a.add_argument('--proposed', action='store_true',
+                   help="the cards' recommended options and the fixes (region-settle-4, carrier-2, trade-2) instead of "
+                        "the adopted rules (region-settle-3, carrier-1, trade-1)")
     args = a.parse_args()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -170,7 +181,7 @@ def main():
     if args.resume and state.exists():
         rw = pickle.loads(state.read_bytes())
     else:
-        rw = setup(args.city, args.focus)
+        rw = setup(args.city, args.focus, profiles=PROPOSED if args.proposed else ADOPTED)
     while rw['years_run']['done'] < args.years:
         out = run_year(rw, out_dir, t_start)
         t = out['total']
