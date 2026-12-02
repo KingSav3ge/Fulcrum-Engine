@@ -1,4 +1,4 @@
-"""Trade rules for a steady state that lasts years (profile trade-1, need C3.13).
+"""Trade rules for a steady state that lasts years (profile trade-1, need C3.13; adopted by the user 2 December 2026).
 
 Opt-in: a cast selects it with `rules: {"economy": "trade-1"}`; without it nothing here
 runs and the settlement behaves as before. Numbers are in data/economy.json.

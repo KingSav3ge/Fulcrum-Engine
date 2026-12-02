@@ -997,7 +997,7 @@ and the weekly treat.
   baker who can afford ingredients (the labour market, C3.2).
 - Cooking slows a year's run by about 15%.
 
-### A steady state that lasts years (need C3.13, draft profile `trade-1`, 2 December 2026, PROPOSED)
+### A steady state that lasts years (need C3.13, profile `trade-1`, 2 December 2026)
 
 **Standard checks.** `tools/stress_people.py --years 3` now runs whole years and
 prints a money report for each year: coin held by each wealth class, the treasury
@@ -1026,7 +1026,12 @@ The trader's flows are kept as running totals in the world (`trade_flows`).
   wages and servants, and the extra food that work grows has almost no buyer.
 - 2,584 farthings of heirless coin sat unused in the steward's food store.
 
-**Draft profile `trade-1`** (opt-in: `rules.economy = "trade-1"`; without it
+**Decision (user, 2 December 2026): adopt both parts of `trade-1`**, thrifty buying
+and heirless coin to the treasury (option A of three; the others were thrifty buying
+only, or neither). The two trader options stay off. The steady-state target is still
+the user's to choose.
+
+**Profile `trade-1`** (opt-in: `rules.economy = "trade-1"`; without it
 nothing changes). Code in `runtime/economy.py`, numbers in `data/economy.json`.
 - **Thrifty buying (on):** a household short of food buys the most energy for its
   money first (oats, rye, barley before fish, cheese and salt pork). At market, the

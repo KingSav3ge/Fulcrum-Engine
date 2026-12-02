@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "fulcrum-economy-1",
- "status": "PROPOSED, not adopted: profile trade-1 is Claude's draft for need C3.13 (a steady state that lasts years). On by default in the draft: thrifty buying and heirless coin to the treasury. Off: the trader buying worked goods or grain (options for the user). Every number here is Claude's, for the user to review.",
+ "status": "Profile trade-1: thrifty buying and heirless coin to the treasury ADOPTED by the user on 2 December 2026 (option 'both parts'). The trader buying worked goods or grain stays off (options, not adopted). The keep amounts, demands and percentages are Claude's numbers, for the user to review.",
  "note": "Opt-in rule profile (a cast or campaign selects it with rules.economy = 'trade-1'). Without it the settlement behaves exactly as before. Quantities are grams; the trader's demand is per visit for each unit of the trader's scale (one unit per 11 people).",
  "profiles": {
   "trade-1": {
