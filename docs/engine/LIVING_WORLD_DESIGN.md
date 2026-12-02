@@ -1086,3 +1086,28 @@ region; every run conserves every stock). Totals are farthings.
   priority 2 (an almshouse, and options for how deadly a 40% harvest should be).
 - A 3-year run of 80 households takes about 45 seconds; `trade-1` adds nothing
   measurable.
+
+### Contests, injuries and free text (proposals, 2 December 2026, NOT adopted)
+
+Preparation for R5. Two opt-in prototypes in new files; current play is unchanged.
+
+- **How deadly contests are (U2):** four profiles, `contest-1-forgiving`,
+  `contest-1-grounded` (Claude recommends), `contest-1-harsh` and
+  `contest-1-intent`, measured over 4,000 fights per situation. Full options and
+  tables: `CONTESTS_AND_INJURIES_OPTIONS.md`. Code: `runtime/contests.py`, data:
+  `data/contests.json`, measurement: `tools/contest_deadliness.py`. Under Grounded, a
+  fist fight ends in a death about 1 time in 500 and a knife against bare hands about
+  1 in 8 untended (1 in 13 with a healer).
+- **Free text, engine side (C6.3):** interpretation format, action grammar, review
+  (ready, one question, confirm, rejected), reactions with timing and distance,
+  resolution through contests, and the what-happened record. Design and rule choices
+  F1 to F4: `FREE_TEXT_ENGINE_DESIGN.md`. Code: `runtime/freetext.py`, data:
+  `data/freetext.json`, profile `freetext-1`.
+- **For review (all Claude's numbers):** everything in `data/contests.json` and
+  `data/freetext.json`, listed with what each does in the two documents above: blow
+  odds (55% base, 1% a point, 5% to 95%), condition penalties, position and reach,
+  injury tables per option, yield and down limits, the day-3 crisis with a warning
+  the day before, healer effects, closed-wound shares, reaction time (0.9 s), running
+  speed (5 m/s average), wind-ups (punch 0.7 s, drawing a weapon 1.5 s), and the trait
+  limits for stepping in (courage 40), striking first (temper 65), fleeing (courage
+  under 30) and hitting back (temper 50).
