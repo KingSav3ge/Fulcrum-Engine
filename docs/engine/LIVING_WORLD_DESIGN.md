@@ -1895,3 +1895,9 @@ year; `labour-1`, `cook-split-1`, `trade-1`; every run conserves every stock):
 
 **Not yet:** migration between settlements (a rule for the user), the carrier's
 travel time, new settlements founded during play, and the city.
+
+**Earlier profiles keep their meaning** (checked 2 December 2026): a settlement on
+its own, without any of the new profiles, gives exactly the same stocks, people,
+households and ledger after 40 days on this branch as on main (3.5.9.2), for an
+ordinary 120-household run with `labour-1`, `cook-split-1` and `trade-1`, a plain
+40-household run, and the famine case.
