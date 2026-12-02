@@ -1531,7 +1531,7 @@ its own land and needs trade (R4).
 Built overnight on the user's instruction (2 December 2026, "Work on staging all
 possible WorldWard work for the next 8 hours without stopping, I'll approve things in
 the morning"). The profile is opt-in; nothing earlier changes meaning. Every number
-is Claude's, for review, and the harvest rule waits for the user's choice.
+is Claude's, for review; the harvest rule was adopted by the user on 2 December 2026 (fully, 40% to 140%).
 
 `runtime/region_settlement.py`, `data/region_settlement.json`,
 `tools/stress_region_settlement.py`, `tests/test_region_settlement.py`. A settlement
@@ -1552,8 +1552,8 @@ then the settlement.
   settlement's woods gave the same amount every day of the year.
 - **Common pasture** is limited to the grazing within reach (pasture, and half of
   the heath and moor).
-- **Harvests follow the region's weather** (rule waiting for the user, card posted
-  2 December 2026). Options: A each harvest scaled by the year's growth so far,
+- **Harvests follow the region's weather. ADOPTED by the user, 2 December 2026
+  (7:10 AM Halifax): "Yes, fully (40% to 140%)"**, option A (`growth_index`). Options were: A each harvest scaled by the year's growth so far,
   40% to 140% (recommended, built as `growth_index`); B the same held between 70%
   and 120% (`softened`); C fixed, as before (`fixed`).
 - A scenario can set a year's weather (`forced_year_kinds`, recorded as "set by the
@@ -1786,8 +1786,9 @@ reasons. Below its limit a herd grows by its own births; above it, it is culled.
 hives, as before, but building a sty, hen-house or hives with materials and labour
 is not yet modelled.
 
-**The settlement farm** (fix for `plots-1`'s farm emptying the treasury; rule waiting
-for the user, card posted 2 December 2026). Options: A wages only from the farm's own
+**The settlement farm** (fix for `plots-1`'s farm emptying the treasury). **ADOPTED by
+the user, 2 December 2026 (7:10 AM Halifax): "Only from the farm's own purse"**, option
+A. Options were: A wages only from the farm's own
 purse, and it hires only the workers the purse can pay for 30 days (built); B purse
 then treasury, as in `plots-1`, with a reserve kept for community work; C farm
 workers paid a share of the produce. Under A the council grows the farm only when its

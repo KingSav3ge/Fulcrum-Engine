@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "R3 (2 December 2026, PROVISIONAL): a settlement placed in its region. Built overnight on the user's instruction to keep staging work; every number here is Claude's, for review, and the harvest rule waits for the user's choice.",
+  "status": "R3 (2 December 2026, PROVISIONAL): a settlement placed in its region. Built overnight on the user's instruction to keep staging work; every number here is Claude's, for review, and the harvest rule growth_index (fully, 40% to 140%) was adopted by the user on 2 December 2026.",
   "profiles": {
     "region-settle-1": {
       "label": "a settlement in its region: its gathering draws on the region's land and stocks within reach, and the region's weather sets its harvests",
