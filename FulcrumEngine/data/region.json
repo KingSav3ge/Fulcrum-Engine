@@ -639,8 +639,10 @@
       "reach_km": 3,
       "min_people": 20,
       "needs_water_within_cells": 1,
-      "min_spacing_km": 4,
-      "min_spacing_note": "adopted by the user, 2 December 2026: at least 4 km between settlements; a larger settlement gets more land, so new settlements must stand further from its centre",
+      "min_spacing_km": 5,
+      "start_spacing_km": 10,
+      "start_spacing_note": "adopted by the user, 2 December 2026: settlements on the map at the start stand 10 km apart wherever the land allows (closer only down to min_spacing_km when no 10 km site is left), leaving room to grow without merging",
+      "min_spacing_note": "adopted by the user, 2 December 2026: at least 4 km between settlements, raised to 5 km the same day; a larger settlement gets more land, so new settlements must stand further from its centre",
       "founded_people": 30,
       "claim_permille_of_need": 1500,
       "claim_note": "A settlement claims a circle of land around its centre: its people times the land it takes to feed and warm one person in this region, times claim_permille_of_need (room for commons, woods and growth). A new settlement must be at least min_spacing_km from every centre and outside every claim, with room for its own. Half again (1500) adopted by the user, 2 December 2026."

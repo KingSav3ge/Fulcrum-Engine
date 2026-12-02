@@ -4,7 +4,8 @@ The first duchy (user, 2 December 2026) is described by a plan in data/duchies/:
 its seed, size and mix of country, and how many settlements of each level stand in
 it, with a site near the middle kept for a future city. build() makes the region
 (region.py), its animal trails (region_trails.py), and places every settlement
-under the founding rule (region_support.py): at least 4 km apart, outside every
+under the founding rule (region_support.py): at least 5 km apart (10 km for the
+starting settlements wherever the land allows), outside every
 other settlement's land, which grows with its size, and fed by its own land.
 
 Each settlement is a record: where it stands, its level and people, how many
@@ -102,7 +103,8 @@ def build(duchy_id):
         for _ in range(group['count']):
             want = rng.randint(*group['people'])
             spot = None
-            for i in sorted(watered, key=lambda i: (-local[i], i)):
+            for i in (i for gap in (sp['start_spacing_km'], 0) for i in sorted(watered, key=lambda i: (-local[i], i))
+                      if all(km(i, o['cell']) >= gap for o in placed)):
                 c = cells[i]
                 if min(c['x'], c['y'], n - 1 - c['x'], n - 1 - c['y']) * side < p['edge_margin_km'] * 1000:
                     continue

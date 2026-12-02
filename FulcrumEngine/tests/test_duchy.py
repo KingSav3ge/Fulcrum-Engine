@@ -80,7 +80,9 @@ class FirstDuchyTests(unittest.TestCase):
         for i, a in enumerate(ss):
             for b in ss[i + 1:]:
                 dist = math.hypot(a['x'] - b['x'], a['y'] - b['y']) * 1000
-                self.assertGreaterEqual(dist + 1, max(4000, a['claim_radius_m'] + b['claim_radius_m']), (a['id'], b['id']))
+                self.assertGreaterEqual(dist + 1, max(5000, a['claim_radius_m'] + b['claim_radius_m']), (a['id'], b['id']))
+                # the starting settlements stand 10 km apart (user, 2 December 2026); this duchy has room for it
+                self.assertGreaterEqual(dist + 1, 10000, (a['id'], b['id']))
         towns = [s for s in ss if s['level'] in ('town', 'city site')]
         for i, a in enumerate(towns):
             for b in towns[i + 1:]:

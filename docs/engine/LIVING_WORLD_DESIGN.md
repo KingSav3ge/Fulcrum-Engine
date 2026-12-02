@@ -1392,6 +1392,23 @@ Results (lowest, median and highest over six seeds):
 
 - Under the 4 km rule a dale holds only one or two settlements, because its first
   settlement takes the middle.
+
+**Spacing raised (user, 2 December 2026, 11:53 PM Halifax):** "More spacing
+actually, those places are very close together and don't leave room for them to
+plausibly grow without amalgamation.. Let's do 5km base space between settlement
+centers. Starting Settlements begin 10km apart as possible." So the founding rule's
+minimum is now **5 km** between centres (`min_spacing_km`), and the settlements on
+the map at the start stand **10 km** apart wherever the land allows
+(`start_spacing_km`; closer, down to 5 km, only when no 10 km site is left). The
+table above was made under 4 km. Under 5 km (ten seeds, lowest, median, highest):
+
+| Size | The cap | If each grows first | People in them |
+| --- | --- | --- | --- |
+| Dale | 1 | 1 | 600 to 1,350 |
+| Hundred | 4 to 5 (4) | 4 to 5 (4) | 1,160 to 3,000 |
+| March | 12 to 15 (14) | 12 to 15 (14) | 3,500 to 11,000 |
+| Shire | 49 to 54 (52) | 49 to 54 (52) | 17,700 to 37,500 |
+| Duchy | 430 to 447 (436) | 424 to 443 (436) | 152,000 to 343,000 |
 - **Cities hardly appear from their own land.** Within 3 km's walk a site rarely
   feeds more than 2,000 people. A city needs food brought from further away:
   trade, markets and roads (R4). So the several cities of a duchy come at R4.
@@ -1465,8 +1482,9 @@ time it is built. It is not a copy of a real place; that could be offered later.
 **How settlements are placed.** First the city site: the cell within 20 km of the
 middle, on a river at least 10 m wide, with the most land within reach; land for
 2,500 people is kept around it. Then towns, large villages, small villages and
-hamlets, each on the best-fed watered cell that obeys the founding rule (4 km apart
-and outside every other settlement's land), is 6 km or more from the border, leaves
+hamlets, each on the best-fed watered cell that obeys the founding rule (5 km apart
+and outside every other settlement's land), stands 10 km from every other
+settlement and the city site wherever the land allows (user, 2 December 2026), is 6 km or more from the border, leaves
 towns 35 km from each other and the city site, and has enough unclaimed land within
 3 km to feed its people.
 
@@ -1480,16 +1498,17 @@ deer, 26,000 boar, 410 wolves. Its land as found could feed about 565,000 people
 |---|---|---|---|---|
 | (city site) | kept for a city | land for 2,500 | none yet | 0 |
 | Wolding | town | 1,021 | 269 | 61 |
-| Norhurst | town | 1,574 | 415 | 64 |
-| Henmere | large village | 429 | 113 | 30 |
+| Norhurst | town | 1,574 | 415 | 63 |
+| Henmere | large village | 429 | 113 | 50 |
 | Thornden | large village | 244 | 64 | 32 |
-| Saltmere | large village | 222 | 58 | 50 |
-| Wilstead, Chalworth, Gatfield, Cromstow, Astmere | small villages | 168, 155, 122, 93, 61 | 44, 40, 32, 24, 16 | 9 to 59 |
-| Haling, Gatmere, Gatcombe, Penfield, Shelwell, Henthorpe, Stanhurst, Walbury, Crommere, Sheldon, Whitfield, Shelton | hamlets | 21 to 49 | 5 to 12 | 9 to 63 |
+| Saltmere | large village | 222 | 58 | 59 |
+| Wilstead, Chalworth, Gatfield, Cromstow, Astmere | small villages | 168, 155, 122, 93, 61 | 44, 40, 32, 24, 16 | 16 to 62 |
+| Haling, Gatmere, Gatcombe, Penfield, Shelwell, Henthorpe, Stanhurst, Walbury, Crommere, Sheldon, Whitfield, Shelton | hamlets | 21 to 49 | 5 to 12 | 10 to 72 |
 
-About 6,000 people in all. Most settlements stand in the north and middle, where the
-best-watered farmland is; the south-west and east are mostly wood, heath and moor
-with few people. The save is about 6.9 MB with trails.
+About 4,500 people in all. With 10 km spacing (user, 2 December 2026) every
+settlement stands 10 km or more from every other and from the city site, so they now
+spread across the north, west and south-east. The middle of the east is hill and
+wood and holds no one at the start; that is open country for later founding. The save is about 6.9 MB with trails.
 
 **Numbers set by Claude, for the user to review:** the zone maps (sizes 48 and
 24 km, 30% upland, 35% wooded); the broad height (60, 30 and 15 km waves, 600, 300

@@ -42,9 +42,10 @@ class RegionSupportTests(unittest.TestCase):
         self.assertTrue(all(sum(c.values()) == self.r['cell_m2'] for c in covers))
         self.assertEqual(S.land(self.r), [c['cover'] for c in self.r['cells']])  # the region itself is untouched
 
-    def test_the_founding_rule_keeps_4_km_and_larger_settlements_push_others_further(self):
+    def test_the_founding_rule_keeps_5_km_and_larger_settlements_push_others_further(self):
         sp = S.spec()['sites']
-        self.assertEqual(sp['min_spacing_km'], 4)
+        self.assertEqual(sp['min_spacing_km'], 5)
+        self.assertEqual(sp['start_spacing_km'], 10)
         side = 1000
         for grown in (False, True):
             found = S.sites(self.r, grown=grown)
@@ -52,15 +53,16 @@ class RegionSupportTests(unittest.TestCase):
             for i, a in enumerate(found):
                 for b in found[i + 1:]:
                     dist = math.hypot(a['x'] - b['x'], a['y'] - b['y']) * side
-                    self.assertGreaterEqual(dist + 1, max(4000, a['claim_radius_m'] + b['claim_radius_m']) if grown else 4000)
+                    self.assertGreaterEqual(dist + 1, max(5000, a['claim_radius_m'] + b['claim_radius_m']) if grown else 5000)
                 self.assertEqual(a['level'], S.level_of(a['people']))
         per = S._land_per_person(self.r, [S.cell_supply(self.r, i, c['cover']) for i, c in enumerate(self.r['cells'])])
         self.assertLess(S.claim_radius_m(self.r, 50, per), S.claim_radius_m(self.r, 2000, per))
         town = {'cell': 0, 'people': 3000}
         far = max(range(len(self.r['cells'])), key=lambda i: self.r['cells'][i]['x'] + self.r['cells'][i]['y'])
-        near = next(i for i, c in enumerate(self.r['cells']) if (c['x'], c['y']) == (4, 0))
+        near = next(i for i, c in enumerate(self.r['cells']) if (c['x'], c['y']) == (5, 0))
         self.assertTrue(S.may_found(self.r, [{'cell': 0, 'people': 30}], near, per))
-        self.assertFalse(S.may_found(self.r, [town], near, per))  # 4 km is not enough beside a town
+        self.assertFalse(S.may_found(self.r, [town], near, per))  # 5 km is not enough beside a town
+        self.assertFalse(S.may_found(self.r, [{'cell': 0, 'people': 30}], near - 1, per))  # 4 km is too close
         self.assertTrue(S.may_found(self.r, [town], far, per))
 
     def test_levels_are_the_users_five(self):
