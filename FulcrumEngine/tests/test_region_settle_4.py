@@ -138,6 +138,47 @@ class Settle4Test(unittest.TestCase):
         people.validate(ws)
         people.validate(wn)
 
+    def test_founders_are_the_best_fed_and_the_hungry_stay(self):
+        rw = copy.deepcopy(self.rw)
+        prof = G._profile(rw)
+        spec = prof['founding']
+        self.assertEqual(spec['founders_from'], 'best_fed')
+        w = rw['places']['a']['world']
+        rw['region']['day'] = 365
+        rw['migration']['feeds']['a'] = 0  # pretend the land is full
+        tied = M._tied(w)
+        free = [h for h in sorted(w['households']) if w['households'][h]['auto'] and people.living(w, h)
+                and not tied & set(people.living(w, h))]
+        hungry, fed = free[:5], free[5:]
+        for h in hungry:  # leave them a little grain only
+            for m in list(w['stocks'][h]):
+                if materials.data()['materials'].get(m, {}).get('food'):
+                    w['stocks'][h][m] = 0
+        for h in fed:
+            w['stocks'][h]['barley'] = w['stocks'][h].get('barley', 0) + 200_000
+        w['ledger'] = w.get('ledger', {})
+        calls = []
+        orig = G.found_from
+        G.found_from = lambda rw_, sid, hids, prof_=None: calls.append((sid, list(hids)))
+        try:
+            G._founding(rw, prof)
+        finally:
+            G.found_from = orig
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(set(calls[0][1]) & set(hungry))
+        self.assertEqual(len(calls[0][1]), spec['founders'])
+
+    def test_a_new_settlement_takes_no_newcomers_in_its_first_year(self):
+        rw = copy.deepcopy(self.rw)
+        s = M.spec(rw)
+        rw['migration']['feeds']['b'] = 10 ** 6
+        self.assertEqual(M._destinations(rw, 'a', s), ['b'])
+        meta = next(m for m in rw['region']['settlements'] if m['id'] == 'b')
+        meta['founded_day'] = rw['region']['day']
+        self.assertEqual(M._destinations(rw, 'a', s), [])
+        rw['region']['day'] += 365
+        self.assertEqual(M._destinations(rw, 'a', s), ['b'])
+
     def test_relevel_raises_levels_and_redraws_carriers(self):
         rw = copy.deepcopy(self.rw)
         import region_support as S

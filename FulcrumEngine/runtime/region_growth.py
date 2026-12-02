@@ -135,7 +135,19 @@ def _founding(rw, prof):
         hungry = [h for h in _hungry(w) if not tied & set(P.living(w, h))]
         if len(hungry) < spec['hungry_households']:
             continue
-        found_from(rw, sid, hungry[:spec['founders']], prof)
+        if spec.get('founders_from') == 'best_fed':
+            # the households best able to make a start go; the hungry stay where care can reach them
+            fed = sorted(((P.food_days_x10(w, h), h) for h, v in w['households'].items()
+                          if v['auto'] and P.living(w, h) and not tied & set(P.living(w, h))
+                          and P.food_days_x10(w, h) >= spec['founders_min_food_days'] * 10), key=lambda x: (-x[0], x[1]))
+            founders = [h for _, h in fed[:spec['founders']]]
+            if len(founders) < spec['founders']:
+                _record(rw, 'founding refused', f'{_name(rw["region"], sid)}: fewer than {spec["founders"]} households '
+                        f'have {spec["founders_min_food_days"]} days of food to make a start', settlement=sid)
+                continue
+        else:
+            founders = hungry[:spec['founders']]
+        found_from(rw, sid, founders, prof)
 
 
 def _site_near(rw, sid, people_count):
@@ -226,13 +238,16 @@ def found_from(rw, sid, hids, prof=None):
     fed, cell = best
     new_id = f'f{len(rw.setdefault("growth", {"records": []}).setdefault("founded", [])) + 1}'
     parts = region.data().get('place_names') or {}
-    name = f'New {_name(r, sid)}' if not parts else None
+    origin = _name(r, sid)
+    name = f'New {origin[4:] if origin.startswith("the ") else origin}' if not parts else None
     if name is None:
         rng = random.Random(f'fulcrum-place-name:{new_id}:{r["day"]}')
         name = rng.choice(parts.get('first', ['New'])) + rng.choice(parts.get('second', ['ton']))
     cast, ids, beasts = founding_cast(ws, hids, f'{sid}:{r["day"]}:{new_id}', name)
+    who = ('these households had the food to make a start' if (prof or _profile(rw)).get('founding', {}).get('founders_from') == 'best_fed'
+           else 'these households were among its hungriest')
     why = (f'founding (region-settle-4, card, recommended option): {_name(r, sid)} holds more people than its land '
-           f'feeds, and these households were among its hungriest; they founded {name}')
+           f'feeds and has hungry households; {who}; they founded {name}')
     # leave the old settlement's books: everything they own is carried to the new one
     for hid in hids:
         for account in (hid, 'seed:' + hid):

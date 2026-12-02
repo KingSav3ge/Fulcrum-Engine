@@ -198,7 +198,8 @@ def new_game(options=None):
                      f'its land feeds about {best[0]} people')
         region._record(r, 'grant made', grant_why, cell=cell)
     r['settlements'].append({'id': PLAYER_SID, 'name': founder['name'], 'level': 'hamlet', 'cell': cell,
-                             'people': len(founder['people']), 'x': cell % n, 'y': cell // n, 'player': True})
+                             'people': len(founder['people']), 'x': cell % n, 'y': cell // n, 'player': True,
+                             'founded_day': 0})
     region_roads.join_new(r, r['settlements'][-1])
     places[PLAYER_SID] = (founder, cell)
     rw = RS.found_all(r, places, profile=profiles['settle'])

@@ -85,10 +85,17 @@ def _destinations(rw, sid, s, incoming=None):
         w = rw['places'][other]['world']
         coming = (incoming or {}).get(other, 0) if d.get('count_same_day') else 0
         room = rw['migration']['feeds'][other] + _work_room(w, d)
+        if d.get('new_settlement_closed_days') and _founded_within(rw, other, d['new_settlement_closed_days']):
+            continue  # region-settle-4: a new settlement has harvested nothing yet
         if (km <= s['day_walk_km'] and _short_permille(w) <= d['max_short_permille']
                 and _alive(w) + coming < room):
             out.append((km, other))
     return [o for _, o in sorted(out)]
+
+
+def _founded_within(rw, sid, days):
+    meta = next((m for m in rw['region']['settlements'] if m['id'] == sid), {})
+    return 'founded_day' in meta and rw['region']['day'] - meta['founded_day'] < days
 
 
 def _tied(w):

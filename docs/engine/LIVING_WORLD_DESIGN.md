@@ -2259,6 +2259,21 @@ else: no garden beds, home animals, hay or settlement farm appear from nowhere
 (`founded_during_play`). Every founding and move conserves people, goods and animals; the
 tests check it.
 
+**First try of the proposed run (found and fixed, 2 December 2026).** In year 2 the first
+two new hamlets were founded by the 5 hungriest households of the city, with under 5 days
+of food each, on 1 January, when there is no wild food. All 36 founders starved within a
+month, and 63 hungry newcomers joined the new hamlet before anything had been harvested.
+Two changes, both Claude's numbers for review:
+
+- The founders are the 5 untied households with the most food, each with at least 60
+  days of it. The hungry stay where the adopted care (kin, steward, almshouse) reaches them,
+  and the homes the founders leave are free for them. If fewer than 5 households have 60
+  days of food, no hamlet is founded that year and the reason is recorded.
+- A settlement founded during play takes no newcomers in its first 365 days. The player's
+  own grant in Rise counts as founded on day 0.
+
+Founding stays at the year's start, because each settlement's seasons run on its own clock.
+
 A 25-year run on these profiles is in progress (`duchy_years.py --proposed`); its results
 will be added here.
 

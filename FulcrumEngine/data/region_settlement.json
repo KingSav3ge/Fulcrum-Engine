@@ -192,7 +192,9 @@
       "people_per_worker": 4,
       "note": "Claude's numbers, for review. 'Spare land or work' (the user's rule) now counts work too: a place has room for as many movers as the day labourers its employers wanted but could not find over the last 30 days, times 4 people for each worker's household. Before, only land counted, so the city, which holds more people than its own land feeds, could never take anyone."
      },
-     "count_same_day_note": "Bug fix (25-year run, 2 December 2026): movers leaving on the same day are counted against each destination together, so dozens of families can no longer pick one village on one morning (Henmere took 180 people a year in years 4 and 5, then lost 97 to hunger in year 6)."
+     "count_same_day_note": "Bug fix (25-year run, 2 December 2026): movers leaving on the same day are counted against each destination together, so dozens of families can no longer pick one village on one morning (Henmere took 180 people a year in years 4 and 5, then lost 97 to hunger in year 6).",
+     "new_settlement_closed_days": 365,
+     "new_settlement_note": "Claude's number, for review: a settlement founded during play takes no newcomers in its first 365 days. Its land could feed many, but nothing has been harvested yet; in the first try 63 hungry newcomers joined a new hamlet in its first year."
     },
     "young_portion": {
      "food_days": 30,
@@ -226,7 +228,10 @@
     "hungry_households": 5,
     "founders": 5,
     "founded_name_parts": "place_names",
-    "note": "Card 'Choose when new settlements are founded', recommended option (PROVISIONAL): once a year, when a place holds more people than its land feeds and 5 or more of its households have been hungry (under 5 days of food) at the year's end, the 5 hungriest households found a hamlet on the best lawful site within a day's walk (30 km). They take their goods, animals and seed."
+    "note": "Card 'Choose when new settlements are founded', recommended option (PROVISIONAL): once a year, when a place holds more people than its land feeds and 5 or more of its households are hungry (under 5 days of food), 5 households found a hamlet on the best lawful site within a day's walk (30 km). They take their goods, animals and seed.",
+    "founders_from": "best_fed",
+    "founders_min_food_days": 60,
+    "timing_note": "Claude's numbers, for review, after the first proposed run (2 December 2026): the founders are the 5 untied households with the most food, each with at least 60 days of it (enough to reach their first harvest with some to spare). In the first try the 5 hungriest households left with under 5 days of food in January, when there is no wild food, and all of them starved within a month. Now the hungry stay behind, where the adopted care (kin, steward, almshouse) reaches them, and the homes the founders leave are free for them. Founding stays at the year's start, because each settlement's seasons run on its own clock."
    },
    "relevel": {
     "enabled": true,
