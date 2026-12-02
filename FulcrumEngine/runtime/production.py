@@ -114,12 +114,28 @@ def _spare(w, seller, material, buyer):
                      if material in P.jobs()['jobs'][w['people'][p]['job']].get('tools', []))
         return max(0, have - needed - 0)
     reserve = data().get('keep_inputs_g', {}).get(material, 0)
+    by_job = _input_reserves()
     for p in P.living(w, seller):
-        job = w['people'][p]['job']
-        for proc in data()['processes'].values():
-            if proc.get('job') == job and material in proc.get('inputs', {}):
-                reserve = max(reserve, proc['inputs'][material] * 8)
+        reserve = max(reserve, by_job.get((w['people'][p]['job'], material), 0))
     return max(0, have - reserve)
+
+
+_RESERVES = {}
+
+
+def _input_reserves():
+    """{(job, material): eight batches of that input} for every process, worked out once (speed only: the same
+    figures _spare used to find by searching every process for each household)."""
+    procs = data()['processes']
+    if _RESERVES.get('of') is not procs:
+        table = {}
+        for proc in procs.values():
+            for m, g in proc.get('inputs', {}).items():
+                key = (proc.get('job'), m)
+                table[key] = max(table.get(key, 0), g * 8)
+        _RESERVES.clear()
+        _RESERVES.update(of=procs, table=table)
+    return _RESERVES['table']
 
 
 def _holders(w, material):
@@ -146,15 +162,16 @@ def procure(w, buyer, material, quantity, *, into=None, why='bought'):
     if w['stocks'][buyer].get('money', 0) <= 0:
         return 0
     candidates = _holders(w, material)
-    sellers = sorted((h for h in candidates if _spare(w, h, material, buyer) > 0),
-                     key=lambda h: -_spare(w, h, material, buyer))
+    # each seller's spare is worked out once: buying from one seller changes no other seller's spare
+    spare = {h: _spare(w, h, material, buyer) for h in candidates}
+    sellers = sorted((h for h in candidates if spare[h] > 0), key=lambda h: -spare[h])
     for seller in sellers:
         if got >= quantity:
             break
         purse = w['stocks'][buyer].get('money', 0)
         if purse <= 0:
             break
-        take = min(quantity - got, _spare(w, seller, material, buyer))
+        take = min(quantity - got, spare[seller])
         cost = P._price(w, material, take)
         if cost > purse:
             if materials.data()['materials'][material].get('item'):
