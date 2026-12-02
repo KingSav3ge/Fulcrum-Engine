@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "fulcrum-region-1",
-  "status": "R1 (2 December 2026): the region on its own, with no settlements. Every number here is Claude's, for the user to review. Weather figures are placeholders until ChatGPT's G1.17 research replaces them. Region sizes: option A (dale, hundred, march) adopted by the user on 2 December 2026; the shire stays in the data for tests only.",
+  "status": "R1 (2 December 2026): the region on its own, with no settlements. Every number here is Claude's, for the user to review. Weather figures are placeholders until ChatGPT's G1.17 research replaces them. Region sizes: option A (dale, hundred, march) adopted by the user on 2 December 2026; later that day the user added the duchy, 120 by 120 km, as the largest; the shire stays as a size between march and duchy.",
   "note": "Opt-in rule profile region-1. Nothing in current play reads this file: a region exists only when region.generate(seed, size, profile='region-1') is called (tools/stress_region.py, tests). Units: areas in square metres, masses in grams, animals in whole heads, temperatures in tenths of a degree Celsius, rain in tenths of a millimetre, rates in thousandths (permille) unless named otherwise.",
   "profiles": {
     "region-1": {
@@ -30,8 +30,8 @@
       "km2": 1600
     },
     "duchy": {
-      "label": "duchy (about 80 km by 80 km; several counties' worth)",
-      "km2": 6400
+      "label": "duchy (120 km by 120 km; adopted by the user, 2 December 2026)",
+      "km2": 14400
     }
   },
   "size_options": {
@@ -641,7 +641,7 @@
       "min_spacing_note": "adopted by the user, 2 December 2026: at least 4 km between settlements; a larger settlement gets more land, so new settlements must stand further from its centre",
       "founded_people": 30,
       "claim_permille_of_need": 1500,
-      "claim_note": "A settlement claims a circle of land around its centre: its people times the land it takes to feed and warm one person in this region, times claim_permille_of_need (room for commons, woods and growth). A new settlement must be at least min_spacing_km from every centre and outside every claim, with room for its own."
+      "claim_note": "A settlement claims a circle of land around its centre: its people times the land it takes to feed and warm one person in this region, times claim_permille_of_need (room for commons, woods and growth). A new settlement must be at least min_spacing_km from every centre and outside every claim, with room for its own. Half again (1500) adopted by the user, 2 December 2026."
     },
     "levels": {
       "adopted": "names adopted by the user, 2 December 2026 (hamlets, small and large villages, towns and cities); the people bounds are Claude's, for review",

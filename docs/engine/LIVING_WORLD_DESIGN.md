@@ -1306,9 +1306,8 @@ of year); and the settled test of a quarter to one and a half times capacity.
 over a whole year, not a simulation; it changes no region and no world.
 
 **Region sizes adopted (user, 2 December 2026, U7): dale 25 km², hundred 100 km²,
-march 400 km²; later the same day, the user added that a region can be as large as
-a duchy.** The shire (1,600 km²) and a duchy (6,400 km², Claude's guess) are
-reported too. The people figures below are for the first three, ten seeds each.
+march 400 km²; later the same day, the user added the duchy, 120 by 120 km
+(14,400 km²), as the largest.** The shire (1,600 km²) stays as a size between them. The people figures below are for the first three, ten seeds each.
 
 #### How many people the land feeds and warms
 
@@ -1368,10 +1367,11 @@ People the land can carry, at bare need (lowest, median and highest over the see
   settlement gets more land, so a new settlement must stand further from an older
   one's centre.
 
-**How the founding rule works (Claude's numbers, for review).** A settlement claims
-a circle of land around its centre. Its area is the settlement's people, times the
-land it takes to feed and warm one person in that region, times 1.5 (room for
-commons, woods and growth). A new settlement must stand at least 4 km from every
+**How the founding rule works.** A settlement claims a circle of land around its
+centre. Its area is the settlement's people, times the land it takes to feed and
+warm one person in that region, times 1.5: half again its need, for commons, woods
+and growth (**adopted by the user, 2 December 2026**; the other numbers here are
+Claude's, for review). A new settlement must stand at least 4 km from every
 centre, and its own claim must not overlap any other's. A newly founded settlement
 counts as 30 people, so between small places the 4 km is what decides. Beside a
 town of 3,000 in a vale, a newcomer must stand about 5 to 6 km away.
@@ -1388,7 +1388,7 @@ Results (lowest, median and highest over six seeds):
 | Hundred, 100 km² | 4 to 7 (5) | 4 to 6 (5) | 1,400 to 2,600 | 1 / 2 / 1 / 1 / 0 |
 | March, 400 km² | 19 to 22 (21) | 15 to 20 (19) | 4,900 to 10,600 | 3 / 8 / 3 / 6 / 0 |
 | Shire, 1,600 km² | 76 to 82 (77) | 66 to 73 (70) | 19,000 to 39,000 | 9 / 29 / 11 / 19 / 0 (up to 3) |
-| Duchy, 6,400 km² | 296 to 303 (300) | 260 to 271 (268) | 76,000 to 149,000 | 38 / 116 / 44 / 84 / 0 (up to 5) |
+| Duchy, 14,400 km² | 656 to 668 (661) | 578 to 588 (587) | 164,000 to 334,000 | 70 / 237 / 110 / 189 / 0 (up to 8) |
 
 - Under the 4 km rule a dale holds only one or two settlements, because its first
   settlement takes the middle.
@@ -1399,16 +1399,16 @@ Results (lowest, median and highest over six seeds):
   maximum, because each claims half again what it uses and some land lies out of
   anyone's reach.
 - How much land a larger settlement claims changes how many fit. At exactly its
-  need (instead of half again) a march holds a median of 21 grown settlements and
-  a duchy 300. At twice its need, 15 and 245.
+  need (instead of half again) a march holds a median of 21 grown settlements, and
+  at twice its need 15 (the user chose half again).
 
-**The duchy's size is Claude's guess (U7).** The duchy is set at 6,400 km² (80 by
-80 km), the next step after the shire. For comparison, the county palatine of
-Lancaster was about 4,800 km², Brabant about 10,000, and Normandy and Brittany
-about 30,000 each. A 6,400 km² duchy is generated and run for ten years in about
-3 seconds, and its save is about 1.9 MB. Its 10-year empty check: 5 of 5 duchies
-settled, every species between 55% and 102% of capacity. Simulating its 300 settlements in full
-needs detail by distance (C1.5) and the speed work (C1.9).
+**The duchy is 120 by 120 km, 14,400 km² (user, 2 December 2026).** For comparison,
+Normandy and Brittany were about 30,000 km² each, Brabant about 10,000, and the county
+palatine of Lancaster about 4,800. A duchy is generated (with its 30 settling years)
+in about 3 seconds and runs ten years in under 1 second; its save is about 4.3 MB,
+the one save that is no longer small. Its 10-year empty check: 4 of 4 duchies
+settled, every species between 55% and 102% of capacity. Simulating its 600 or so
+settlements in full needs detail by distance (C1.5) and the speed work (C1.9).
 
 **Numbers set by Claude, for the user to review (all in `data/region.json`,
 `support`):** the 120-household mix used for need; a third left fallow; 15% grain
