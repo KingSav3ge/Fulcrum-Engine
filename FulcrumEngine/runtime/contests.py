@@ -53,12 +53,23 @@ def validate_data(d):
     for kind in d['odds']['base']:
         assert kind in d['scores'] and f'{kind}_defend' in d['scores'], kind
     assert sum(v['weight'] for k, v in d['locations'].items() if k != 'note') > 0
+    assert d['provisional_profile'] in d['profiles']
     assert set(d['intent']) - {'note'} == {'subdue', 'hurt', 'kill'}
     assert set(d['wound_death_percent']) - {'note'} == classes
 
 
+def profile_name(w):
+    """The contests profile in force. A cast that selects free text (freetext-1) without naming a
+    contests profile gets the provisional choice for U2 (data: provisional_profile)."""
+    rules = w.get('rules', {})
+    key = rules.get('contests')
+    if key is None and rules.get('freetext') == 'freetext-1':
+        key = data()['provisional_profile']
+    return key
+
+
 def profile(w):
-    key = w.get('rules', {}).get('contests')
+    key = profile_name(w)
     return data()['profiles'][key] if key else None
 
 
@@ -267,14 +278,14 @@ def apply_fight(w, record, *, witnesses=()):
     for pid in (a, b):
         wounds = ', '.join(f'{i["severity"]} ({i["where"]})' for i in record['injuries'][pid]) or 'unhurt'
         people._record(w, pid, f'fought {b if pid == a else a}',
-                       f'{w["rules"]["contests"]}: {len(record["blows"])} blows, {hits} landed, ended {record["end"]}; '
+                       f'{profile_name(w)}: {len(record["blows"])} blows, {hits} landed, ended {record["end"]}; '
                        f'wounds: {wounds}', kind='fought', request_id=record['request_id'])
     w.setdefault('contests', []).append({k: record[k] for k in ('kind', 'request_id', 'at', 'between', 'end', 'loser',
                                                                'weapons', 'intents')})
     for pid in record['killed']:
         import demography
         last = record['injuries'][pid][-1]
-        demography._die(w, pid, f'{w["rules"]["contests"]}: killed by a {last["severity"]} blow to the {last["where"]} '
+        demography._die(w, pid, f'{profile_name(w)}: killed by a {last["severity"]} blow to the {last["where"]} '
                                 f'from {last["by"]} ({last["weapon"]})')
 
 
@@ -332,7 +343,7 @@ def day(w):
                 out = crisis(prof, inj, carer is not None, inj['digest'])
                 inj['crisis'] = {**out, 'cared_by': carer}
                 if out['dies']:
-                    demography._die(w, pid, f'{w["rules"]["contests"]}: died of a {inj["severity"]} wound to the '
+                    demography._die(w, pid, f'{profile_name(w)}: died of a {inj["severity"]} wound to the '
                                             f'{inj["where"]} (odds {out["death_odds"] / 100:g}%, '
                                             f'{"tended by " + carer if carer else "untended"})')
                     break
@@ -342,7 +353,7 @@ def day(w):
                     for stat in loc['lasting']:
                         p['potential'][stat] = max(1, p['potential'][stat] - pts)
                         p['stats'][stat] = max(1, p['stats'][stat] - pts)
-                    people._record(w, pid, 'lasting harm', f'{w["rules"]["contests"]}: {inj["severity"]} wound to the '
+                    people._record(w, pid, 'lasting harm', f'{profile_name(w)}: {inj["severity"]} wound to the '
                                    f'{inj["where"]} cost {pts} points of {" and ".join(loc["lasting"])} '
                                    f'(odds {out["lasting_odds"] / 100:g}%)', kind='lasting_harm')
 

@@ -132,5 +132,66 @@ class ResolveTests(unittest.TestCase):
             freetext.resolve(w, freetext.parse(w, 'oren', 'I punch Jory'), 'x', confirmed=True)
 
 
+class ProvisionalChoiceTests(unittest.TestCase):
+    """U2 and F1 to F4 are built with the recommended options, provisionally (2 Dec 2026)."""
+
+    def setUp(self):
+        self.saved = dict(freetext.data()['choices'])
+
+    def tearDown(self):
+        freetext.data()['choices'].update(self.saved)
+
+    def test_free_text_alone_uses_the_provisional_contests_profile(self):
+        w = world({'freetext': 'freetext-1'})
+        self.assertEqual(contests.profile_name(w), contests.data()['provisional_profile'])
+        self.assertTrue(freetext.enabled(w))
+        out = freetext.resolve(w, freetext.parse(w, 'oren', 'I punch Jory'), 'p', confirmed=True)
+        self.assertEqual(out['rules']['contests'], 'contest-1-grounded')
+        self.assertIsNone(contests.profile(world({})))
+
+    def test_f1_words_by_default_bands_or_odds_on_request(self):
+        w = world()
+        i = freetext.parse(w, 'oren', 'I punch Jory')
+        self.assertNotIn('risk', freetext.review(w, i)['actions'][0])
+        freetext.data()['choices']['F1_risk_shown'] = 'band'
+        self.assertIn(freetext.review(w, i)['actions'][0]['risk'], ('unlikely', 'doubtful', 'even', 'likely', 'very likely'))
+        freetext.data()['choices']['F1_risk_shown'] = 'odds'
+        self.assertIsInstance(freetext.review(w, i)['actions'][0]['risk'], int)
+
+    def test_f2_a_stopped_attempt_halts_the_rest_of_the_turn(self):
+        for n in range(30):
+            w = world()
+            out = freetext.resolve(w, freetext.parse(w, 'oren', 'I stab Jory with my knife, then I threaten Mira'),
+                                   f's{n}', confirmed=True)
+            if out['attempts'][0]['status'] == 'stopped':
+                self.assertEqual(out['attempts'][1]['status'], 'not_reached')
+                break
+        else:
+            self.fail('never stopped')
+        freetext.data()['choices']['F2_turn'] = 'one_action'
+        w = world()
+        out = freetext.resolve(w, freetext.parse(w, 'oren', 'I threaten Jory, then I persuade Mira'), 'o', confirmed=True)
+        self.assertEqual(out['attempts'][1]['status'], 'not_this_turn')
+
+    def test_f3_respond_once_by_default_or_fight_to_the_end(self):
+        w = world()
+        out = freetext.resolve(w, freetext.parse(w, 'oren', 'I punch Jory'), 'f', confirmed=True)
+        self.assertTrue({'hit_back', 'backed_away'} & {f['fact'] for f in out['attempts'][0]['facts']})
+        freetext.data()['choices']['F3_after_blow'] = 'fight_to_end'
+        w = world()
+        out = freetext.resolve(w, freetext.parse(w, 'oren', 'I punch Jory'), 'f', confirmed=True)
+        self.assertIn('fought_on', {f['fact'] for f in out['attempts'][0]['facts']})
+        freetext.data()['choices']['F3_after_blow'] = 'player_chooses'
+        w = world()
+        out = freetext.resolve(w, freetext.parse(w, 'oren', 'I punch Jory'), 'f', confirmed=True)
+        self.assertTrue(any(f.get('fight_offered') for f in out['attempts'][0]['facts']))
+
+    def test_f4_nobody_steps_in_when_switched_off(self):
+        freetext.data()['choices']['F4_bystanders'] = 'nobody'
+        w = world()
+        out = freetext.resolve(w, freetext.parse(w, 'oren', 'I stab Jory with my knife'), 'n', confirmed=True)
+        self.assertFalse(any(f['fact'] in ('stepped_in', 'shouted') for f in out['attempts'][0]['facts']))
+
+
 if __name__ == '__main__':
     unittest.main()

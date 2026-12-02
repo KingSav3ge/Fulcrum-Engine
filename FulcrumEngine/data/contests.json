@@ -2,6 +2,8 @@
   "schema_version": 1,
   "id": "fulcrum-contests-1",
   "status": "PROPOSAL. Every figure here was set by Claude on 2 December 2026 for the user to review. How deadly contests are is user decision U2; the four profiles below are the options in docs/engine/CONTESTS_AND_INJURIES_OPTIONS.md. Nothing here runs unless a cast opts in with rules: {\"contests\": \"<profile>\"}. Research check later: ChatGPT G1.11 and G1.20.",
+  "provisional_profile": "contest-1-grounded",
+  "provisional_note": "PROVISIONAL choice for U2, built overnight on 2 December 2026 at the coordinator's request: Claude's recommended option (Grounded) is used when a cast selects free text (freetext-1) without naming a contests profile. The user has not chosen yet; change this one line to switch.",
   "odds": {
     "note": "odds in hundredths of a percent. odds = base + (attacker score - defender score) x per_point, then clamped 5%..95% (chance.clamp_odds)",
     "per_point": 100,

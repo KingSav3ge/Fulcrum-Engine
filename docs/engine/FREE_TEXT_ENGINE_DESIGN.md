@@ -197,7 +197,7 @@ and a reference for the format.
 ## 8. What the prototype covers
 
 `FulcrumEngine/runtime/freetext.py` with `data/freetext.json`, tested in
-`tests/test_freetext.py` (13 tests):
+`tests/test_freetext.py` (18 tests):
 
 - the rule-based parser: quoted speech, one action per clause, targets by name or
   pronoun, weapons, intent words, stealth words, and hopes split off at phrases like
@@ -249,3 +249,21 @@ and per-character knowledge beyond told claims (C1.3).
 All of the reaction numbers (the 0.9 s reaction time, 5 m/s running, courage 40 to
 step in, temper 65 to strike first, courage 30 to flee, temper 50 to hit back,
 affinity 30 to care, confidence 60 to ask a question) are Claude's, for review.
+
+## Provisional choices built overnight (2 December 2026)
+
+At the coordinator's request, the recommended option for each choice is built and
+switched on provisionally, so the prototype can be tried as a whole. **The user has
+not chosen yet.** Each is one line in `data/freetext.json` under `choices`, and the
+other options are built too, so switching needs no code:
+
+| Choice | Built as (provisional) | Other options, also built |
+| --- | --- | --- |
+| F1 what the player sees | `words`: a warning, no odds | `band` (unlikely, doubtful, even, likely, very likely), `odds` |
+| F2 actions in a turn | `all_clauses`: in order; a stopped attempt or a downed character ends the turn (`not_reached`) | `one_physical`, `one_action` (the rest are `not_this_turn`) |
+| F3 after a blow | `respond_once`: the other hits back once or backs away | `fight_to_end` (the full fight runs), `player_chooses` (they square up and a fight is offered) |
+| F4 bystanders | `own_rules`: kin, friends (affinity 30+), the constable and steward | `officials_and_kin`, `nobody` |
+
+A cast that selects `freetext-1` without naming a contests profile now uses the
+provisional U2 choice, Grounded (`provisional_profile` in `data/contests.json`).
+The what-happened record lists the choices in force under `rules`, for replay.

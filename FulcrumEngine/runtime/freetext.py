@@ -42,7 +42,19 @@ def data():
         assert v.get('contest') is None or v['contest'] in contests.data()['odds']['base'], verb
     for verb in d['parser']['verbs']:
         assert verb in d['verbs'], verb
+    for key, value in d['choices'].items():
+        if key != 'note' and not key.endswith('_options'):
+            assert value in d['choices'][key[:2] + '_options'], key
     return d
+
+
+def rule_choice(key):
+    """The rule choices F1 to F4 (data: choices). PROVISIONAL until the user decides."""
+    return data()['choices'][key]
+
+
+def _band(odds):
+    return next(label for limit, label in data()['risk_bands'] if odds < limit)
 
 
 def enabled(w):
@@ -142,6 +154,13 @@ def review(w, interp):
             if v['risky']:
                 row['confirm'] = True
                 warnings.append(_warning(w, a))
+            # F1: what the player sees before a risky attempt.
+            if v.get('contest') and a.get('target') and rule_choice('F1_risk_shown') != 'words':
+                wa, wd = contests.weapon(a.get('instrument')), contests.weapon(None)
+                bonus = wa['hit'] + (wa['reach'] - wd['reach']) * contests.data()['position']['reach_per_step']
+                kind = 'intimidate' if a['verb'] == 'threaten' else v['contest']
+                odds = contests.odds(w['people'][actor], w['people'][a['target']], kind, bonus if kind == 'strike' else 0)
+                row['risk'] = odds if rule_choice('F1_risk_shown') == 'odds' else _band(odds)
         out.append(row)
     status = ('clarify' if questions else 'rejected' if out and all(r['status'] == 'rejected' for r in out)
               else 'confirm' if warnings else 'ready')
@@ -167,8 +186,12 @@ def reach_ms(person, distance_m):
 def _bystander_choice(w, q, actor, target):
     r = data()['reaction']
     p = w['people'][q]
-    cares = (q in w['kin'].get(target, {}) or w['affinity'][q].get(target, 0) >= r['intervene_affinity_at_least']
-             or p.get('job') in r['intervene_jobs'])
+    rule = rule_choice('F4_bystanders')  # who steps in on their own
+    if rule == 'nobody':
+        return 'watch'
+    cares = q in w['kin'].get(target, {}) or p.get('job') in r['intervene_jobs']
+    if rule == 'own_rules':
+        cares = cares or w['affinity'][q].get(target, 0) >= r['intervene_affinity_at_least']
     if not cares or p.get('injuries') and contests.pain(p) >= contests.data()['fight']['down_pain']:
         return 'watch'
     return 'intervene' if p['traits']['courage'] >= r['intervene_courage_at_least'] else 'shout'
@@ -201,7 +224,7 @@ def _wound(w, pid, injury, rec, facts):
     facts.append({'fact': 'wounded', 'who': pid, 'by': rec['by'], 'severity': injury['severity'],
                   'where': injury['where'], 'weapon': injury['weapon'], 'odds': rec['odds'], 'draw': rec['draw']})
     if rec.get('killed'):
-        demography._die(w, pid, f'freetext-1/{w["rules"]["contests"]}: killed by a blow to the {injury["where"]} '
+        demography._die(w, pid, f'freetext-1/{contests.profile_name(w)}: killed by a blow to the {injury["where"]} '
                                 f'from {rec["by"]} ({injury["weapon"]})')
         facts.append({'fact': 'killed', 'who': pid, 'by': rec['by']})
 
@@ -270,7 +293,16 @@ def _physical(w, rid, n, actor, a, facts, positions):
             _affinity(w, q, actor, r['witness_affinity_change'])
     if a['verb'] == 'strike':
         rec, injury = _blow(w, rid, f'a{n}', actor, target, weapon, a.get('intent', 'hurt'), not noticed, facts)
-        if w['people'][target]['alive']:
+        after = rule_choice('F3_after_blow')
+        if w['people'][target]['alive'] and w['people'][actor]['alive'] and after == 'fight_to_end':
+            fight = contests.fight(w, actor, target, f'{rid}:a{n}:fight', weapons=(weapon, None),
+                                   intents=(a.get('intent', 'hurt'), 'hurt'))
+            contests.apply_fight(w, fight, witnesses=present(w, actor))
+            facts.append({'fact': 'fought_on', 'end': fight['end'], 'loser': fight['loser'],
+                          'blows': len(fight['blows'])})
+        elif w['people'][target]['alive'] and after == 'player_chooses':
+            facts.append({'fact': 'squared_up', 'who': target, 'fight_offered': True})
+        elif w['people'][target]['alive']:
             t = w['people'][target]
             if t['traits']['temper'] >= r['retaliate_temper_at_least'] and contests.pain(t) < contests.data()['fight']['down_pain']:
                 facts.append({'fact': 'hit_back', 'who': target})
@@ -338,11 +370,18 @@ def resolve(w, interp, request_id, *, confirmed=False):
     record = {'request_id': request_id, 'actor': actor, 'at': w['seconds'], 'committed': True,
               'said': [{'words': s['words'], 'to': s.get('to'), 'heard_by': present(w, actor)} for s in interp.get('speech', [])],
               'attempts': [], 'hopes': rv['hopes'],
-              'rules': {'freetext': 'freetext-1', 'contests': w['rules']['contests']}}
+              'rules': {'freetext': 'freetext-1', 'contests': contests.profile_name(w),
+                        'choices': dict(data()['choices'])}}
+    turn = rule_choice('F2_turn')
+    halted = physical_done = False
     for n, (a, row) in enumerate(zip(interp.get('actions', []), rv['actions'])):
         facts = []
         if not w['people'][actor]['alive']:
             status = 'could_not'
+        elif halted:
+            status = 'not_reached'  # F2: an earlier attempt was stopped or the character was downed
+        elif (turn == 'one_action' and n > 0) or (turn == 'one_physical' and a['verb'] in PHYSICAL and physical_done):
+            status = 'not_this_turn'
         elif row['status'] != 'ready':
             status = row['status']
         else:
@@ -356,6 +395,11 @@ def resolve(w, interp, request_id, *, confirmed=False):
                 status = _physical(w, request_id, n, actor, a, facts, positions)
             else:
                 status = _contested_words(w, request_id, n, actor, a, interp.get('text', ''), facts)
+        if a['verb'] in PHYSICAL and status not in ('not_this_turn', 'not_reached', 'rejected'):
+            physical_done = True
+        if turn == 'all_clauses' and (status in ('stopped', 'pre-empted') or not w['people'][actor]['alive']
+                                      or contests.pain(w['people'][actor]) >= contests.data()['fight']['down_pain']):
+            halted = True
         record['attempts'].append({'verb': a['verb'], 'target': a.get('target'), 'instrument': a.get('instrument'),
                                    'status': status, 'facts': facts, 'reason': row.get('reason')})
         people._record(w, actor, f'tried to {a["verb"]}' + (f' {a["target"]}' if a.get('target') else ''),

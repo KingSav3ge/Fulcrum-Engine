@@ -4,6 +4,18 @@
   "status": "PROPOSAL. Every figure here was set by Claude on 2 December 2026 for the user to review (design: docs/engine/FREE_TEXT_ENGINE_DESIGN.md, need C6.3). Nothing runs unless a cast opts in with rules: {\"freetext\": \"freetext-1\", \"contests\": \"<profile>\"}.",
   "interpretation_schema": "fulcrum-interpretation-1",
   "clarify_below_confidence": 60,
+  "choices": {
+    "note": "PROVISIONAL rule choices F1 to F4 (FREE_TEXT_ENGINE_DESIGN.md), built overnight on 2 December 2026 with Claude's recommended option for each. The user has not chosen yet; change a value to switch.",
+    "F1_risk_shown": "words",
+    "F1_options": ["words", "band", "odds"],
+    "F2_turn": "all_clauses",
+    "F2_options": ["all_clauses", "one_physical", "one_action"],
+    "F3_after_blow": "respond_once",
+    "F3_options": ["respond_once", "fight_to_end", "player_chooses"],
+    "F4_bystanders": "own_rules",
+    "F4_options": ["own_rules", "officials_and_kin", "nobody"]
+  },
+  "risk_bands": [[2500, "unlikely"], [4500, "doubtful"], [6000, "even"], [8000, "likely"], [10001, "very likely"]],
   "verbs": {
     "note": "resolver: how the engine settles it. contest: which contest kind (data/contests.json). wind_up_ms: time from starting to the moment it lands, which decides who can interrupt. risky: needs the player's confirmation, with a warning. simulated: false means the attempt is recorded with no invented effect",
     "speak":      {"resolver": "speech",    "wind_up_ms": 0,    "needs_target": false, "risky": false, "simulated": true},

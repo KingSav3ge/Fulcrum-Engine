@@ -198,3 +198,10 @@ plus 1% per point of difference.
 - `FulcrumEngine/runtime/contests.py`: blows, fights, wounds, crises and healing.
 - `FulcrumEngine/tests/test_contests.py`: the tests.
 - `tools/contest_deadliness.py`: the measurement behind the tables above.
+
+## Provisional choice built overnight (2 December 2026)
+
+At the coordinator's request, Grounded is set as the provisional choice:
+`provisional_profile` in `data/contests.json`. It is used only when a cast selects
+free text (`freetext-1`) without naming a contests profile; every other cast is
+unchanged. **The user has not chosen yet.** Switching is that one line.

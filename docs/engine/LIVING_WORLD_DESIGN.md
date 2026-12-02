@@ -1111,3 +1111,8 @@ Preparation for R5. Two opt-in prototypes in new files; current play is unchange
   speed (5 m/s average), wind-ups (punch 0.7 s, drawing a weapon 1.5 s), and the trait
   limits for stepping in (courage 40), striking first (temper 65), fleeing (courage
   under 30) and hitting back (temper 50).
+- **Provisional overnight (2 December 2026, not the user's choice yet):** Grounded
+  is the provisional U2 profile for casts that select `freetext-1` without naming
+  one, and F1 to F4 are built with Claude's recommended option each (warning words,
+  all clauses in order, respond once, bystanders by their own rules); the other
+  options are built too and are one line each in `data/freetext.json`.
