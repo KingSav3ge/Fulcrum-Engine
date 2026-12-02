@@ -2239,8 +2239,8 @@ under `duchy-25-years/`):
 
 These are the recommended options on the user's five cards of 2 December 2026, built as
 new opt-in profiles so they can be tried. **Adopted so far:** how hungry families move, "Take animals, seed, get land", and how the city gets its food, "Village grain, outside
-food limited", and coin piling up, "Price falls as hubs sell more" (user, 2 December 2026,
-7:55 PM Halifax). The other two cards are still open. The adopted profiles
+food limited", coin piling up, "Price falls as hubs sell more", and new settlements, "Overflow founds a
+hamlet" (user, 2 December 2026, 7:55 PM Halifax). The hamlet buildings card is still open. The adopted profiles
 (`region-settle-3`, `carrier-1`, `trade-1`) are unchanged, and a game on them gives the
 same results as before, byte for byte.
 

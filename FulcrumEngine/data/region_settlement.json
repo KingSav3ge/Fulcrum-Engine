@@ -232,7 +232,8 @@
     "note": "Card 'Choose when new settlements are founded', recommended option (PROVISIONAL): once a year, when a place holds more people than its land feeds and 5 or more of its households are hungry (under 5 days of food), 5 households found a hamlet on the best lawful site within a day's walk (30 km). They take their goods, animals and seed.",
     "founders_from": "best_fed",
     "founders_min_food_days": 60,
-    "timing_note": "Claude's numbers, for review, after the first proposed run (2 December 2026): the founders are the 5 untied households with the most food, each with at least 60 days of it (enough to reach their first harvest with some to spare). In the first try the 5 hungriest households left with under 5 days of food in January, when there is no wild food, and all of them starved within a month. Now the hungry stay behind, where the adopted care (kin, steward, almshouse) reaches them, and the homes the founders leave are free for them. Founding stays at the year's start, because each settlement's seasons run on its own clock."
+    "timing_note": "Claude's numbers, for review, after the first proposed run (2 December 2026): the founders are the 5 untied households with the most food, each with at least 60 days of it (enough to reach their first harvest with some to spare). In the first try the 5 hungriest households left with under 5 days of food in January, when there is no wild food, and all of them starved within a month. Now the hungry stay behind, where the adopted care (kin, steward, almshouse) reaches them, and the homes the founders leave are free for them. Founding stays at the year's start, because each settlement's seasons run on its own clock.",
+    "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Overflow founds a hamlet\". Which households go (the best fed, 60 days of food) and the year-one closure to newcomers are Claude's numbers, for review."
    },
    "relevel": {
     "enabled": true,
