@@ -97,9 +97,7 @@ def _field_hours(w, household):
     """Seconds of field work due now: harvest of ripe crops, tending due by this point, sowing with seed in hand."""
     import production
     total, harvest = 0, False
-    for f in w['fields'].values():
-        if f['household'] != household:
-            continue
+    for f in (w['fields'][k] for k in _p().fields_of(w, household)):
         if f['state'] == 'ripe':
             total += max(0, f['harvest_needed'] - f['harvest_worked'])
             harvest = True
@@ -290,7 +288,7 @@ def work_hour(w, person, hour):
     if not employer:
         return False
     p = w['people'][person]
-    harvest = any(f['household'] == employer and f['state'] == 'ripe' for f in w['fields'].values())
+    harvest = any(w['fields'][k]['state'] == 'ripe' for k in P.fields_of(w, employer))
     worked = P._farm(w, person, HOUR, household=employer)
     if not worked:
         for key in construction.open_projects(w, owner=employer):

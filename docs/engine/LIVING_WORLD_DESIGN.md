@@ -1901,3 +1901,17 @@ its own, without any of the new profiles, gives exactly the same stocks, people,
 households and ledger after 40 days on this branch as on main (3.5.9.2), for an
 ordinary 120-household run with `labour-1`, `cook-split-1` and `trade-1`, a plain
 40-household run, and the famine case.
+
+**Speed work (C1.9, 2 December 2026).** Two changes, neither of which changes any
+result (checked by comparing every stock, person and ledger line before and after,
+for an ordinary 120-household run, a `plots-2` run, a plain run and a 420-household
+town):
+- A whole duchy can run its settlements side by side on several processor cores
+  (`tools/stress_duchy.py --workers N`). Without carriers each settlement touches only
+  its own land, so the results are the same as running them one after another. A year
+  is about 2.3 times faster; the largest town sets the pace.
+- Each household's fields are looked up directly instead of searching every field in
+  the settlement. A 420-household town runs 32% faster (20 days in 10.0 s, against 14.7 s).
+The rest of the time is now spread thinly over the hourly work, so the next real step
+is detail by distance (C1.5): settlements far from the player run day by day instead
+of hour by hour. That needs the user's rule on what is simplified.

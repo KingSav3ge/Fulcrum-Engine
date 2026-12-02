@@ -406,11 +406,25 @@ def _ripen(w):
             f['state'] = 'ripe'
 
 
+def fields_of(w, household):
+    """The keys of a household's fields, in the order of w['fields'] (fields are only ever added, never moved
+    between households, so the index is rebuilt only when one is added; it is dropped at each validate)."""
+    cache = w.get('_fields_by')
+    if cache is None or cache[0] != len(w['fields']):
+        index = {}
+        for k, f in w['fields'].items():
+            index.setdefault(f['household'], []).append(k)
+        cache = w['_fields_by'] = (len(w['fields']), index)
+    return cache[1].get(household, [])
+
+
 def _farm(w, person, seconds, household=None, plot_only=False):
     """An hour of field work: harvest ripe crops first, then tend, then sow. False if there is none."""
     p = w['people'][person]
     household = household or p['household']
-    mine = [k for k, f in w['fields'].items() if f['household'] == household and (f.get('plot') or not plot_only)]
+    mine = fields_of(w, household)
+    if plot_only:
+        mine = [k for k in mine if w['fields'][k].get('plot')]
     if not any(w['fields'][k]['state'] != 'growing' or w['fields'][k]['tended'] < w['fields'][k]['tend_needed'] for k in mine):
         return False
     seconds = abilities.effective(w, person, 'work', 'farm', seconds, seconds)
@@ -936,8 +950,8 @@ def _morning(w):
         h['desperate'] = False
         h.pop('hired_by', None)
         has_farmer = any(jobs()['jobs'][w['people'][p]['job']]['work'] == 'farm' for p in living(w, household))
-        h['harvest_today'] = (not has_farmer and any(f['household'] == household and f['state'] == 'ripe'
-                                                    for f in w['fields'].values()))
+        h['harvest_today'] = (not has_farmer and any(w['fields'][k]['state'] == 'ripe'
+                                                    for k in fields_of(w, household)))
         if not h['auto'] or not living(w, household):
             continue
         days = food_days_x10(w, household)
@@ -1132,6 +1146,7 @@ def advance(w, seconds):
 def validate(w):
     assert w['schema'] == SCHEMA
     w.pop('_holders', None)  # a per-hour lookup index, not world state
+    w.pop('_fields_by', None)  # an index of fields by household, not world state
     animals.validate(w)
     plots.validate(w)
     logs.validate(w)

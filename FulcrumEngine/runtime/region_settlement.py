@@ -257,9 +257,10 @@ def advance(rs, days):
 
 # ---------------------------------------------------------------- several settlements (R4)
 
-def found_all(r, places, *, rules=None, cast_of=None):
+def found_all(r, places, *, rules=None, cast_of=None, simulate=None):
     """Several settlements in one region (stage R4). places: {settlement id: (cast, cell)}. Where two reaches
-    overlap, each cell belongs to the nearer settlement (the lower id on a tie), so no land is counted twice."""
+    overlap, each cell belongs to the nearer settlement (the lower id on a tie), so no land is counted twice.
+    simulate: only these settlements are made and run here (the others still count when land is shared out)."""
     n = r['side_cells']
     cells = {sid: cell for sid, (_, cell) in places.items()}
     owner = {}
@@ -270,6 +271,8 @@ def found_all(r, places, *, rules=None, cast_of=None):
                 owner[i] = (d, sid)
     rw = {'schema_version': 1, 'region': r, 'places': {}}
     for sid in sorted(places):
+        if simulate is not None and sid not in simulate:
+            continue  # placed (its land is its own) but run in another process
         cast, cell = places[sid]
         rs = found(r, cast, cell, rules=rules)
         rs['reach'] = [i for i in rs['reach'] if owner[i][1] == sid]
