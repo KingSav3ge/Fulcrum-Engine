@@ -1015,7 +1015,12 @@ question, so nothing is rerolled. Every stock is a whole number of base units
 (square metres, grams, heads). Before day 0 the land runs for 30 years with its own
 draws, so the story starts in a settled region rather than a freshly drawn one.
 
-#### Region sizes (U7): options for the user
+#### Region sizes (U7)
+
+**Adopted (user, 2 December 2026): option A, three sizes: dale 25 km², hundred
+100 km² and march 400 km².** The shire stays in the data for tests only.
+
+The options offered:
 
 The engine handles any square size. These are the candidates, with rough real-world
 guides (approximate, not calibrated: an English parish averaged about 15 km², a
@@ -1175,8 +1180,7 @@ at R4. Hunters are held by a fixed territory, so they never boom or crash. The
 freezing-day count uses the day's mean temperature, so it counts freezing days, not
 nights with a frost (about 8 a year).
 
-**Numbers set by Claude, for the user to review (all in `data/region.json`):**
-the region sizes and their options; the three kinds, their chances and their mix of
+**Numbers set by Claude, for the user to review (all in `data/region.json`):** the three kinds, their chances and their mix of
 land; how terrain shares the land; stream and river widths and meres; every deposit's
 amount and chance; timber's maximum and growth, fallen wood, wild food yields by land
 and month, and fish; every species' capacity on each kind of land, births, birth

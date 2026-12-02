@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "fulcrum-region-1",
-  "status": "R1 (2 December 2026): the region on its own, with no settlements. Every number here is Claude's, for the user to review. Weather figures are placeholders until ChatGPT's G1.17 research replaces them. Region sizes are options awaiting the user's choice (U7).",
+  "status": "R1 (2 December 2026): the region on its own, with no settlements. Every number here is Claude's, for the user to review. Weather figures are placeholders until ChatGPT's G1.17 research replaces them. Region sizes: option A (dale, hundred, march) adopted by the user on 2 December 2026; the shire stays in the data for tests only.",
   "note": "Opt-in rule profile region-1. Nothing in current play reads this file: a region exists only when region.generate(seed, size, profile='region-1') is called (tools/stress_region.py, tests). Units: areas in square metres, masses in grams, animals in whole heads, temperatures in tenths of a degree Celsius, rain in tenths of a millimetre, rates in thousandths (permille) unless named otherwise.",
   "profiles": {
     "region-1": {
@@ -37,7 +37,8 @@
         "hundred",
         "march"
       ],
-      "summary": "three sizes, each four times the last: 25, 100 and 400 square km"
+      "summary": "three sizes, each four times the last: 25, 100 and 400 square km",
+      "adopted": "user, 2 December 2026"
     },
     "B": {
       "sizes": [
