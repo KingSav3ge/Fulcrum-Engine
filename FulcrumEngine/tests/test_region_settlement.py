@@ -73,7 +73,7 @@ class RegionSettlementTest(unittest.TestCase):
     def test_harvests_follow_the_regions_growth_unless_fixed(self):
         rs = self.fresh()
         self.assertEqual(rs['world']['conditions']['harvest_percent'], region.growth_index(rs['region']))
-        prof = RS.data()['profiles']['region-settle-1']
+        prof = RS.data()['profiles'][RS.found.__kwdefaults__['profile']]
         saved = prof['harvest_rule']
         try:
             prof['harvest_rule'] = 'fixed'

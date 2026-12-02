@@ -211,6 +211,8 @@ def advance(rw, days, after_day=None):
                 for m, q in back.items():
                     _add(c['stock'], m, q)
                     _add(c['ledger']['from_settlements'], m, q)
+        import region_migration
+        region_migration.advance(rw)
         if after_day:
             after_day(rw)
 

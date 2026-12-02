@@ -2001,3 +2001,52 @@ would feed about 2,000 people. A place 2 km from Henmere is refused as too close
 **Not yet:** founding the settlement at the granted site with the player's people
 (the R3 `found` call does that once the player's household is chosen), and the
 grant's rights and duties (what the player owes, and who may take it back).
+
+### The user's rules of 2 December 2026, 7:20 AM Halifax (`region-settle-2`, `plots-2`)
+
+Four cards, each answered with the recommended option and built the same morning. A
+settlement placed in its region now uses profile `region-settle-2` (`region-settle-1` is
+kept unchanged for anyone who names it). The numbers are Claude's, for review
+(`region_settlement.json`, `plots.json`).
+
+1. **Straw from the harvest is thatch** (ADOPTED). When wheat, barley, rye or oats are
+   harvested, the household also keeps about 1 kg of straw as thatch for each kg of grain.
+   Result: Norhurst's community buildings stood at 71% after a year in its region, against
+   39% before, when the reed ran out.
+2. **The settlement farm hires only at sowing and harvest** (ADOPTED). Farmhands are taken on
+   only while a farm field waits to be sown or harvested, and let go when every field is
+   growing. The herders stay all year (Claude's reading: animals need daily care). Result:
+   **the farm still stalls.** Over three years at Henmere it hired 13 times and paid 2.9 t
+   of barley's worth in wages. Its places were left empty 961 times because its purse could
+   not cover a month's wages, and at the end it had no workers and 91 kg of wages owed. Its
+   0.75 ha of play-scale wheat cannot fund six hands at the adopted wage. This is a balancing
+   question (yields, wage or farm size) for when the features are in.
+3. **Moving wood prices and need-based felling** (ADOPTED). The trader pays its usual price
+   for the first tonne (times the settlement's market size) of timber, wattle or thatch a
+   settlement sells in 30 days, then 10% less for each further whole tonne, never below 20%.
+   A woodcutter, hurdler or thatcher stops cutting once the household holds what it keeps
+   plus one visit's order, and gathers food instead. Result: Henmere's coin still grows, but
+   less: +38%, +24% and +20% in its three years (2.1 times in all, against 3.3 times
+   before). The poor were short on 3.0% of days and 36 people died, so the steady-state
+   targets hold except for the coin rule (no more than a 10% fall a year is met; the
+   growth is the remaining question).
+4. **Migration, both kinds** (ADOPTED; `runtime/region_migration.py`). A household with under
+   5 days of food on 30 days running moves, with its food, coin, seed and tools, to the
+   nearest settlement within a day's walk (30 km) that has spare land or work. That means
+   under 10% of its households short and fewer people than its land feeds. Its animals pass
+   to kin and its home falls vacant. An unmarried person aged 16 to 25 in a household of two
+   or more has a 1 in 20 chance on their birthday of leaving for marriage or service, to a
+   settlement with work within a day's walk, larger places drawing more. They take a
+   wedding portion (30 days of food and a quarter of the household's coin) and join the
+   household there with the most food per head. Officers, servants, farm workers, players and
+   anyone away stay. What movers carry leaves one settlement's books and enters the other's,
+   so each still conserves every stock. Whole-duchy runs split over several processes have
+   no migration, because it joins settlements every day.
+
+**The whole duchy for a year with all four rules** (22 settlements, `plots-2`, migration
+on, one process, 404 s): 86 deaths (88 before), the poor short on 1.5% of days (1.8%
+before), coin up 40%. 26 moves: 21 hungry households and 5 young adults. **Two things to
+watch.** Some hungry households move back and forth: Norhurst to Astmere and back, and
+Astmere and Shelton both ways. The destination test (under 10% of households short) does
+not promise that the newcomers will eat. Young adults left far less often than 1 in 20 a
+year would suggest, because few places pass the "has work" test.

@@ -78,9 +78,10 @@ def run(duchy_id='first-duchy', days=365, plots=None, only=None, after_day=None,
     rows = {}
     for sid, rs in sorted(rw['places'].items()):
         w = rs['world']
-        dead = sum(1 for p in w['people'].values() if not p['alive'])
-        rows[sid] = {'name': names[sid]['name'], 'level': names[sid]['level'], 'people': len(w['people']),
-                     'alive': len(w['people']) - dead, 'deaths': dead, 'detail': w.get('detail', 'full'),
+        dead = sum(1 for p in w['people'].values() if not p['alive'] and not p.get('moved_to'))
+        moved = sum(1 for p in w['people'].values() if p.get('moved_to'))
+        rows[sid] = {'name': names[sid]['name'], 'level': names[sid]['level'], 'people': len(w['people']) - moved,
+                     'alive': len(w['people']) - moved - dead, 'deaths': dead, 'moved_away': moved, 'detail': w.get('detail', 'full'),
                      'poor_short_percent': round(100 * short[sid, 'short'] / max(1, short[sid, 'days']), 1),
                      'coin_start': start[sid], 'coin_end': coin(w), 'treasury': w['stocks']['treasury'].get('money', 0),
                      'drawn_t': {k: v // 1_000_000 for k, v in sorted(rs['drawn'].items()) if v >= 1_000_000},

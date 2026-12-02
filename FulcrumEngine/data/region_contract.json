@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "contract": "empty-region-1",
+  "status": "PROPOSED (2 December 2026) for the Conductor and Emergent review asked for in the regions-first R1 hand-off. Describes the state region.generate produces (profile region-1) and how to read it. Changes no simulation result.",
+  "research": {
+    "catalog_repository": "KingSav3ge/WorldWard-Catalog",
+    "catalog_commit": "eb2a5f32455eab3b14160a1333f4cfe69546f431",
+    "packet": "catalog/research/regions_first_v1",
+    "files_git_blob": {
+      "data/research_rows.json": "9643d42ba6e489ec4ad76caed62384f05a295cdd",
+      "data/resource_constraints.json": "4544439fcb4c1f52316a3bdc80e9a387de172d93",
+      "data/climate_normals.json": "ca8b37879a448599984e54e55b309d1065f3ce61",
+      "data/habitat_passages.json": "b59ceb2189f471820a9ef612082708c4d79a1c83",
+      "data/calculations.json": "92b4c15fb654dcd9c52bf2ff5870cd574d2134f3",
+      "R1_HANDOFF.md": "0f84c57bd08524c42e992205d432462ebab2313d",
+      "source_manifest.json": "8a9bbc578f493ad77a9fd486046145f9ecb75017",
+      "sources.json": "4c76a9e97f16fcf17ccaaf46cd3ba1cf6aefeacd"
+    },
+    "note": "The packet is research support, not an Engine loader format (its own runtime_adoption is false). Nothing here loads it at run time; the contract only cites its row ids.  Hashes are Git blob ids read from the Catalog at that commit."
+  },
+  "bases": {
+    "state": "a value of the simulated region at this moment, produced by the engine's own rules from the seed (for example a count of deer or grams of standing timber)",
+    "model_provisional": "a rule number Claude set so the model can run, listed in LIVING_WORLD_DESIGN.md for the user's review; NOT research evidence, and it does not fill the research gap it stands in for",
+    "research_window": "a seasonal window or comparator the research packet records; used only as a shape, not as a local measurement",
+    "unknown": "no value: the engine does not model it and neither the research nor the user has supplied one. Shown as null with this basis, never as zero",
+    "absent": "the engine modelled it and found none here (a true zero)"
+  },
+  "units": {
+    "area": "square metres (m2), whole numbers",
+    "mass": "grams (g), whole numbers",
+    "animals": "whole heads; capacities in thousandths of a head (milli)",
+    "temperature": "tenths of a degree Celsius (dc)",
+    "rain_and_soil_water": "tenths of a millimetre (dmm)",
+    "rates": "thousandths (permille) unless named",
+    "time": "whole days from the region's day 0, a 365-day calendar year (region.json 'calendar')",
+    "growth_index": "percent of an ordinary year's growth"
+  },
+  "initial_state": {
+    "day": 0,
+    "settlements": "none",
+    "settled_years_before_day_0": "region.json profile 'settle_years_before_start' (30): the land runs that long with its own draws so day 0 is a settled region; history and records are cleared at day 0",
+    "people_crops_buildings_grants": "none; open ground fit for the plough (cover 'arable') is potential, not a sown field"
+  },
+  "land": {
+    "partition": "every cell's cover areas sum exactly to the cell's area (cell_m2), and the cells sum to the region's area: one exclusive ground-area partition, so no hectare is counted twice",
+    "covers": ["arable", "pasture", "woodland", "heath_moor", "marsh", "water", "rock"],
+    "cover_meanings": {
+      "arable": "open, well-drained ground fit for the plough; not cultivated in an empty region",
+      "pasture": "open grassland",
+      "woodland": "ground under tree canopy",
+      "heath_moor": "heath and moorland",
+      "marsh": "fen, reed and waterlogged ground",
+      "water": "river surface and meres (river width times cell length is counted here)",
+      "rock": "exposed rock and crag"
+    },
+    "attributes_not_area": ["elevation_m", "soil (permille fertility)", "flora (plant community labels per cover)", "river_m (channel width)", "flows_to", "mere"],
+    "basis": "model_provisional",
+    "research_gap": "R1-065",
+    "gap_note": "The research packet supplies no local land-cover proportions. The engine's mix comes from its own terrain rules and per-kind weights (region.json 'kinds'), Claude's numbers; modern LCM classes are not used as shares."
+  },
+  "deposits": {
+    "meaning": "occurrence_g is the modelled mass of a material placed in the ground of a cell by the model's geology rules. It is NOT an accessible or extractable stock: grade, depth, exposure and recoverability are not modelled.",
+    "occurrence_basis": "model_provisional",
+    "accessible_stock_basis": "unknown",
+    "absent": "a kind the model placed nowhere in the region has occurrence 0 with basis 'absent'",
+    "research_gap": "R1-064",
+    "kinds": ["stone", "clay", "iron", "peat", "salt"]
+  },
+  "living_stocks": {
+    "timber_g": {"basis": "state", "rule_basis": "model_provisional", "research_gap": "R1-060", "note": "standing stem wood; grows yearly by the model's rate and the weather"},
+    "deadwood_g": {"basis": "state", "rule_basis": "model_provisional", "note": "fallen and loose wood, a separate pool from standing timber (not the same biomass twice)"},
+    "fish_g": {"basis": "state", "rule_basis": "model_provisional"}
+  },
+  "wildlife": {
+    "count": {"basis": "state", "note": "heads alive now, the result of the model's births, deaths, predation and hunger"},
+    "capacity_milli": {"basis": "model_provisional", "research_gap": "R1-061", "note": "an authored limit per kind of land (region.json 'wildlife' per_100km2), Claude's numbers; not a measured carrying capacity"},
+    "survival": {"basis": "model_provisional", "research_gap": "R1-062"},
+    "presence": "every species in region.json is placed in every region; dated local presence is not modelled (research: absence of settlements does not imply every species is present)"
+  },
+  "seasons": {
+    "wild_food_eligible_months": {"basis": "model_provisional", "note": "months in which wild food is offered at all (region.json 'renewables' 'wild_food' month_share_permille above zero); compare research windows such as R1-057 (hazel)"},
+    "wild_food_offered_g": {"basis": "state", "note": "what is actually offered this month: the yearly yield by cover times the month's share times this year's growth index. Eligibility alone offers nothing", "research_gap": "R1-063"},
+    "growth_index": {"basis": "state"},
+    "daily_weather": {"basis": "model_provisional", "research_gap": "R1-059", "note": "drawn from the model's monthly means and year kinds; not a historical series"}
+  },
+  "rejections": {
+    "unknown_contract": "the request names a contract version this engine does not serve",
+    "unknown_field": "the request has a field the contract does not define",
+    "bad_seed": "the seed is missing, not text, empty or longer than 200 characters",
+    "unknown_size": "the size is not one of region.json 'sizes'",
+    "unknown_kind": "the kind is not one of region.json 'kinds' or 'mixed'",
+    "unknown_profile": "the profile is not one of region.json 'profiles'",
+    "corrupt_state": "a saved region failed the contract's checks on restore (schema, partition, whole non-negative stocks, or digest)"
+  },
+  "replay": "initialize is a pure function of (contract, profile, seed, size, kind): the same request always gives the same state and digest, so a retry cannot duplicate anything. A saved region restored and advanced gives exactly what the original gives when advanced by the same days."
+}

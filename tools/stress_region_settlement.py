@@ -35,7 +35,7 @@ def run(duchy_id, settlement_id, years, bad_year, trader, harvest_rule=None, har
         cast['rules']['plots'] = plots
     box = {}
     if harvest_rule:
-        RS.data()['profiles']['region-settle-1']['harvest_rule'] = harvest_rule
+        RS.data()['profiles'][RS.found.__kwdefaults__['profile']]['harvest_rule'] = harvest_rule
 
     def make(c):
         box['rs'] = RS.found(r, c, s['cell'])

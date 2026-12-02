@@ -627,9 +627,28 @@ def morning(w):
         if not p['alive'] or p['age'] >= 60:
             del farm['workers'][person]
     day = w['seconds'] // DAY
+    seasonal = spec.get('seasonal_roles') or []
+    if seasonal:
+        # user rule (2 December 2026): farmhands only while a field waits to be sown or harvested
+        busy = _busy_season(w, farm['account'])
+        if not busy:
+            for person, role in sorted(farm['workers'].items()):
+                if role in seasonal:
+                    del farm['workers'][person]
+                    _stat(w, 'farm_seasonal_let_go')
+                    _p()._record(w, person, 'was let go from the settlement farm until the next sowing or harvest',
+                                 'seasonal hiring (user, 2 December 2026): every farm field is growing', kind='farm_let_go')
+        elif any(sum(1 for r in farm['workers'].values() if r == role) < farm['slots'].get(role, 0) for role in seasonal):
+            _hire(w, farm, spec)
+            return
     if farm['last_hire'] is None or day - farm['last_hire'] >= spec['hire_every_days']:
         farm['last_hire'] = day
         _hire(w, farm, spec)
+
+
+def _busy_season(w, account):
+    """A farm field waits to be sown or harvested."""
+    return any(w['fields'][k]['state'] in ('empty', 'ripe') for k in _p().fields_of(w, account))
 
 
 def _hire(w, farm, spec):
@@ -658,7 +677,10 @@ def _hire(w, farm, spec):
         # plots-2 (provisional): the farm hires only workers its own purse can pay for that many days
         afford = w['stocks'].get(_purse(w), {}).get('money', 0) // max(1, _wage_coins(w, 1, spec['hire_needs_purse_days']))
         afford -= len(farm['workers'])
+    quiet = spec.get('seasonal_roles') and not _busy_season(w, farm['account'])
     for role, want in sorted(farm['slots'].items()):
+        if quiet and role in spec['seasonal_roles']:
+            continue  # seasonal hiring: no farmhands while every field is growing
         for _ in range(want - filled.get(role, 0)):
             if not candidates:
                 return

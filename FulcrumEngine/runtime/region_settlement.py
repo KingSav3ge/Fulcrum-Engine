@@ -87,7 +87,7 @@ def choose_site(r, people_count, settlements=()):
                f'people, the most of any site the founding rule allows')
 
 
-def found(r, cast, index=None, *, profile='region-settle-1', rules=None):
+def found(r, cast, index=None, *, profile='region-settle-2', rules=None):
     """A settlement made from a cast (settlement_gen or duchy.cast), standing on cell `index` of region r,
     or, with no index, on the best site it can choose (choose_site)."""
     prof = data()['profiles'][profile]
@@ -106,6 +106,10 @@ def found(r, cast, index=None, *, profile='region-settle-1', rules=None):
     rs = {'schema_version': 1, 'profile': profile, 'site': index, 'reach': cells, 'region': r, 'world': w,
           'allowance': {}, 'drawn': {}, 'records': []}
     w['land'] = {'left': {}, 'taken': {}, 'short': {}}
+    if prof.get('straw_thatch'):
+        w['straw_thatch'] = dict(prof['straw_thatch'])
+    if prof.get('wood_trade'):
+        w['wood_trade'] = {**prof['wood_trade'], 'sold': {}, 'since_day': 0}
     g = data()['grazing_land']
     grazing = (cover.get('pasture', 0) * g['pasture_permille'] + cover.get('heath_moor', 0) * g['heath_moor_permille']) // 1000
     asked = w.get('pasture_m2', 0)
@@ -119,7 +123,7 @@ def found(r, cast, index=None, *, profile='region-settle-1', rules=None):
     if chosen:
         _record(rs, 'site chosen', chosen, cell=index)
     _record(rs, 'settlement founded', f'on cell ({r["cells"][index]["x"]}, {r["cells"][index]["y"]}): {len(cells)} km² within '
-            f'{S.spec()["sites"]["reach_km"]} km; harvest rule "{prof["harvest_rule"]}" (provisional until the user chooses)',
+            f'{S.spec()["sites"]["reach_km"]} km; harvest rule "{prof["harvest_rule"]}" (adopted by the user)',
             cell=index)
     _new_year(rs)
     _new_month(rs)
@@ -281,6 +285,9 @@ def found_all(r, places, *, rules=None, cast_of=None, simulate=None):
         _new_month(rs)
         _open_day(rs)
         rw['places'][sid] = rs
+    if simulate is None:  # a run split over several processes cannot move people between them
+        import region_migration
+        region_migration.start(rw)
     return rw
 
 
@@ -314,6 +321,8 @@ def advance_all(rw, days, after_day=None):
         region.advance(rw['region'], 1)
         for sid in sorted(rw['places']):
             _settlement_day(rw['places'][sid])
+        import region_migration
+        region_migration.advance(rw)
         if after_day:
             after_day(rw)
 

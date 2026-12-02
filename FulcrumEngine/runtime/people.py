@@ -342,6 +342,9 @@ def _work(w, person, hour, routine, summary=False):
     if work is None:
         p['location'] = job['workplace'] if job['workplace'] != 'home' else home
         return
+    if (work != 'forage' and work in materials.data()['gathering']
+            and _felled_enough(w, p['household'], materials.data()['gathering'][work]['output'])):
+        work = 'forage'  # need-based felling: enough cut for the household and the buyer
     if labour.profile(w) and work == 'forage' and job['work'] != 'forage' and not foraging_day:
         labour.note_idle(w, person)  # their own trade had nothing for them this hour
     spec = materials.data()['gathering'][work]
@@ -441,6 +444,11 @@ def _farm(w, person, seconds, household=None, plot_only=False):
             care = max(25, min(100, f['tended'] * 100 // f['tend_needed']))
             crop = plan['harvest_g'] * care // 100 * w['conditions']['harvest_percent'] // 100
             _produce(w, household, plan['food'], crop)
+            straw = w.get('straw_thatch')
+            if straw and f['crop'] in straw['crops'] and crop:
+                _produce(w, household, 'thatch', crop * straw['g_per_kg_grain'] // 1000)
+                _record(w, person, f'kept the straw as thatch', f'straw rule (user, 2 December 2026): '
+                        f'{straw["g_per_kg_grain"]} g of straw per kg of grain', field=ripe[0], kind='straw_kept')
             tithe = crop * w['governance']['tithe_percent'] // 100
             if tithe and household != 'commons-store':
                 _move(w, household, 'commons-store', plan['food'], tithe, 'harvest tithe to the commons store')
@@ -508,6 +516,36 @@ def _buy_food(w, household, seller, want_kcal, *, prefer_groups=None, why='bough
     return bought
 
 
+def _wood_price_percent(w, material, percent):
+    """Moving prices (user, 2 December 2026; region-settle-2): the usual price for the first tonnes a settlement
+    sells in 30 days, then less for each further tonne. Unchanged without the rule."""
+    rule = w.get('wood_trade')
+    if not rule or material not in rule['materials']:
+        return percent
+    day = w['seconds'] // DAY
+    if day - rule['since_day'] >= 30:
+        rule['sold'], rule['since_day'] = {}, day
+    usual = rule['usual_g_per_month'] * w.get('trader_scale', 1)
+    extra_t = max(0, rule['sold'].get(material, 0) - usual) // 1_000_000
+    return percent * max(rule['floor_percent'], 100 - rule['price_drop_percent_per_t'] * extra_t) // 100
+
+
+def _wood_sold(w, material, grams):
+    rule = w.get('wood_trade')
+    if rule and material in rule['materials']:
+        rule['sold'][material] = rule['sold'].get(material, 0) + grams
+
+
+def _felled_enough(w, household, material):
+    """Need-based felling (user, 2 December 2026; region-settle-2): the household already holds what it keeps
+    plus one visit's order from the buyer."""
+    rule = w.get('wood_trade')
+    if not rule or not rule.get('fell_to_need') or material not in rule['materials']:
+        return False
+    t = materials.data()['trader']
+    return w['stocks'][household].get(material, 0) >= t['keep_g'].get(material, 0) + t['buys_up_to_g'].get(material, 0)
+
+
 def _trader(w):
     """The travelling trader buys surplus goods and sells food, for money, at the published prices."""
     spec = materials.data()['trader']
@@ -549,12 +587,14 @@ def _trader(w):
             if surplus <= 0:
                 continue
             percent = spec['buys_at_percent'] if material in spec['keep_g'] else economy.buys_at_percent(w, spec['buys_at_percent'])
+            percent = _wood_price_percent(w, material, percent)
             pay = _price(w, material, surplus) * percent // 100
             pay = min(pay, w['stocks']['trader'].get('money', 0))
             if pay <= 0:
                 continue
             _move(w, household, 'trader', material, surplus, 'sold to the trader')
             _pay(w, 'trader', household, pay, 'sold to the trader')
+            _wood_sold(w, material, surplus)
             wants[material] -= surplus
             earned += pay
         _repay_credit(w, household)
@@ -572,10 +612,12 @@ def _trader(w):
     for account in plots.market_accounts(w):  # after the households: the settlement farm sells its surplus (plots-1)
         for material in spec['keep_g']:
             surplus = min(w['stocks'][account].get(material, 0), wants.get(material, 0))
-            pay = min(_price(w, material, surplus) * spec['buys_at_percent'] // 100, w['stocks']['trader'].get('money', 0)) if surplus > 0 else 0
+            percent = _wood_price_percent(w, material, spec['buys_at_percent'])
+            pay = min(_price(w, material, surplus) * percent // 100, w['stocks']['trader'].get('money', 0)) if surplus > 0 else 0
             if pay > 0:
                 _move(w, account, 'trader', material, surplus, 'sold to the trader')
                 _pay(w, 'trader', account, pay, 'sold to the trader')
+                _wood_sold(w, material, surplus)
                 wants[material] -= surplus
     for household, debt in w['credit'].items():
         if debt['owed'] and not debt['bad']:

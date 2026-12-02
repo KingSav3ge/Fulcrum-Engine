@@ -399,6 +399,8 @@
         },
         "note": "User rules (1 December 2026): the council pays farm workers money wages from the treasury, and the produce goes to the steward's commons store, whose surplus the treasury already sells at market. Villages and towns start with a farm; the council may grow it when the treasury holds 90 days of wages for the larger farm. Sizes, start-up funds, hiring and quitting are Claude's numbers, for review.",
         "wages_from": "purse_only",
+        "seasonal_roles": ["farmhand"],
+        "seasonal_note": "Adopted by the user, 2 December 2026 (\"Hire only at sowing and harvest\"): farmhands are taken on only while a farm field waits to be sown or harvested, and let go when every field is growing. The herders stay all year, since animals need daily care (Claude's reading, for review).",
         "hire_needs_purse_days": 30,
         "farm_fix_note": "Option A adopted by the user, 2 December 2026 (\"Only from the farm's own purse\"). Options were: A wages only from the farm's own purse, and it hires only the workers the purse can pay for 30 days (built here); B purse then treasury, as plots-1, but the treasury keeps a reserve for community work; C farm workers are paid a share of the produce instead of money."
       },
