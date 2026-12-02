@@ -328,7 +328,9 @@ def _household_chores(w, person, employer):
         if grams:
             P._move(w, 'area:woods', employer, 'forage', grams, f'{w["people"][person]["name"]} forages for the household they serve')
     else:
-        P._produce(w, employer, spec['output'], materials.gather_yield(kind, HOUR))
+        grams = P.land_take(w, spec['output'], materials.gather_yield(kind, HOUR))
+        if grams:
+            P._produce(w, employer, spec['output'], grams)
         import production
         production.wear(w, employer, spec['tools'], HOUR)
     return True

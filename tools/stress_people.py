@@ -26,8 +26,10 @@ import people  # noqa: E402
 import settlement_gen  # noqa: E402
 
 
-def run(households, days, seed, harvest, trader, stores_days, labour=None, cooking=None, economy=None):
-    cast = settlement_gen.generate(seed, households)
+def run(households, days, seed, harvest, trader, stores_days, labour=None, cooking=None, economy=None, *, cast=None,
+        make_world=None, step=None):
+    """make_world(cast) and step(w) let other tools run the same checks on a settlement in its region."""
+    cast = cast or settlement_gen.generate(seed, households)
     cast['conditions'] = {'harvest_percent': harvest, 'trader': trader}
     if labour:
         cast['rules'] = {'labour': labour}
@@ -38,13 +40,16 @@ def run(households, days, seed, harvest, trader, stores_days, labour=None, cooki
     if stores_days is not None:
         for h in cast['households'].values():
             h['stock']['barley'] = h['stock']['barley'] * stores_days // 45
-    w = people.build(cast)
+    w = make_world(cast) if make_world else people.build(cast)
     start = time.time()
     under5 = collections.Counter()
     years = [money_snapshot(w)]
     year_short = collections.Counter()
     for day in range(days):
-        people.advance(w, 86400)
+        if step:
+            step(w)
+        else:
+            people.advance(w, 86400)
         for h in w['households']:
             if people.living(w, h):
                 short = people.food_days_x10(w, h) < 50

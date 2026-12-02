@@ -532,7 +532,8 @@ def advance(region, days):
 def _start_year(region):
     year = region['day'] // data()['calendar']['year_days']
     w = region['weather']
-    w['year_kind'] = _year_kind(_digest(region), year)
+    forced = region.get('forced_year_kinds', {}).get(str(year))  # a scenario's test year (R3 bad-year check)
+    w['year_kind'] = forced or _year_kind(_digest(region), year)
     w['growth_sum'] = 0
     w['months'] = [{'temp_sum_dc': 0, 'days': 0, 'rain_dmm': 0, 'frost_days': 0, 'growth': 0, 'waterlogged_days': 0}
                    for _ in range(12)]
@@ -540,8 +541,9 @@ def _start_year(region):
         region['salt_spring']['stock_g'] = region['salt_spring']['flow_g_per_year']
     for s in region['wildlife'].values():
         s['year'] = _blank_year(s['count'])
-    _record(region, 'year began', f'{data()["weather"]["year_kinds"][w["year_kind"]]["label"]}: drawn from the year-kind '
-            f'weights with one replayable draw', year_kind=w['year_kind'])
+    _record(region, 'year began', f'{data()["weather"]["year_kinds"][w["year_kind"]]["label"]}: '
+            + ('set by the scenario being tested' if forced else 'drawn from the year-kind weights with one replayable draw'),
+            year_kind=w['year_kind'])
 
 
 def _day(region):

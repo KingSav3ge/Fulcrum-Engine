@@ -1525,3 +1525,73 @@ including "the First Duchy", all placeholders for the user to replace.
 **What this does not do yet:** nobody lives day to day in these settlements until
 R3; there are no roads, markets or trade between them (R4); the city can't grow from
 its own land and needs trade (R4).
+
+### Regions: R3, a settlement in its region (`region-settle-1`, 2 December 2026, PROVISIONAL)
+
+Built overnight on the user's instruction (2 December 2026, "Work on staging all
+possible WorldWard work for the next 8 hours without stopping, I'll approve things in
+the morning"). The profile is opt-in; nothing earlier changes meaning. Every number
+is Claude's, for review, and the harvest rule waits for the user's choice.
+
+`runtime/region_settlement.py`, `data/region_settlement.json`,
+`tools/stress_region_settlement.py`, `tests/test_region_settlement.py`. A settlement
+from the duchy (its own seed and households, `duchy.cast`) stands on its own cell
+and lives on the land within 3 km (about 29 km²). Each day the region runs one day,
+then the settlement.
+
+- **What people take from the land comes out of the region's stocks within reach,**
+  nearest cell first, in whole grams: timber, wattle and bark from standing timber;
+  brushwood from fallen wood; stone from the stone deposits. Reed for thatch and hay
+  are yearly allowances from the fen and the pasture within reach (600 g a m² of fen;
+  300 g a m² of pasture and 40 g of heath), scaled by last year's growth. When nothing
+  is left within reach, nobody can take it (`people.land_take`; without a region the
+  land stays unlimited, as before). Timber and fallen wood grow back by R1's rules.
+- **Wild food** in the woods, reedbeds and field edges is what the land within reach
+  offers that month at that year's growth, of which people find 30% (R2's figure).
+  So nothing is gathered in January and February, and most in September. Before, the
+  settlement's woods gave the same amount every day of the year.
+- **Common pasture** is limited to the grazing within reach (pasture, and half of
+  the heath and moor).
+- **Harvests follow the region's weather** (rule waiting for the user, card posted
+  2 December 2026). Options: A each harvest scaled by the year's growth so far,
+  40% to 140% (recommended, built as `growth_index`); B the same held between 70%
+  and 120% (`softened`); C fixed, as before (`fixed`).
+- A scenario can set a year's weather (`forced_year_kinds`, recorded as "set by the
+  scenario being tested"), for the bad-year check.
+
+**Results** (the first duchy, with `labour-1`, `cook-split-1` and `trade-1`; every
+run conserves every stock):
+
+| Run | People | Deaths | Poor: days short | Coin over the run | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Henmere (large village), 1 year, on its own | 457 | 7 | 3.6% | +78% | the old fixed land |
+| Henmere, 1 year, in its region | 457 | 7 | 3.3% | +74% | a poor, dry year (68% growth) |
+| Henmere, 3 years, in its region | 482 | 36 | 4.7% | 99,060 to 283,763 farthings (+27% to +74% a year) | treasury 21,303 at the end |
+| Henmere, drought year (bad_dry, 61% growth), no trader | 457 | 7 | 16.8% | 0% | the region's real bad year |
+| Henmere, famine check (40% all year, no trader), on its own | 455 | 312 | 41.9% | 0% | |
+| Henmere, famine check, in its region | 452 | 374 | 36.6% | 0% | less wild food than the old fixed land |
+| Haling (hamlet, 25 people), 1 year | 25 | 0 | 19.5% | +16% | one poor household short 58% of days |
+| Norhurst (town, 1,607 people), 1 year | 1,607 | 35 | 4.8% | +52% | 177 s for the year |
+
+- **The steady-state target holds in the region** over 3 years: coin never falls,
+  and the poor are short on 4.7% of days (target under 12%). But coin keeps piling up
+  (the trade-1 open point): it nearly triples in 3 years.
+- **A village of 457 hardly notices its land.** Its wood, stone and grazing are far
+  more than it uses. The difference from the old fixed land is the wild food, which
+  is now seasonal and smaller.
+- **A town does notice it.** Norhurst felled 6,500 t of timber in a year, about 5% of
+  all the standing timber within 3 km, and old woods grow back slowly. At that rate
+  its woods would be gone in under 20 years. Its woodcutters fell all day whether
+  the timber is needed or not, so most of it piles up unused; a felling rule (only
+  what is needed or can be sold) is a question for later.
+- **The region's drought year is much milder than the old famine check** (61% growth
+  against a 40% harvest all year): 7 deaths against 312 to 374. The famine check
+  kills most of the village with or without the region. Plots (`plots-1`) changed
+  that to 7 deaths before; they join next.
+- In the town, community buildings fell to 39% in a year (repairs don't keep up);
+  not yet compared with the town on its own.
+- A save with the duchy is about 7 MB.
+
+**Not yet:** hunting and fishing (no rule yet for people taking game and fish);
+other settlements and their reach (R4); fields are play-scale (several crops a year)
+and so take far less land than real ones, which is recorded but not limited.

@@ -180,6 +180,24 @@ def _consume(w, source, material, quantity):
     w['ledger']['consumed'][material] = w['ledger']['consumed'].get(material, 0) + quantity
 
 
+def land_take(w, material, grams, whole=False):
+    """What the land lets a gatherer take. Without a region (every profile before region-settle-1) the land
+    is unlimited, as before. In a region, only what is left within reach today can be taken, and what is
+    taken is recorded so the region's own stocks are drawn down (region_settlement.py). With whole=True it
+    is all or nothing."""
+    land = w.get('land')
+    if not land or material not in land['left']:
+        return grams
+    got = min(grams, land['left'][material])
+    if whole and got < grams:
+        got = 0
+    if got < grams:
+        land['short'][material] = land['short'].get(material, 0) + 1
+    land['left'][material] -= got
+    land['taken'][material] = land['taken'].get(material, 0) + got
+    return got
+
+
 def living(w, household):
     return [p for p in w['households'][household]['members'] if w['people'][p]['alive']]
 
@@ -285,7 +303,9 @@ def _work(w, person, hour, routine):
                 if grams:
                     _move(w, 'area:woods', employer, 'forage', grams, f'{p["name"]} forages for an employer')
             else:
-                _produce(w, employer, spec['output'], abilities.effective(w, person, 'work', etype, materials.gather_yield(etype, HOUR)))
+                grams = land_take(w, spec['output'], abilities.effective(w, person, 'work', etype, materials.gather_yield(etype, HOUR)))
+                if grams:
+                    _produce(w, employer, spec['output'], grams)
         return
     work = 'forage' if foraging_day else job['work']
     if not foraging_day and _special_work(w, person, hour, job):
@@ -325,7 +345,9 @@ def _work(w, person, hour, routine):
         if grams:
             _move(w, 'area:' + area, p['household'], 'forage', grams, f'{p["name"]} forages')
     elif grams:
-        _produce(w, p['household'], spec['output'], grams)
+        grams = land_take(w, spec['output'], grams)
+        if grams:
+            _produce(w, p['household'], spec['output'], grams)
     production.wear(w, p['household'], spec['tools'], HOUR)
 
 

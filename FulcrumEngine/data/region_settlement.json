@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "status": "R3 (2 December 2026, PROVISIONAL): a settlement placed in its region. Built overnight on the user's instruction to keep staging work; every number here is Claude's, for review, and the harvest rule waits for the user's choice.",
+  "profiles": {
+    "region-settle-1": {
+      "label": "a settlement in its region: its gathering draws on the region's land and stocks within reach, and the region's weather sets its harvests",
+      "harvest_rule": "growth_index",
+      "harvest_rule_options": {
+        "growth_index": "each harvest is scaled by the region's growth so far this year against an ordinary year (40% to 140%); early in the year, last year's figure",
+        "softened": "as growth_index, but held between softened_range percent",
+        "fixed": "harvests ignore the weather; the scenario's harvest_percent alone, as before"
+      },
+      "softened_range": [70, 120]
+    }
+  },
+  "land_draws": {
+    "note": "Materials people take from the land, and where each comes from within the settlement's reach (reach_km in region.json 'support', 'sites'). Stocks are drawn nearest cell first. A yearly allowance renews at the start of each year from the land within reach, scaled by last year's growth.",
+    "timber": {"stock": "timber_g"},
+    "wattle": {"stock": "timber_g"},
+    "bark": {"stock": "timber_g"},
+    "brush": {"stock": "deadwood_g"},
+    "stone": {"deposit": "stone"},
+    "thatch": {"yearly_g_per_m2": {"marsh": 600}},
+    "hay": {"yearly_g_per_m2": {"pasture": 300, "heath_moor": 40}}
+  },
+  "land_draws_note": "Claude's numbers, for review: reed for thatch about 600 g a square metre of fen a year; hay about 300 g a square metre of pasture a year (half a meadow's crop, the rest grazed) and 40 g on heath.",
+  "forage_areas": {
+    "note": "The settlement's gathering grounds take their wild food from the region's land within reach, each from its kinds of land: what is offered this month (region.json 'renewables', 'wild_food'), times the share people gather (wild_food_gathered_permille in 'support'). Unchanged areas (village, commons) keep none.",
+    "woods": ["woodland", "heath_moor"],
+    "reedbed": ["marsh", "water"],
+    "fields": ["arable", "pasture"]
+  },
+  "grazing_land": {
+    "note": "Common pasture is limited to the grazing within reach: pasture, and heath and moor at the share given.",
+    "pasture_permille": 1000,
+    "heath_moor_permille": 500
+  }
+}
