@@ -1,0 +1,599 @@
+{
+  "schema_version": 1,
+  "id": "fulcrum-region-1",
+  "status": "R1 (2 December 2026): the region on its own, with no settlements. Every number here is Claude's, for the user to review. Weather figures are placeholders until ChatGPT's G1.17 research replaces them. Region sizes are options awaiting the user's choice (U7).",
+  "note": "Opt-in rule profile region-1. Nothing in current play reads this file: a region exists only when region.generate(seed, size, profile='region-1') is called (tools/stress_region.py, tests). Units: areas in square metres, masses in grams, animals in whole heads, temperatures in tenths of a degree Celsius, rain in tenths of a millimetre, rates in thousandths (permille) unless named otherwise.",
+  "profiles": {
+    "region-1": {
+      "cell_m2": 1000000,
+      "history_years_kept": 30,
+      "records_kept": 400,
+      "settle_years_before_start": 30,
+      "cover_fit_rounds": 4
+    }
+  },
+  "sizes": {
+    "dale": {
+      "label": "dale (a few parishes, about 5 km by 5 km)",
+      "km2": 25
+    },
+    "hundred": {
+      "label": "hundred (about 10 km by 10 km; a market town's reach)",
+      "km2": 100
+    },
+    "march": {
+      "label": "march (about 20 km by 20 km; several market towns)",
+      "km2": 400
+    },
+    "shire": {
+      "label": "shire (about 40 km by 40 km; a small county)",
+      "km2": 1600
+    }
+  },
+  "size_options": {
+    "A": {
+      "sizes": [
+        "dale",
+        "hundred",
+        "march"
+      ],
+      "summary": "three sizes, each four times the last: 25, 100 and 400 square km"
+    },
+    "B": {
+      "sizes": [
+        "dale",
+        "hundred",
+        "march",
+        "shire"
+      ],
+      "summary": "option A plus a small county of 1,600 square km"
+    },
+    "C": {
+      "sizes": [
+        "hundred"
+      ],
+      "summary": "one standard region of 100 square km; variety comes from the land, not the size"
+    }
+  },
+  "cover_types": [
+    "arable",
+    "pasture",
+    "woodland",
+    "heath_moor",
+    "marsh",
+    "water",
+    "rock"
+  ],
+  "cover_labels": {
+    "arable": "land fit for the plough (open grassland on good soil until someone ploughs it)",
+    "pasture": "rough grazing (grassland on poorer or wetter soil)",
+    "woodland": "woodland",
+    "heath_moor": "heath and moor",
+    "marsh": "marsh and fen",
+    "water": "rivers, streams and meres",
+    "rock": "bare rock and scree"
+  },
+  "kinds": {
+    "vale": {
+      "label": "lowland vale",
+      "weight": 50,
+      "elevation_m": [
+        15,
+        160
+      ],
+      "cover_weight": {
+        "arable": 34,
+        "pasture": 18,
+        "woodland": 30,
+        "heath_moor": 4,
+        "marsh": 8,
+        "rock": 1
+      },
+      "inflow_catchment_km2": [
+        80,
+        900
+      ],
+      "salt_spring_permille": 300
+    },
+    "upland": {
+      "label": "upland dale and fell",
+      "weight": 25,
+      "elevation_m": [
+        120,
+        620
+      ],
+      "cover_weight": {
+        "arable": 10,
+        "pasture": 26,
+        "woodland": 18,
+        "heath_moor": 34,
+        "marsh": 5,
+        "rock": 7
+      },
+      "inflow_catchment_km2": [
+        10,
+        160
+      ],
+      "salt_spring_permille": 80
+    },
+    "forest": {
+      "label": "wooded country",
+      "weight": 25,
+      "elevation_m": [
+        40,
+        260
+      ],
+      "cover_weight": {
+        "arable": 16,
+        "pasture": 12,
+        "woodland": 58,
+        "heath_moor": 7,
+        "marsh": 6,
+        "rock": 1
+      },
+      "inflow_catchment_km2": [
+        30,
+        400
+      ],
+      "salt_spring_permille": 100
+    }
+  },
+  "terrain": {
+    "noise_octaves": [
+      [
+        8,
+        600
+      ],
+      [
+        4,
+        300
+      ],
+      [
+        2,
+        100
+      ]
+    ],
+    "stream_from_km2": 3,
+    "river_width_dm_per_sqrt_km2": 15,
+    "river_max_width_m": 60,
+    "mere_m2_per_upstream_km2": 30000,
+    "mere_max_m2": 300000,
+    "soil_noise_octave": 3,
+    "high_ground_from_permille": 700,
+    "steep_from_m_per_km": 40
+  },
+  "deposits": {
+    "stone": {
+      "label": "building stone",
+      "g_per_m2_of_rock": 13000000,
+      "g_per_m2_of_steep_heath_moor": 400000,
+      "regrows": false
+    },
+    "clay": {
+      "label": "clay",
+      "chance_permille_low_wet_cell": 350,
+      "pit_m2": [
+        20000,
+        80000
+      ],
+      "g_per_m2": 3600000,
+      "regrows": false
+    },
+    "iron": {
+      "label": "iron ore (bog ore in fen, ironstone on high ground)",
+      "bog_chance_permille_per_marsh_cell": 150,
+      "bog_g_per_m2_of_marsh": 6000,
+      "ironstone_chance_permille_per_high_cell": 40,
+      "ironstone_g": [
+        20000000000,
+        120000000000
+      ],
+      "regrows": false
+    },
+    "peat": {
+      "label": "peat (dried weight)",
+      "g_per_m2_of_moor": 225000,
+      "g_per_m2_of_marsh": 300000,
+      "moor_from_permille": 650,
+      "regrows": false
+    },
+    "salt": {
+      "label": "salt from a brine spring",
+      "flow_g_per_year": [
+        20000000,
+        80000000
+      ],
+      "regrows": true,
+      "note": "a spring's salt flows away unless boiled; the stock never holds more than one year's flow"
+    }
+  },
+  "renewables": {
+    "timber": {
+      "label": "standing timber",
+      "max_g_per_m2": 15000,
+      "start_permille_of_max": [
+        700,
+        1000
+      ],
+      "growth_rate_permille_per_year": 80,
+      "note": "logistic growth: at half the maximum a hectare adds about 3 tonnes a year in an ordinary year; old woodland near its maximum hardly grows"
+    },
+    "deadwood": {
+      "label": "fallen wood and brush (firewood)",
+      "fall_g_per_m2_of_woodland_per_year": 150,
+      "rot_permille_per_year": 250
+    },
+    "wild_food": {
+      "label": "wild food people can eat (greens, berries, nuts, mushrooms, roots)",
+      "g_per_m2_per_year": {
+        "arable": 1,
+        "pasture": 1,
+        "woodland": 4,
+        "heath_moor": 2,
+        "marsh": 2,
+        "water": 0,
+        "rock": 0
+      },
+      "month_share_permille": [
+        0,
+        0,
+        30,
+        70,
+        90,
+        80,
+        110,
+        140,
+        200,
+        180,
+        80,
+        20
+      ],
+      "note": "what is not gathered in its month spoils"
+    },
+    "fish": {
+      "label": "fish (live weight)",
+      "max_g_per_m2_of_water": 15,
+      "start_permille_of_max": [
+        800,
+        1000
+      ],
+      "growth_rate_permille_per_year": 500
+    }
+  },
+  "calendar": {
+    "year_days": 365,
+    "month_names": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "month_start_day": [
+      0,
+      31,
+      59,
+      90,
+      120,
+      151,
+      181,
+      212,
+      243,
+      273,
+      304,
+      334
+    ],
+    "seasons": {
+      "winter": [
+        334,
+        59
+      ],
+      "spring": [
+        59,
+        151
+      ],
+      "summer": [
+        151,
+        243
+      ],
+      "autumn": [
+        243,
+        334
+      ]
+    }
+  },
+  "weather": {
+    "status": "placeholder figures for a lowland temperate climate, until G1.17",
+    "mean_temp_dc_by_month": [
+      40,
+      45,
+      65,
+      85,
+      115,
+      145,
+      165,
+      160,
+      140,
+      105,
+      70,
+      50
+    ],
+    "daily_temp_sd_dc": 30,
+    "temp_persistence_permille": 600,
+    "rain_day_permille_by_month": [
+      550,
+      480,
+      470,
+      430,
+      430,
+      400,
+      400,
+      430,
+      450,
+      520,
+      560,
+      560
+    ],
+    "rain_amount_dmm_weights": [
+      [
+        8,
+        30
+      ],
+      [
+        25,
+        30
+      ],
+      [
+        45,
+        20
+      ],
+      [
+        90,
+        12
+      ],
+      [
+        180,
+        8
+      ]
+    ],
+    "soil_water_cap_dmm": 1000,
+    "soil_water_moist_from_dmm": 400,
+    "evaporation_dmm_per_degree": 18,
+    "growth_from_dc": 50,
+    "growth_full_at_dc": 150,
+    "dry_growth_floor_permille": 350,
+    "waterlogged_growth_permille": 500,
+    "frost_below_dc": 0,
+    "year_kinds": {
+      "good": {
+        "weight": 20,
+        "temp_dc": 5,
+        "rain_permille": 1050,
+        "label": "a good year"
+      },
+      "ordinary": {
+        "weight": 50,
+        "temp_dc": 0,
+        "rain_permille": 1000,
+        "label": "an ordinary year"
+      },
+      "poor_wet": {
+        "weight": 10,
+        "temp_dc": -16,
+        "rain_permille": 1250,
+        "label": "a poor, wet year"
+      },
+      "poor_dry": {
+        "weight": 10,
+        "temp_dc": 4,
+        "rain_permille": 780,
+        "label": "a poor, dry year"
+      },
+      "bad_wet": {
+        "weight": 6,
+        "temp_dc": -20,
+        "rain_permille": 1500,
+        "label": "a bad year of cold and endless rain"
+      },
+      "bad_dry": {
+        "weight": 4,
+        "temp_dc": 8,
+        "rain_permille": 600,
+        "label": "a bad year of drought"
+      }
+    },
+    "reference_years": 20,
+    "growth_index_clamp": [
+      40,
+      140
+    ],
+    "frost_note": "frost_below_dc applies to the day's mean temperature, so the count is of freezing days, not nights with an air frost"
+  },
+  "wildlife": {
+    "lean_month": 1,
+    "lean_starve_permille_of_excess": 500,
+    "max_kill_permille_of_prey_per_month": 30,
+    "species": {
+      "red_deer": {
+        "label": "red deer",
+        "kind": "grazer",
+        "per_100km2": {
+          "woodland": 800,
+          "heath_moor": 400,
+          "pasture": 300,
+          "arable": 200,
+          "marsh": 100
+        },
+        "female_permille": 550,
+        "birth_months": [
+          5
+        ],
+        "young_per_female_x100": [
+          70
+        ],
+        "mortality_permille_per_year": 100,
+        "carcass_g": 55000,
+        "immigrants": 2
+      },
+      "roe_deer": {
+        "label": "roe deer",
+        "kind": "grazer",
+        "per_100km2": {
+          "woodland": 1200,
+          "arable": 600,
+          "pasture": 400,
+          "heath_moor": 300,
+          "marsh": 200
+        },
+        "female_permille": 550,
+        "birth_months": [
+          4
+        ],
+        "young_per_female_x100": [
+          160
+        ],
+        "mortality_permille_per_year": 200,
+        "carcass_g": 12000,
+        "immigrants": 2
+      },
+      "wild_boar": {
+        "label": "wild boar",
+        "kind": "grazer",
+        "per_100km2": {
+          "woodland": 400,
+          "marsh": 300,
+          "pasture": 100,
+          "arable": 100,
+          "heath_moor": 100
+        },
+        "female_permille": 500,
+        "birth_months": [
+          3
+        ],
+        "young_per_female_x100": [
+          450
+        ],
+        "mortality_permille_per_year": 350,
+        "carcass_g": 40000,
+        "immigrants": 2,
+        "crowding_exponent": 1
+      },
+      "hare": {
+        "label": "brown hare",
+        "kind": "grazer",
+        "per_100km2": {
+          "arable": 2500,
+          "pasture": 2000,
+          "heath_moor": 800,
+          "marsh": 300,
+          "woodland": 200
+        },
+        "female_permille": 500,
+        "birth_months": [
+          2,
+          4,
+          6
+        ],
+        "young_per_female_x100": [
+          180,
+          180,
+          180
+        ],
+        "mortality_permille_per_year": 300,
+        "carcass_g": 2000,
+        "immigrants": 4,
+        "crowding_exponent": 1
+      },
+      "wildfowl": {
+        "label": "wildfowl (ducks and geese)",
+        "kind": "grazer",
+        "per_100km2": {
+          "marsh": 6000,
+          "water": 4000,
+          "pasture": 200,
+          "arable": 200
+        },
+        "female_permille": 500,
+        "birth_months": [
+          4
+        ],
+        "young_per_female_x100": [
+          500
+        ],
+        "mortality_permille_per_year": 300,
+        "carcass_g": 800,
+        "immigrants": 6,
+        "crowding_exponent": 1
+      },
+      "wolf": {
+        "label": "wolf",
+        "kind": "predator",
+        "per_100km2": {
+          "woodland": 4,
+          "heath_moor": 4,
+          "marsh": 2,
+          "pasture": 2,
+          "arable": 2
+        },
+        "female_permille": 150,
+        "birth_months": [
+          4
+        ],
+        "young_per_female_x100": [
+          500
+        ],
+        "mortality_permille_per_year": 200,
+        "carcass_g": 0,
+        "immigrants": 2,
+        "eats_g_per_day": 3000,
+        "own_forage_permille": 50,
+        "prey": {
+          "red_deer": 40,
+          "roe_deer": 30,
+          "wild_boar": 20,
+          "hare": 7,
+          "wildfowl": 3
+        },
+        "hungry_death_permille_per_month": 150
+      },
+      "fox": {
+        "label": "fox",
+        "kind": "predator",
+        "per_100km2": {
+          "arable": 200,
+          "pasture": 200,
+          "woodland": 150,
+          "heath_moor": 100,
+          "marsh": 100
+        },
+        "female_permille": 500,
+        "birth_months": [
+          3
+        ],
+        "young_per_female_x100": [
+          400
+        ],
+        "mortality_permille_per_year": 400,
+        "carcass_g": 0,
+        "immigrants": 3,
+        "eats_g_per_day": 400,
+        "own_forage_permille": 700,
+        "prey": {
+          "hare": 60,
+          "wildfowl": 40
+        },
+        "hungry_death_permille_per_month": 150
+      }
+    },
+    "crowding_exponent": 3,
+    "note": "Births slow as a species fills the land: young are multiplied by 1 - (heads / capacity) ^ crowding_exponent. Capacity is per_100km2 heads on each cover, scaled for grazers by last year's growth; hunters are held by territory. In the lean month (February) half of any excess over this year's capacity dies. Hunters take prey by preference times numbers, at most max_kill_permille_of_prey_per_month of a prey species a month between all hunters together; natural mortality is death from age, illness and accident, not hunting, and make up own_forage_permille of their food from small prey and carrion that is not counted. A species may set its own crowding_exponent (fast breeders use 1, so a big litter does not overshoot the land). Grazers' capacity moves with the growing year by weather_effect_permille: a year at 60% growth with an effect of 600 gives 76% capacity.",
+    "weather_effect_permille": 600
+  }
+}

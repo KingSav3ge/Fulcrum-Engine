@@ -996,3 +996,193 @@ and the weekly treat.
   cakes need orchards, beekeeping or dairying, or the trader to bring them, and a
   baker who can afford ingredients (the labour market, C3.2).
 - Cooking slows a year's run by about 15%.
+
+### Regions: R1, the region on its own (`region-1`, 2 December 2026)
+
+`runtime/region.py`, `data/region.json`, `tools/stress_region.py`, tests in
+`tests/test_region.py`. Asked for by the user (2 December 2026: **regions first**):
+before any settlement, the land it will live in. Needs C1.6, C1.7, C1.8 and C5.4.
+
+**Opt-in.** Nothing in current play reads the region. A region exists only when
+something asks for one with the profile `region-1`, so every existing world, save
+and rule profile behaves exactly as before. Settlements join it at R3.
+
+**What a region is.** A square of land cells, 1 km² each, made from a seed. The same
+seed and size always give the same region, and the same years replay exactly:
+the map comes from its own seeded random source (as the settlement generator does),
+and each day's weather and each year's kind come from `chance.py`, one draw per
+question, so nothing is rerolled. Every stock is a whole number of base units
+(square metres, grams, heads). Before day 0 the land runs for 30 years with its own
+draws, so the story starts in a settled region rather than a freshly drawn one.
+
+#### Region sizes (U7): options for the user
+
+The engine handles any square size. These are the candidates, with rough real-world
+guides (approximate, not calibrated: an English parish averaged about 15 km², a
+hundred about 100 to 200 km², market towns stood about 10 to 12 km apart, and a
+county averaged about 3,000 km²):
+
+| Size | Area | Across | Rough equivalent |
+| --- | --- | --- | --- |
+| Dale | 25 km² | 5 km | a few parishes; one valley |
+| Hundred | 100 km² | 10 km | a market town and the villages within a morning's walk |
+| March | 400 km² | 20 km | several market towns |
+| Shire | 1,600 km² | 40 km | a small county (Rutland is 382 km², Bedfordshire about 1,200) |
+
+- **Option A (Claude's recommendation): three sizes, dale, hundred and march**
+  (25, 100 and 400 km²), each four times the last. A march is about as large as a
+  region of separate settlements can be before detail by distance (C1.5) and the
+  speed target (C1.9) are built.
+- **Option B:** option A plus the shire (1,600 km²) for later, once C1.5 and C1.9 make
+  dozens of settlements affordable.
+- **Option C:** one standard size, the hundred (100 km²), with variety coming from the
+  land rather than the size.
+
+How many settlements each size can hold, and the size levels for the de-facto
+leader, come from R2.
+
+#### The land
+
+Each region has a **kind**, drawn from its seed, that sets its overall mix of land.
+Within it, each cell's share follows its terrain: height, slope, soil, and how much
+water drains through it.
+
+| Kind (chance) | Fit for the plough | Rough grazing | Woodland | Heath and moor | Marsh and fen | Water | Rock |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Lowland vale (50%) | 36% | 19% | 31% | 4% | 8% | 0.6% | 1% |
+| Upland dale and fell (25%) | 10% | 26% | 18% | 34% | 5% | 0.5% | 7% |
+| Wooded country (25%) | 16% | 12% | 58% | 7% | 6% | 0.5% | 1% |
+
+(Averages over 30 marches.) In an empty region nobody has ploughed anything, so
+"fit for the plough" means open grassland on good, well-drained, gentle ground,
+lying as grass until a settlement breaks it. Good soil under woodland is kept on
+each cell (`soil`), so clearing woodland can add fields later.
+
+**Rivers and meres.** Water runs downhill from cell to cell. Each region also has a
+river entering from beyond its edge (its catchment drawn by kind: 80 to 900 km² in a
+vale, 10 to 160 in the uplands). A cell with 3 km² or more draining through it has a
+stream, wider as more land drains through it (1.5 m per square root of km², up to
+60 m). A hollow with no way out holds a mere. About 37 cells in every 100 have a
+stream or river.
+
+#### Resources and how they vary
+
+Finite deposits stay where they are until someone digs them (none do at R1):
+
+| Deposit | Where | Per 100 km² (median over 30 marches) |
+| --- | --- | --- |
+| Building stone | bare rock (13 t per m²) and steep high moor | about 14 million t in a vale or wooded country, 94 million t in the uplands |
+| Clay | about a third of low, wet cells, a pit of 2 to 8 ha each | about 500,000 t |
+| Iron ore | bog ore in 15% of marsh cells; ironstone in 4% of high cells | 5,000 to 160,000 t, very uneven |
+| Peat (dried) | marsh, and moor on the highest third of the land | 2.4 to 4 million t |
+| Salt | a brine spring in 30% of vales, 8 to 10% of other regions | 20 to 80 t a year, refilling yearly |
+
+Resources that regrow, at the rates below, each scaled by the year's growth:
+
+| Resource | Rule | Per 100 km² (median) |
+| --- | --- | --- |
+| Standing timber | up to 150 t per ha of woodland; grows about 3 t per ha a year at half that, little when near it | 260,000 t (upland) to 850,000 t (wooded) |
+| Fallen wood and brush (firewood) | 1.5 t per ha of woodland falls each year; a quarter of what lies rots each year | 10,000 to 32,000 t lying |
+| Wild food (greens, berries, nuts, mushrooms, roots) | 40 kg per ha of woodland a year, 20 on heath and marsh, 10 on grass; most in late summer and autumn, none in winter; spoils if not gathered in its month | 185 to 280 t a year |
+| Fish | up to 150 kg per ha of water; grows half again a year when depleted, in warm months | about 8 t |
+
+#### Wild animals
+
+Each species has a capacity: how many the land holds in an ordinary year, from
+heads per 100 km² of each kind of land. Medians per 100 km² over 30 marches:
+
+| Species | Vale | Upland | Wooded | How they live |
+| --- | --- | --- | --- | --- |
+| Red deer | 400 | 380 | 560 | 0.7 calves per hind in June; 10% die a year of age and illness |
+| Roe deer | 700 | 490 | 870 | 1.6 kids per doe in May; 20% |
+| Wild boar | 210 | 160 | 280 | 4.5 piglets per sow in April; 35% |
+| Brown hare | 1,390 | 1,090 | 830 | three litters of 1.8, March to July; 30% |
+| Wildfowl | 620 | 390 | 430 | 5 young per hen in May; 30% |
+| Wolf | 2 | 3 | 3 | a litter of 5 for 15% of wolves (the breeding pairs), if fed; 20% |
+| Fox | 170 | 140 | 155 | 4 cubs per vixen in April; 40% |
+
+- **Births slow as the land fills:** young are multiplied by 1 − (heads ÷
+  capacity)³ for deer, and 1 − heads ÷ capacity for the fast breeders (boar, hares,
+  wildfowl), so a big litter doesn't overshoot.
+- **The lean month.** In February, half of any excess over this year's capacity
+  dies. Grazers' capacity moves with last year's growth: a 60% year gives 76%.
+- **Hunters.** Wolves need 3 kg of meat a day and foxes 400 g. Wolves find 5% of it
+  and foxes 70% as small prey and carrion that isn't counted; the rest they take
+  from deer, boar, hares and wildfowl, by preference times numbers. All hunters
+  together take at most 3% of a prey species a month. A hunter that eats under half
+  its need risks dying of hunger, and breeds less when poorly fed. Wolves and foxes
+  are held by territory, not by the year's growth.
+- **Wanderers.** Each January, if a species is under a quarter of its capacity, and
+  the land holds at least 2, a few wander in from beyond the region's edge (2 to 6
+  by species).
+- Every year, each species gets a record with its numbers and the reason for each
+  birth and death, in plain words.
+
+A dale (25 km²) is too small to hold a wolf. A hundred holds 2 or 3, not a pack.
+
+#### Seasons and weather
+
+A 365-day calendar from 1 January, with twelve months and four seasons. Each day
+has a temperature (the month's mean, plus the year's kind, plus a spell that
+carries over from day to day), whether it rains and how much, and the soil's water
+(rain in, evaporation out by temperature, up to 100 mm held). Growth each day
+depends on warmth (none below 5 °C, full at 15 °C) and soil water (down to 35% when
+dry, half when waterlogged). A year's **growth index** compares its growth with an
+ordinary year's.
+
+| Kind of year | Chance | Change | Growth (average and range over 20 years) |
+| --- | --- | --- | --- |
+| Good | 20% | 0.5 °C warmer, 5% more rain | 107% (88 to 130) |
+| Ordinary | 50% | | 98% (78 to 123) |
+| Poor and wet | 10% | 1.6 °C colder, 25% more rain | 92% (82 to 106) |
+| Poor and dry | 10% | 0.4 °C warmer, 22% less rain | 79% (67 to 97) |
+| Bad: cold and endless rain | 6% | 2 °C colder, half again the rain | 79% (70 to 92) |
+| Bad: drought | 4% | 0.8 °C warmer, 40% less rain | 62% (51 to 73) |
+
+An ordinary year averages 9.6 °C and about 770 mm of rain. These are placeholders
+for a lowland temperate climate until ChatGPT's G1.17 figures replace them. The
+weather drives regrowth and wildlife now; crops, spoilage, travel, illness and fuel
+join at R3.
+
+#### The check: 10 empty years for every size
+
+`python3 -B tools/stress_region.py --seeds 1,2,3,4,5,6,7,8,9,10 --summary` (four sizes
+times ten seeds, ten years each). A species counts as **settled** if at every year's
+end it is between a quarter and one and a half times its capacity (Claude's test,
+for review).
+
+- **40 of 40 regions settled.** No species died out or exploded in any of them.
+- Grazers end each year at 50% to 120% of capacity, falling after poor and bad years
+  and recovering after good ones. The deepest falls were in a shire that drew three
+  droughts in a row: deer dropped from about 93% to 60% of capacity, then began to
+  recover.
+- Hares and wildfowl sit lower (50% to 98%), because foxes keep them down.
+- Wolves and foxes stay at 90% to 110% of their territory capacity. In a hundred,
+  2 or 3 wolves move between 50% and 150% of a capacity of 2.
+- Standing timber creeps up about 1% in ten years as the woods near their limit.
+  Fallen wood swings by up to a quarter with the years. Fish stay at what the water
+  holds; when a test takes three quarters of them, they regrow in a few years.
+- Finite deposits are unchanged, with nobody digging.
+- Fifty-year runs of a hundred and a march also stayed settled, with drift of
+  ±13% at most.
+- **Speed and size:** ten years of a shire take about 0.1 s, plus 0.4 s to make it
+  and run its 30 settling years. Saves are 53 KB for a dale, 76 KB for a hundred,
+  165 KB for a march and 520 KB for a shire.
+
+**What R1 does not do yet:** nobody lives in the region, so nothing is dug, felled,
+gathered, fished or hunted, and no land is cleared (R3). Travel and distances come
+at R4. Hunters are held by a fixed territory, so they never boom or crash. The
+freezing-day count uses the day's mean temperature, so it counts freezing days, not
+nights with a frost (about 8 a year).
+
+**Numbers set by Claude, for the user to review (all in `data/region.json`):**
+the region sizes and their options; the three kinds, their chances and their mix of
+land; how terrain shares the land; stream and river widths and meres; every deposit's
+amount and chance; timber's maximum and growth, fallen wood, wild food yields by land
+and month, and fish; every species' capacity on each kind of land, births, birth
+month, death rate, carcass, the crowding rule, the lean month and the half of the
+excess that dies there, the weather effect of 60%, hunters' food needs, own foraging
+and prey preferences, the 3% monthly hunting limit, hunger deaths, and the
+wanderers; the 30 settling years; all the weather figures (monthly temperatures,
+spells, rain chances and amounts, soil water, evaporation, growth thresholds, kinds
+of year); and the settled test of a quarter to one and a half times capacity.
