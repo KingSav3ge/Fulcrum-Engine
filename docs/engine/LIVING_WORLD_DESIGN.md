@@ -2238,7 +2238,8 @@ under `duchy-25-years/`):
 ### Fixes from the 25-year run (`region-settle-4`, `carrier-2`, `trade-2`, 2 December 2026, PROVISIONAL)
 
 These are the recommended options on the user's five cards of 2 December 2026, built as
-new opt-in profiles so they can be tried. **They are not adopted.** The adopted profiles
+new opt-in profiles so they can be tried. **Adopted so far:** how hungry families move, "Take animals, seed, get land" (user, 2 December 2026,
+7:55 PM Halifax). The other four cards are still open. The adopted profiles
 (`region-settle-3`, `carrier-1`, `trade-1`) are unchanged, and a game on them gives the
 same results as before, byte for byte.
 

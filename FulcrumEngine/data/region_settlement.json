@@ -211,7 +211,8 @@
      "take_home": true,
      "option": "Card 'Choose how hungry families move between settlements', recommended option (PROVISIONAL): movers take their animals with them, and move into an empty home in the new place if there is one, so its home plot is theirs; they already carried their food, coin, seed and tools. Options: 'once_in_years' (a family moves at most once in 3 years), 'to_work' (hungry families head for a town or the city), or none (as region-settle-3).",
      "rule": "take_animals_and_home",
-     "once_in_years": 3
+     "once_in_years": 3,
+     "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Take animals, seed, get land\" (movers bring their animals, seed and goods, and get a field and an empty home where there is one)"
     }
    },
    "classify_new_households": {
