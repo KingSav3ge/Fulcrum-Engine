@@ -1163,7 +1163,10 @@ water drains through it.
 | Upland dale and fell (25%) | 10% | 26% | 18% | 34% | 5% | 0.5% | 7% |
 | Wooded country (25%) | 16% | 12% | 58% | 7% | 6% | 0.5% | 1% |
 
-(Averages over 30 marches.) In an empty region nobody has ploughed anything, so
+(Averages over 30 marches, before the variation below.) Since R2, each region's
+mix also varies by up to 30% either way around its kind's, drawn once from its seed,
+so two vales are not alike (`kind_mix_variation_permille`, Claude's number). The R1
+check was rerun after this change: 40 of 40 regions still settled. In an empty region nobody has ploughed anything, so
 "fit for the plough" means open grassland on good, well-drained, gentle ground,
 lying as grass until a settlement breaks it. Good soil under woodland is kept on
 each cell (`soil`), so clearing woodland can add fields later.
@@ -1292,6 +1295,109 @@ and month, and fish; every species' capacity on each kind of land, births, birth
 month, death rate, carcass, the crowding rule, the lean month and the half of the
 excess that dies there, the weather effect of 60%, hunters' food needs, own foraging
 and prey preferences, the 3% monthly hunting limit, hunger deaths, and the
-wanderers; the 30 settling years; all the weather figures (monthly temperatures,
+wanderers; the 30 settling years; the 30% variation around a kind's mix; all the weather figures (monthly temperatures,
 spells, rain chances and amounts, soil water, evaporation, growth thresholds, kinds
 of year); and the settled test of a quarter to one and a half times capacity.
+
+### Regions: R2, what a region can support (`region-1`, 2 December 2026)
+
+`runtime/region_support.py`, the `support` section of `data/region.json`,
+`tools/support_region.py`, tests in `tests/test_region_support.py`. An estimate
+over a whole year, not a simulation; it changes no region and no world.
+
+**Region sizes adopted (user, 2 December 2026, U7): dale 25 km², hundred 100 km²,
+march 400 km².** The figures below are for those three, ten seeds each.
+
+#### How many people the land feeds and warms
+
+- **Need:** 2,059 kcal a person a day: the engine's daily needs averaged over a
+  generated settlement's ages and jobs.
+- **Grain:** land fit for the plough gives 93 kcal a square metre a year, about
+  1.2 people a hectare. That comes from the real yields in `materials.json` (each
+  crop four times its seed, once a year; not the faster play-scale harvests) and
+  the settlement generator's crop mix. A third lies fallow, and 15% is lost to
+  spoilage and pests.
+- **Animals:** oxen need 0.2 m² of pasture for each m² of ploughland, taken first.
+  The rest of the grazing feeds cows, sheep and goats: 30 kcal a m² on good pasture,
+  8 on heath and moor, 6 on marsh and 2 in woodland.
+- **Wild food:** 30% of wild food is gathered. Grazing animals are taken at 15% of
+  the land's capacity a year, and fish at 30% of what the water holds.
+- **Fuel:** 650 kg of wood a person a year. Managed woodland gives 4.5 t a hectare
+  a year (fallen wood plus timber's best growth). Peat counts at 80% of wood,
+  spread over 300 years.
+- **"As found"** uses the land as it is. **"Cleared"** turns woodland on good,
+  gentle ground (soil 450 or more, slope under 40 m a km) into fields, best soil
+  first, until woodland is down to 15% of the region. A **drought year** is the
+  as-found land at 60% growth.
+
+People the land can carry, at bare need (lowest, median and highest over the seeds):
+
+| Size | Kind | As found | Per km² | Cleared | Drought year |
+| --- | --- | --- | --- | --- | --- |
+| Dale | vale | 1,035 to 1,351 (1,264) | 41 to 54 | 1,310 to 1,578 | 622 to 810 |
+| Dale | upland | 603 to 699 (646) | 24 to 27 | unchanged | 362 to 419 |
+| Dale | wooded | 607 to 649 | 24 to 25 | 864 to 941 | 364 to 390 |
+| Hundred | vale | 4,237 to 6,104 (5,139) | 42 to 61 | 5,750 to 6,922 | 2,544 to 3,663 |
+| Hundred | upland | 2,881 to 3,111 | 28 to 31 | unchanged | 1,730 to 1,867 |
+| Hundred | wooded | 2,324 to 2,987 | 23 to 29 | 4,070 to 4,085 | 1,395 to 1,795 |
+| March | vale | 19,766 to 24,572 (21,216) | 49 to 61 | 25,358 to 28,546 | 11,866 to 14,747 |
+| March | upland | 11,161 to 12,243 (11,790) | 27 to 30 | 11,932 to 12,243 | 6,702 to 7,352 |
+| March | wooded | 9,409 to 12,506 (9,486) | 23 to 31 | 26,594 to 28,952 | 5,649 to 7,509 |
+
+- **Food is always the limit.** Every region has fuel for about 7 to 22 times the people
+  its food can feed.
+- In a vale, grain gives about 85% of the food. In the uplands, animals give half.
+  Wild food, game and fish together give 2 to 6%.
+- Clearing helps wooded country most (a wooded march nearly triples). Upland woods
+  stand on poor or steep ground, so clearing adds almost nothing there.
+- For comparison, England had about 15 people per km² in 1086 and perhaps 35 at its
+  medieval peak around 1300. Those figures include towns, lords, rents and bad
+  years, so a bare-need maximum of 25 to 60 per km² as found is about what to expect.
+
+#### Where settlements can stand, and how many fit
+
+A settlement needs water in or beside its cell (a stream, river or mere). Sites are
+taken best first, judged by the land within half the spacing, and each must keep a
+set distance from the others. Each cell then belongs to the nearest site within
+3 km (about 40 minutes' walk), and a site's land carries the people it can feed and
+warm. A site whose land feeds under 20 people is dropped.
+
+Settlements that fit (lowest, median and highest over ten seeds):
+
+| Spacing | Dale | Hundred | March | What each site's land can carry |
+| --- | --- | --- | --- | --- |
+| A: 3 km | 1 to 4 (4) | 8 to 11 (9) | 32 to 36 (34) | mostly 200 to 700 people: large villages and small towns |
+| B: 2 km | 4 to 7 (4) | 18 to 22 (20) | 74 to 82 (79) | mostly 100 to 400: villages |
+| C: 5 km | 1 | 4 to 5 (4) | 12 to 15 (14) | mostly 600 to 2,000: towns |
+
+These are the most each site's own land could feed, not the size settlements start
+at. Settlements start smaller and grow; towns larger than their land come from
+trade (R4). Size levels on offer:
+
+- **Levels A:** the engine's hamlet (up to 80), village (up to 400) and town, with
+  towns over 2,000 counted as cities.
+- **Levels B:** five finer levels: hamlet (up to 50), village (up to 200), large
+  village (up to 500), market town (up to 2,000) and city.
+- **Levels C:** the engine's three tiers only.
+
+Under spacing A, with levels A, a median hundred's 9 sites could carry about 5
+villages and 5 towns, and a march's 34 sites about 24 villages and 12 towns. With
+levels B, the same hundred has about 5 large villages and 5 market towns. Under
+levels A, a site's own land never carries a city, so a de-facto leader (2 levels
+ahead) emerges either as a town among hamlets or, once trade grows one, as a city
+among villages. Levels B lets a market town lead villages of up to 200 sooner.
+
+**Not decided yet (U7):** the spacing that sets each region's cap, and the size
+levels. Options are with the user.
+
+**Numbers set by Claude, for the user to review (all in `data/region.json`,
+`support`):** the 120-household mix used for need; a third left fallow; 15% grain
+lost; oxen's pasture; grazing food by land; 650 kg of fuel a person; woodland's
+4.5 t a hectare a year; peat at 80% over 300 years; the 30% of wild food gathered;
+the 15% game take and 1,500 kcal a kg; the 30% fish take and 1,000 kcal a kg; the
+clearing rule (soil 450, 40 m a km, 15% woodland kept); the 3 km reach, the 20-person
+minimum and water within one cell; the spacing options; and the level options.
+
+**What R2 does not do:** it doesn't simulate anyone; the figures assume bare need,
+no hunger, no trade and no lords' share. Settlements are placed into regions at R3.
+

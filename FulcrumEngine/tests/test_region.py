@@ -42,13 +42,16 @@ class RegionGenerationTests(unittest.TestCase):
 
     def test_the_regions_kind_sets_its_mix_of_land(self):
         for kind, spec in region.data()['kinds'].items():
-            r = region.generate('5', 'march', kind=kind)
-            cover = region.totals(r)['cover_m2']
-            land = sum(v for k, v in cover.items() if k != 'water')
+            shares = {}
+            for seed in '12345':  # each region varies around its kind's mix; on average it matches
+                cover = region.totals(region.generate(seed, 'hundred', kind=kind))['cover_m2']
+                land = sum(v for k, v in cover.items() if k != 'water')
+                for k in spec['cover_weight']:
+                    shares.setdefault(k, []).append(1000 * cover[k] // land)
             weights = spec['cover_weight']
             for k, w in weights.items():
-                share = 1000 * cover[k] // land
-                self.assertAlmostEqual(share, 1000 * w // sum(weights.values()), delta=40, msg=(kind, k))
+                self.assertAlmostEqual(sum(shares[k]) // 5, 1000 * w // sum(weights.values()), delta=50, msg=(kind, k))
+            self.assertGreater(max(shares['woodland']) - min(shares['woodland']), 10, kind)
 
     def test_resources_vary_by_site(self):
         cells = self.r['cells']

@@ -178,7 +178,10 @@ def generate(seed, size, *, profile='region-1', kind=None):
         }
         rows.append((c, km_up, river_m, water, h, wt, suit))
     # fit the region's overall mix to its kind: scale each cover until the land totals match the kind's shares
-    target = {k: v / sum(kd['cover_weight'].values()) for k, v in kd['cover_weight'].items()}
+    # each region varies around its kind's mix (drawn once, before the land is shared out)
+    jit = d['terrain']['kind_mix_variation_permille']
+    mix = {k: v * (1000 + rng.randint(-jit, jit)) for k, v in sorted(kd['cover_weight'].items())}
+    target = {k: v / sum(mix.values()) for k, v in mix.items()}
     factor = dict(target)
     for _ in range(prof['cover_fit_rounds']):
         have = {k: 0.0 for k in target}

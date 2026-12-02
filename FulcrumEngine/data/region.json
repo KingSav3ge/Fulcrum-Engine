@@ -161,7 +161,8 @@
     "mere_max_m2": 300000,
     "soil_noise_octave": 3,
     "high_ground_from_permille": 700,
-    "steep_from_m_per_km": 40
+    "steep_from_m_per_km": 40,
+    "kind_mix_variation_permille": 300
   },
   "deposits": {
     "stone": {
@@ -596,5 +597,112 @@
     "crowding_exponent": 3,
     "note": "Births slow as a species fills the land: young are multiplied by 1 - (heads / capacity) ^ crowding_exponent. Capacity is per_100km2 heads on each cover, scaled for grazers by last year's growth; hunters are held by territory. In the lean month (February) half of any excess over this year's capacity dies. Hunters take prey by preference times numbers, at most max_kill_permille_of_prey_per_month of a prey species a month between all hunters together; natural mortality is death from age, illness and accident, not hunting, and make up own_forage_permille of their food from small prey and carrion that is not counted. A species may set its own crowding_exponent (fast breeders use 1, so a big litter does not overshoot the land). Grazers' capacity moves with the growing year by weather_effect_permille: a year at 60% growth with an effect of 600 gives 76% capacity.",
     "weather_effect_permille": 600
+  },
+  "support": {
+    "status": "R2 (2 December 2026): how many people and settlements a region's land can support. Every number is Claude's, for review; crop yields, food energy and people's needs come from data/materials.json and the settlement generator, so they match the people model.",
+    "note": "A whole-year estimate, not a simulation: real yields (real_yield_x, one harvest a year), not play-scale ones. People counted are those the land feeds and warms in an ordinary year, using the engine's daily needs averaged over a generated settlement's ages and jobs. Hunger is not allowed for: this is the most the land carries at bare need. The crop mix is the settlement generator's.",
+    "need_mix_households": 120,
+    "cropped_permille_of_arable": 667,
+    "grain_lost_permille": 150,
+    "draught_pasture_m2_per_m2_arable_permille": 200,
+    "grazing_kcal_per_m2_per_year": {
+      "pasture": 30,
+      "arable": 0,
+      "heath_moor": 8,
+      "marsh": 6,
+      "woodland": 2
+    },
+    "grazing_note": "Food from cattle, sheep and goats kept on the land: a cow and her followers need about 1.5 ha of grazing and hay and give about 576 litres of milk and some meat a year, about 30 kcal per square metre of good pasture. Rough grazing gives far less.",
+    "fuel_g_per_person_per_year": 650000,
+    "fuel_note": "Cooking (1.5 kg of brushwood a meal, cook-split-1) and winter warmth. Managed woodland gives its fallen wood plus timber's best yearly growth (half its maximum); peat counts at 80% of wood's weight, spread over peat_years.",
+    "peat_fuel_permille": 800,
+    "peat_years": 300,
+    "wild_food_gathered_permille": 300,
+    "wild_food_kcal_per_kg": 1500,
+    "game_taken_permille_of_capacity": 150,
+    "game_kcal_per_kg": 1500,
+    "fish_taken_permille_of_max_per_year": 300,
+    "fish_kcal_per_kg": 1000,
+    "cleared": {
+      "note": "The 'cleared' case: woodland on good, gentle ground becomes land fit for the plough, best soil first, until woodland falls to keep_woodland_permille of the region.",
+      "min_soil": 450,
+      "max_slope_m_per_km": 40,
+      "keep_woodland_permille": 150
+    },
+    "sites": {
+      "reach_km": 3,
+      "min_people": 20,
+      "needs_water_within_cells": 1,
+      "spacing_options_km": {
+        "A": 3,
+        "B": 2,
+        "C": 5
+      }
+    },
+    "level_options": {
+      "A": {
+        "summary": "four levels: the engine's hamlet, village and town, with towns over 2,000 people becoming cities",
+        "levels": [
+          [
+            "hamlet",
+            80
+          ],
+          [
+            "village",
+            400
+          ],
+          [
+            "town",
+            2000
+          ],
+          [
+            "city",
+            1000000
+          ]
+        ]
+      },
+      "B": {
+        "summary": "five finer levels, so the de-facto leader can emerge sooner",
+        "levels": [
+          [
+            "hamlet",
+            50
+          ],
+          [
+            "village",
+            200
+          ],
+          [
+            "large village",
+            500
+          ],
+          [
+            "market town",
+            2000
+          ],
+          [
+            "city",
+            1000000
+          ]
+        ]
+      },
+      "C": {
+        "summary": "the engine's three tiers only",
+        "levels": [
+          [
+            "hamlet",
+            80
+          ],
+          [
+            "village",
+            400
+          ],
+          [
+            "town",
+            1000000
+          ]
+        ]
+      }
+    }
   }
 }
