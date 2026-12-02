@@ -33,7 +33,7 @@ class RegionSettle2Test(unittest.TestCase):
     def test_the_default_profile_carries_the_rules(self):
         rw = self.fresh()
         w = rw['places']['a']['world']
-        self.assertEqual(rw['places']['a']['profile'], 'region-settle-2')
+        self.assertEqual(rw['places']['a']['profile'], 'region-settle-3')  # region-settle-2 plus newcomers' grace
         self.assertIn('straw_thatch', w)
         self.assertIn('wood_trade', w)
         self.assertIn('migration', rw)

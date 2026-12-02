@@ -2,6 +2,8 @@
 
 Young adults leave home for marriage or service, and hungry households move to where there is food or work.
 The rule's numbers are in region_settlement.json, profile 'region-settle-2', 'migration' (Claude's, for review).
+Under region-settle-3 newcomers get help first (user, 2 December 2026): a household that has just moved in is not
+counted toward moving on again for its first 'newcomers' 'grace_days' there.
 
 Each settlement keeps its own books. What movers carry leaves one settlement's ledger as consumed and enters
 the other's as produced, both recorded as migration, so each world still conserves every stock and the
@@ -92,16 +94,21 @@ def advance(rw):
         return
     s = spec(rw)
     day = rw['region']['day']
+    grace = (s.get('newcomers') or {}).get('grace_days', 0)  # region-settle-3 on; 0 before it
     for sid in sorted(rw['places']):
         w = rw['places'][sid]['world']
         tied = _tied(w)
         run = rw['migration']['short_run'].setdefault(sid, {})
         # hungry households
+        arrived = rw['migration'].get('arrived', {}).get(sid, {})
         for hid in sorted(w['households']):
             h = w['households'][hid]
             members = P.living(w, hid)
             if not h['auto'] or not members:
                 run.pop(hid, None)
+                continue
+            if grace and day - arrived.get(hid, -grace) < grace:
+                run.pop(hid, None)  # newcomers get help first (user, 2 December 2026): these days count as fed
                 continue
             if P.food_days_x10(w, hid) < s['hungry']['short_below_food_days'] * 10:
                 run[hid] = run.get(hid, 0) + 1
@@ -214,6 +221,8 @@ def _move_household(rw, sid, to, hid, why):
     P._set_meal_policy(wd, new)
     P._record(wd, ids[members[0]], f'arrived from {sid} with {len(members) - 1} others',
               why, kind='moved_in', household=new)
+    if (s := spec(rw)) and s.get('newcomers'):
+        rw['migration'].setdefault('arrived', {}).setdefault(to, {})[new] = rw['region']['day']
     rw['migration']['moves'].append({'day': rw['region']['day'], 'kind': 'hungry household', 'from': sid, 'to': to,
                                      'people': len(members), 'why': why})
     del rw['migration']['moves'][:-500]

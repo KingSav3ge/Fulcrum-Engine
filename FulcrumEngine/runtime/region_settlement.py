@@ -87,7 +87,7 @@ def choose_site(r, people_count, settlements=()):
                f'people, the most of any site the founding rule allows')
 
 
-def found(r, cast, index=None, *, profile='region-settle-2', rules=None):
+def found(r, cast, index=None, *, profile='region-settle-3', rules=None):
     """A settlement made from a cast (settlement_gen or duchy.cast), standing on cell `index` of region r,
     or, with no index, on the best site it can choose (choose_site)."""
     prof = data()['profiles'][profile]

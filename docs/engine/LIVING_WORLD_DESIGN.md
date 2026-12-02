@@ -2051,6 +2051,18 @@ Astmere and Shelton both ways. The destination test (under 10% of households sho
 not promise that the newcomers will eat. Young adults left far less often than 1 in 20 a
 year would suggest, because few places pass the "has work" test.
 
+**Newcomers get help first** (ADOPTED by the user, 2 December 2026, 8:55 AM Halifax; profile
+`region-settle-3`, now the default for new settlements; `region-settle-2` keeps its old
+meaning). A household that has just moved in is not counted toward moving on again for its
+first 90 days there (Claude's number, for review): those days count as fed while it gets the
+settlement's usual help (kin, then the steward, then the almshouse), and its count of hungry
+days starts from nothing afterwards. Other options offered: stay until the first harvest or
+180 days; never go back to the place left within 3 years; keep as is. **Result**, the same
+duchy year: 16 moves instead of 26 (12 hungry households, 4 young adults), no household moved
+straight back, 86 deaths (unchanged) and the poor short on 1.6% of days (1.5% before). One
+household that moved from s2 to s10 on day 236 went back on day 355, 120 days later,
+after the 90 days were up and still hungry.
+
 ### Contests, injuries and free text (proposals, 2 December 2026, NOT adopted)
 
 Preparation for R5. Two opt-in prototypes in new files; current play is unchanged.
