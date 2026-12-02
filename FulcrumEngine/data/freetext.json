@@ -5,7 +5,7 @@
   "interpretation_schema": "fulcrum-interpretation-1",
   "clarify_below_confidence": 60,
   "choices": {
-    "note": "PROVISIONAL rule choices F1 to F4 (FREE_TEXT_ENGINE_DESIGN.md), built overnight on 2 December 2026 with Claude's recommended option for each. The user has not chosen yet; change a value to switch.",
+    "note": "Rule choices F1 to F4 (FREE_TEXT_ENGINE_DESIGN.md), ADOPTED by the user on 2 December 2026 as option 1 each. The other options stay built; the reaction numbers are still Claude's, for review.",
     "F1_risk_shown": "words",
     "F1_options": ["words", "band", "odds"],
     "F2_turn": "all_clauses",

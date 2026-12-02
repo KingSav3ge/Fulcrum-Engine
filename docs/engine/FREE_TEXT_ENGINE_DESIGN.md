@@ -1,6 +1,6 @@
 # Free text on the engine side: design (C6.3)
 
-**Status:** design proposal and opt-in prototype, 2 December 2026 (Claude). It builds
+**Status:** design and opt-in prototype, 2 December 2026 (Claude). The user adopted option 1 for F1 to F4 on 2 December 2026. It builds
 on the user's adopted free-text rules in `LIVING_WORLD_DESIGN.md` section 3. Nothing
 changes current play: the prototype runs only when a cast selects
 `rules: {"freetext": "freetext-1", "contests": "<profile>"}`. **Every number here and
@@ -250,7 +250,12 @@ All of the reaction numbers (the 0.9 s reaction time, 5 m/s running, courage 40 
 step in, temper 65 to strike first, courage 30 to flee, temper 50 to hit back,
 affinity 30 to care, confidence 60 to ask a question) are Claude's, for review.
 
-## Provisional choices built overnight (2 December 2026)
+## Adopted (user, 2 December 2026)
+
+The user approved the recommended options on 2 December 2026: Grounded for U2,
+and option 1 for each of F1 to F4. The section below records how they were built.
+
+### Provisional choices built overnight (2 December 2026)
 
 At the coordinator's request, the recommended option for each choice is built and
 switched on provisionally, so the prototype can be tried as a whole. **The user has

@@ -1,6 +1,6 @@
 # How deadly contests are: options for decision U2
 
-**Status:** proposal for the user's decision, 2 December 2026 (Claude). Needs C5.1
+**Status:** decided. The user adopted Option 2, Grounded, on 2 December 2026. The options below are kept for the record. Needs C5.1
 (contests) and C5.2 (injuries). Nothing here changes current play: the prototype runs
 only when a cast opts in with `rules: {"contests": "<profile>"}`.
 
@@ -199,7 +199,12 @@ plus 1% per point of difference.
 - `FulcrumEngine/tests/test_contests.py`: the tests.
 - `tools/contest_deadliness.py`: the measurement behind the tables above.
 
-## Provisional choice built overnight (2 December 2026)
+## Adopted (user, 2 December 2026)
+
+The user approved the recommended options on 2 December 2026: Grounded for U2,
+and option 1 for each of F1 to F4. The section below records how they were built.
+
+### Provisional choice built overnight (2 December 2026)
 
 At the coordinator's request, Grounded is set as the provisional choice:
 `provisional_profile` in `data/contests.json`. It is used only when a cast selects
