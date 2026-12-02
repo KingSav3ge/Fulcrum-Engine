@@ -200,8 +200,8 @@ class DesperateMeasuresTests(unittest.TestCase):
         # 240 days: once herders took both meals (1 December 2026), the first famine deaths moved from day 199 to day 220.
         people.advance(w, 240 * DAY)
         counts = w['decision_counts']
-        self.assertGreater(counts.get('hired', 0) + counts.get('left', 0), 0)
-        self.assertGreater(counts.get('came', 0), 0, 'some who left came back with food')
+        self.assertGreater(counts.get('hired_for_food', 0) + counts.get('left_for_work', 0), 0)
+        self.assertGreater(counts.get('returned_from_work', 0), 0, 'some who left came back with food')
         for crime in w.get('crimes', []):
             self.assertIn('odds_caught', crime)
         people.validate(w)

@@ -194,7 +194,7 @@ def hiring_call(w):
             P._record(w, head, 'hired a day labourer',
                       f'labour-1: {work // HOUR} hours of field and building work outstanding, own hands give '
                       f'{capacity // HOUR} a day; wage {rate // 1000} kg of barley\'s worth a day',
-                      worker=worker, to=w['people'][worker]['household'])
+                      worker=worker, to=w['people'][worker]['household'], kind='hired')
 
 
 # ---------------------------------------------------------------- servants
@@ -236,7 +236,7 @@ def review_servants(w):
             P._record(w, head, 'took on a servant',
                       f'labour-1: a {h["wealth_class"]} household keeps {spec["per_wealth_class"][h["wealth_class"]]}; '
                       f'meals and {spec["wage_g_per_day"] / 1000:g} kg of barley\'s worth a day, paid every '
-                      f'{spec["paid_every_days"]} days', servant=servant, to=w['people'][servant]['household'])
+                      f'{spec["paid_every_days"]} days', servant=servant, to=w['people'][servant]['household'], kind='took_servant')
 
 
 def _end_service(w, person, why):
@@ -246,7 +246,7 @@ def _end_service(w, person, why):
     if p['alive']:
         p['location'] = w['households'][p['household']]['home']
     _stat(w, 'servants_left')
-    P._record(w, person, 'left service', f'labour-1: {why}', employer=s['employer'])
+    P._record(w, person, 'left service', f'labour-1: {why}', employer=s['employer'], kind='left_service')
 
 
 def servant_day(w):
@@ -264,7 +264,7 @@ def servant_day(w):
             _stat(w, 'servant_wages_g', before - s['owed_g'])
             if s['owed_g'] >= 1000:
                 P._record(w, s['employer'], 'could not pay a servant', 'labour-1: short of money for the quarter\'s wages',
-                          servant=person, owed_g=s['owed_g'])
+                          servant=person, owed_g=s['owed_g'], kind='servant_unpaid')
                 _end_service(w, person, 'the employer could not pay the quarter\'s wages')
 
 
@@ -388,7 +388,7 @@ def care(w):
         if household in almshouse:
             if P._able(w, household):
                 del almshouse[household]
-                P._record(w, members[0], 'left the almshouse', 'labour-1: an adult in the household can work again')
+                P._record(w, members[0], 'left the almshouse', 'labour-1: an adult in the household can work again', kind='left_almshouse')
             else:
                 _supply_almshouse(w, household, spec)
             continue
@@ -410,7 +410,7 @@ def care(w):
             _stat(w, 'kin_care')
             P._record(w, giver, 'provided for kin who cannot work',
                       f'labour-1: no able adult in the household; kin keep {spec["kin_keep_days"]} days of their own',
-                      to=household)
+                      to=household, kind='kin_care')
         want = spec['top_up_to_days'] * need - P.food_kcal(w, household)
         give = min(want, P.food_kcal(w, 'commons-store'))
         if give > 0:
@@ -419,7 +419,7 @@ def care(w):
             _stat(w, 'steward_care')
             P._record(w, stewards[0] if stewards else members[0], 'gave a supplement from the commons store',
                       f'labour-1: no able adult; kin gave what they could spare; topped up toward '
-                      f'{spec["top_up_to_days"]} days', to=household)
+                      f'{spec["top_up_to_days"]} days', to=household, kind='steward_supplement')
         if P.food_days_x10(w, household) < spec['almshouse_below_food_days'] * 10:
             _enter_almshouse(w, household, spec)
 
@@ -443,7 +443,7 @@ def _enter_almshouse(w, household, spec):
             _stat(w, 'almshouse_entries')
             P._record(w, members[0], 'went to the almshouse',
                       'labour-1: kin and the steward\'s supplement left under '
-                      f'{spec["almshouse_below_food_days"]} days of food; the almshouse had room', building=key)
+                      f'{spec["almshouse_below_food_days"]} days of food; the almshouse had room', building=key, kind='went_to_almshouse')
             _supply_almshouse(w, household, spec)
             return True
     _stat(w, 'almshouse_full_or_absent')
