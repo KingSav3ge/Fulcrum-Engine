@@ -1028,8 +1028,14 @@ The trader's flows are kept as running totals in the world (`trade_flows`).
 
 **Decision (user, 2 December 2026): adopt both parts of `trade-1`**, thrifty buying
 and heirless coin to the treasury (option A of three; the others were thrifty buying
-only, or neither). The two trader options stay off. The steady-state target is still
-the user's to choose.
+only, or neither). The two trader options stay off.
+
+**Decision (user, 2 December 2026): the steady-state target** (option A of three).
+Over a 3-year run on an ordinary harvest, total coin may grow but never falls by more
+than 10% in any year, and poor households are short of food (under 5 days) on fewer
+than 12% of days in every year. The others were a strict band (coin within 10% over
+3 years) and a food-only target (poor under 8%). With `trade-1` the 80-household
+check meets it: coin rises every year; poor short 5.4%, 7.5% and 6.9%.
 
 **Profile `trade-1`** (opt-in: `rules.economy = "trade-1"`; without it
 nothing changes). Code in `runtime/economy.py`, numbers in `data/economy.json`.
