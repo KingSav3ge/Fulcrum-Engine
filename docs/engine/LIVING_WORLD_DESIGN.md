@@ -1964,3 +1964,30 @@ Henmere and the other 21 settlements in daily summary, shared over 4 processor
 cores: **117 seconds** (against 425 s for the same year in full detail on one core
 before this work), 88 deaths (88 in full detail), the poor short on 4.5% of days
 (4.3% in full detail).
+
+### R5 preparation: the player's grant within the cap (2 December 2026, PROVISIONAL)
+
+The adopted region rules leave room under each region's cap for the player's
+grant. Where the grant may be is the user's choice (card in the thread): any lawful
+site the player picks (recommended, **built as provisional**), the best free site
+only, only sites 10 km from every settlement, or a manor inside an existing village
+(not built: it needs rules on how much land and from whom).
+
+**As built** (`runtime/region_grant.py`, `region.json` 'grant'): a grant is the site
+of a new settlement of 30 people (`founded_people`). A place the player names is
+granted if it obeys the founding rule (5 km from every centre, outside every claim,
+room for its own claim) and has water in or beside its cell; otherwise it is refused
+with the reason. With no place named, the best free site is offered. Once no lawful
+site is left the region is at its cap and every grant is refused. Each grant and
+refusal is recorded in the region's records. `region_grant.room` counts how many more
+settlements the cap still allows, the same way the cap is counted (best sites first,
+each newly founded). The other two built rules are one line in the data file.
+
+**What it shows in the first duchy:** beside its 22 settlements and the city site,
+the founding rule still allows **430** more settlements, so the grant has wide room.
+The best free site is in the far north, cell (56, 2), where the land within 3 km
+would feed about 2,000 people. A place 2 km from Henmere is refused as too close.
+
+**Not yet:** founding the settlement at the granted site with the player's people
+(the R3 `found` call does that once the player's household is chosen), and the
+grant's rights and duties (what the player owes, and who may take it back).

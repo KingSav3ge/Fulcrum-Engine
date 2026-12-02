@@ -211,7 +211,7 @@ def may_found(r, settlements, index, land_m2_per_person, people=None):
     return True
 
 
-def sites(r, scenario='as_found', grown=False):
+def sites(r, scenario='as_found', grown=False, existing=()):
     """Where settlements could be founded under the founding rule, best sites first.
 
     Candidates need water in or beside their cell, and are judged by the land within
@@ -219,7 +219,8 @@ def sites(r, scenario='as_found', grown=False):
     (founded_people each), which gives the most settlements the rule allows: the cap.
     With grown=True each settlement grows, before the next is founded, to what the
     unclaimed land within reach feeds, and claims land in proportion; later
-    settlements must then stand further off."""
+    settlements must then stand further off. existing: settlements already there
+    ({'cell', 'people'}), which new ones must keep clear of; they are not returned."""
     s = spec()['sites']
     covers = land(r, scenario)
     supply = [cell_supply(r, i, c) for i, c in enumerate(covers)]
@@ -240,17 +241,18 @@ def sites(r, scenario='as_found', grown=False):
         candidates.append((score, i))
     claimed = set()
     out = []
+    there = [{'cell': e['cell'], 'people': e['people']} for e in existing]
     for _, i in sorted(candidates, key=lambda t: (-t[0], t[1])):
-        if not may_found(r, out, i, per_person):
+        if not may_found(r, there + out, i, per_person):
             continue
         c = cells[i]
         if grown:
             js = [at[c['x'] + dx, c['y'] + dy] for dx, dy in reach
                   if (c['x'] + dx, c['y'] + dy) in at and at[c['x'] + dx, c['y'] + dy] not in claimed]
             people = _people(sum(supply[j]['food_kcal'] for j in js), sum(supply[j]['fuel_g'] for j in js))['people']
-            if people < s['min_people'] or not may_found(r, out, i, per_person, people):
+            if people < s['min_people'] or not may_found(r, there + out, i, per_person, people):
                 # grow only as far as the neighbours' land allows
-                while people > s['founded_people'] and not may_found(r, out, i, per_person, people):
+                while people > s['founded_people'] and not may_found(r, there + out, i, per_person, people):
                     people = people * 9 // 10
                 if people < s['min_people']:
                     continue
