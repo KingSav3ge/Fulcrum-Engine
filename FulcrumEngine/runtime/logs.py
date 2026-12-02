@@ -5,7 +5,7 @@ forever, a 120-household year leaves about 15 MB of transfers alone. Each day en
 entries older than `detail_days` fold into monthly summaries:
 
 - transfers: by reason and material, the total quantity and how many there were;
-- decisions: by kind (the decision's first word), a count;
+- decisions: by their explicit kind (older records: the first word), a count;
 - notices: chronicle kinds (births, deaths, marriages, new offices, defaults,
   crimes) are kept in full for good; other kinds become a count;
 - crimes: by kind and whether the thief was caught, a count.
@@ -78,7 +78,7 @@ def roll(w):
     old = max(_split(w['decisions'], cutoff), len(w['decisions']) - spec['decision_cap'])
     for d in w['decisions'][:old]:
         counts = _month(w, d['at'])['decisions']
-        kind = d['decision'].split(' ')[0]
+        kind = decision_kind(d)
         counts[kind] = counts.get(kind, 0) + 1
     del w['decisions'][:old]
     crimes = w.get('crimes', [])
@@ -126,9 +126,14 @@ def notice_kinds(w):
     return kinds
 
 
+def decision_kind(d):
+    """A decision's explicit kind; records saved before kinds were explicit fall back to their first word."""
+    return d.get('kind') or d['decision'].split(' ')[0]
+
+
 def decision_total(w, kind):
-    """How many decisions of a kind (first word) are in the detail and the summaries."""
-    total = sum(1 for d in w['decisions'] if d['decision'].split(' ')[0] == kind)
+    """How many decisions of a kind are in the detail and the summaries."""
+    total = sum(1 for d in w['decisions'] if decision_kind(d) == kind)
     return total + sum(m['decisions'].get(kind, 0) for m in w['history']['months'].values())
 
 

@@ -1,0 +1,51 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-economy-1",
+ "status": "Profile trade-1: thrifty buying and heirless coin to the treasury ADOPTED by the user on 2 December 2026 (option 'both parts'). The trader buying worked goods or grain stays off (options, not adopted). The keep amounts, demands and percentages are Claude's numbers, for the user to review.",
+ "note": "Opt-in rule profile (a cast or campaign selects it with rules.economy = 'trade-1'). Without it the settlement behaves exactly as before. Quantities are grams; the trader's demand is per visit for each unit of the trader's scale (one unit per 11 people).",
+ "profiles": {
+  "trade-1": {
+   "thrifty_buying": {
+    "enabled": true,
+    "note": "A household short of food buys the food that gives the most energy for its money first. Only the week of variety it wants (food groups it lacks) is bought by preference. Before this, buyers took the food with the shortest shelf life first, which at the trader meant cheese at nearly six times barley's price for the same energy."
+   },
+   "trader_buys": {
+    "enabled": false,
+    "buys_at_percent": 80,
+    "keep_g": {
+     "wool": 5000,
+     "yarn": 2000,
+     "cloth": 2000,
+     "hide": 10000,
+     "leather": 2000,
+     "tallow": 2000,
+     "plank": 50000
+    },
+    "buys_up_to_g": {
+     "wool": 3000,
+     "yarn": 1000,
+     "cloth": 1000,
+     "hide": 3000,
+     "leather": 1000,
+     "tallow": 2000,
+     "plank": 20000
+    },
+    "note": "Option B (not on by default): worked and animal goods the trader takes back to town, besides timber, wattle and thatch, at 80% of the published value with a capped demand each visit. Households keep enough for their own crafts first."
+   },
+   "trader_buys_grain": {
+    "enabled": false,
+    "keep_days": 60,
+    "buys_up_to_g": {
+     "barley": 6000,
+     "rye": 6000,
+     "wheat": 6000,
+     "oats": 4000,
+     "pulses": 3000
+    },
+    "note": "Option: the trader also buys grain a household holds beyond 60 days of its own food."
+   },
+   "heirless_money_to": "treasury",
+   "heirless_note": "The coin of a household that dies out with no kin goes to the treasury, which spends it on wages and repairs, instead of sitting unused in the steward's food store."
+  }
+ }
+}

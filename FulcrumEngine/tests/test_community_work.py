@@ -72,7 +72,7 @@ class CommunityWorkTests(unittest.TestCase):
         w = village(365)
         spec = production.data()['community_work']
         self.assertEqual(spec['work_day_every_days'], 30)
-        self.assertGreaterEqual(logs.decision_total(w, 'called'), 2)  # only when work is waiting
+        self.assertGreaterEqual(logs.decision_total(w, 'called_work_day'), 2)  # only when work is waiting
 
     def test_community_buildings_are_kept_up(self):
         """Buildings whose upkeep materials can be had stay above the repair line, give or take a month's decay."""
@@ -109,7 +109,7 @@ class CommunityWorkTests(unittest.TestCase):
         self.assertGreater(logs.transfer_total(w, 'paid for community labour', 'money')[1], 0)
         self.assertEqual(logs.transfer_total(w, 'paid for community labour'),
                          logs.transfer_total(w, 'paid for community labour', 'money'), 'wages are paid in money only')
-        self.assertGreater(logs.decision_total(w, 'hired'), 0)
+        self.assertGreater(logs.decision_total(w, 'hired_community_labour'), 0)
         people.validate(w)
 
     def test_lime_is_burned_from_gathered_stone_and_fuel(self):

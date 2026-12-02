@@ -7,6 +7,7 @@ the husband's family while they build one (construction.py).
 Authored annual rates for play; not historical calibration.
 """
 import chance
+import economy
 import materials
 
 DAY, YEAR = 86400, 365 * 86400
@@ -57,7 +58,7 @@ def day(w):
                 parent = next((o for o, r in w['kin'][pid].items() if r == 'child' and w['people'][o]['alive']), None)
                 p['job'] = w['people'][parent]['job'] if parent and w['people'][parent]['job'] not in (
                     'steward', 'elder', 'handyman', 'healer', 'teacher', 'constable') else 'farmer'
-                P._record(w, pid, f'began work as a {p["job"]}', 'life-1: came of age at 13')
+                P._record(w, pid, f'began work as a {p["job"]}', 'life-1: came of age at 13', kind='began_work')
             if p['age'] == 13:
                 import abilities
                 abilities.come_of_age(w, pid)
@@ -78,7 +79,7 @@ def _die(w, pid, why):
     p = w['people'][pid]
     p.update(alive=False, health='dead')
     P._notice(w, pid, 'death', f'{p["name"]} has died, aged {p["age"]}.')
-    P._record(w, pid, 'died', why)
+    P._record(w, pid, 'died', why, kind='died')
     _settle_estate(w, p['household'])
 
 
@@ -98,12 +99,13 @@ def _settle_estate(w, household):
                     w['herds'].setdefault(heir, {}).setdefault(m, {'born': [], 'births_milli': 0, 'milk_until': 0,
                                                                   'underfed_days': 0})
                     w['herds'][heir][m]['born'] = sorted(w['herds'][heir][m]['born'] + herd['born'])
-                P._move(w, account, heir, m, q, 'inherited')
+                to = economy.heir_for_money(w, heir) if m == 'money' else heir
+                P._move(w, account, to, m, q, 'inherited' if to == heir else 'heirless coin to the treasury')
     home = w['households'][household].get('home_building')
     if home in w['layout']['buildings']:
         w['layout']['buildings'][home]['owner'] = 'vacant'
     w['households'][household]['auto'] = False
-    P._record(w, heir, 'inherited a household\'s goods', f'life-1: the {w["households"][household]["name"]} has no one left')
+    P._record(w, heir, 'inherited a household\'s goods', f'life-1: the {w["households"][household]["name"]} has no one left', kind='inherited')
 
 
 def _births(w):
@@ -143,7 +145,7 @@ def _births(w):
             if r == 'parent' and sib != child and w['people'][sib]['household'] == p['household']:
                 w['kin'][sib][child] = w['kin'][child][sib] = 'sibling'
         p['last_birth'] = w['seconds']
-        P._record(w, pid, f'gave birth to {given}', 'life-1: married, 18 to 42')
+        P._record(w, pid, f'gave birth to {given}', 'life-1: married, 18 to 42', kind='birth')
         P._notice(w, child, 'birth', f'{given} {surname} was born.')
 
 
@@ -236,5 +238,5 @@ def _wed(w, man, bride):
         w['households'][hid]['lodging_with'] = old[man]
         construction.start(w, 'hovel', hid, 'a newly married couple needs a home', for_household=hid)
         where = 'lodge with family while they build a home'
-    P._record(w, man, f'married {w["people"][bride]["name"]}', f'life-1: fond of each other; they {where}')
+    P._record(w, man, f'married {w["people"][bride]["name"]}', f'life-1: fond of each other; they {where}', kind='married')
     P._notice(w, man, 'marriage', f'{w["people"][man]["name"]} and {w["people"][bride]["name"]} have married.')
