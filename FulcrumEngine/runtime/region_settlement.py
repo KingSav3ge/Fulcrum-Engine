@@ -284,6 +284,30 @@ def found_all(r, places, *, rules=None, cast_of=None, simulate=None):
     return rw
 
 
+def set_focus(rw, cell):
+    """Where the player is (a cell index, or None for nowhere in this region). Under the 'daily_summary' detail
+    rule, settlements further than full_detail_within_km run in daily summary; the rest hour by hour."""
+    spec = data()['detail']
+    r = rw['region']
+    n = r['side_cells']
+    rw['focus'] = cell
+    for sid in sorted(rw['places']):
+        rs = rw['places'][sid]
+        far = False
+        if spec['rule'] == 'daily_summary' and cell is not None:
+            d2_m = ((rs['site'] % n - cell % n) ** 2 + (rs['site'] // n - cell // n) ** 2) * r['cell_m2']
+            far = d2_m > (spec['full_detail_within_km'] * 1000) ** 2
+        detail = 'daily_summary' if far else 'full'
+        if rs['world'].get('detail', 'full') != detail:
+            if far:
+                rs['world']['detail'] = detail
+            else:
+                rs['world'].pop('detail', None)
+            _record(rs, 'detail set', f"{spec['rule']} rule: the player is {'more' if far else 'no more'} than "
+                    f"{spec['full_detail_within_km']} km away, so this settlement runs "
+                    f"{'in daily summary' if far else 'hour by hour'}", detail=detail)
+
+
 def advance_all(rw, days, after_day=None):
     """Run the region once a day, then every settlement in it, in id order. after_day(rw) runs at each day's end."""
     for _ in range(days):

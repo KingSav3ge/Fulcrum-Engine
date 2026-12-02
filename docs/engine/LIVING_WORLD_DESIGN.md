@@ -1915,3 +1915,52 @@ town):
 The rest of the time is now spread thinly over the hourly work, so the next real step
 is detail by distance (C1.5): settlements far from the player run day by day instead
 of hour by hour. That needs the user's rule on what is simplified.
+
+### Detail by distance: daily summary (C1.5, 2 December 2026, PROVISIONAL)
+
+Built overnight on the card's recommended option, so it can be tried; **the user
+chooses** (options: full detail everywhere, daily summary when far away, weekly
+summary, paused until the player nears). Opt-in: nothing changes unless a region
+run says where the player is (`region_settlement.set_focus`, or
+`tools/stress_duchy.py --focus <settlement id>`). Without that, every result is
+exactly as before (checked by fingerprint on four runs).
+
+**What it does.** A settlement more than 10 km from the player lives each person's
+waking day in two blocks instead of sixteen separate hours: their working hours at
+one go (starting at 9 o'clock when that falls within their job's hours), then the
+rest of the waking day (chores, plots, idleness). The same rules run, with an hour
+standing for the block's length; meals, markets, the trader, theft at night, births
+and deaths still happen at their usual hours; every stock is still counted. A
+planned hour of fuel gathering comes off the start of the block. Hired labourers
+are paid for the hours of their block, at most a day's wage. Each change of detail
+is recorded with its reason.
+
+**Claude's numbers, for review:** the 10 km distance (`region_settlement.json`
+'detail') and the 9 o'clock start of the working block (`jobs.json`
+'daily_summary').
+
+**What the runs show** (120 households, `labour-1`, `cook-split-1`, `trade-1`,
+one year, full detail against daily summary):
+
+| Run | Deaths | Poor short of food (% of days) | Coin change | Time |
+| --- | --- | --- | --- | --- |
+| Ordinary year, full | 13 | 1.7 | +64% | 30 s |
+| Ordinary year, summary | 13 | 2.4 | +66% | 20 s |
+| With `plots-2`, full | 13 | 0.4 | +66% | 47 s |
+| With `plots-2`, summary | 13 | 1.7 | +66% | 26 s |
+| Famine (40%, no trader), full | 353 | 36.5 | 0% | 34 s |
+| Famine, summary | 380 | 35.5 | 0% | 27 s |
+
+So the summary runs about 1.5 to 1.8 times faster, and a summarised settlement
+behaves much like a full one: the same deaths in an ordinary year, coin within two
+points, the poor a little more often short, hired hours about 10% higher, and
+about 8% more deaths in a famine. **Speed is well short of my earlier estimate of
+ten times:** meals, cooking and the records kept for each meal now cost as much as
+the work itself. Going further would mean settling meals once a day too (a weekly
+summary would need a different design), which is the user's call.
+
+**The whole duchy** (22 settlements, 4,526 people, one year), with the player at
+Henmere and the other 21 settlements in daily summary, shared over 4 processor
+cores: **117 seconds** (against 425 s for the same year in full detail on one core
+before this work), 88 deaths (88 in full detail), the poor short on 4.5% of days
+(4.3% in full detail).

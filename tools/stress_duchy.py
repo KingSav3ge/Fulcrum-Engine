@@ -31,8 +31,9 @@ def coin(w):
     return sum(s.get('money', 0) for s in w['stocks'].values())
 
 
-def run(duchy_id='first-duchy', days=365, plots=None, only=None, after_day=None, rules=None, trade=None, simulate=None):
-    """simulate: the settlement ids this process runs (the others are placed, so land is shared out the same
+def run(duchy_id='first-duchy', days=365, plots=None, only=None, after_day=None, rules=None, trade=None, simulate=None,
+        focus=None):
+    """focus: the settlement id where the player is (far ones run in daily summary). simulate: the settlement ids this process runs (the others are placed, so land is shared out the same
     way, then set aside). Used by run_parallel; without carriers settlements don't affect each other."""
     r = duchy.build(duchy_id)
     rules = dict(rules or RULES)
@@ -50,6 +51,8 @@ def run(duchy_id='first-duchy', days=365, plots=None, only=None, after_day=None,
         places[s['id']] = (cast, s['cell'])
     assert simulate is None or not trade, 'carriers join the settlements every week: run them in one process'
     rw = RS.found_all(r, places, simulate=simulate)
+    if focus:
+        RS.set_focus(rw, next(s['cell'] for s in r['settlements'] if s['id'] == focus))
     start = {sid: coin(rs['world']) for sid, rs in rw['places'].items()}
     short = collections.Counter()
     t0 = time.time()
@@ -77,7 +80,7 @@ def run(duchy_id='first-duchy', days=365, plots=None, only=None, after_day=None,
         w = rs['world']
         dead = sum(1 for p in w['people'].values() if not p['alive'])
         rows[sid] = {'name': names[sid]['name'], 'level': names[sid]['level'], 'people': len(w['people']),
-                     'alive': len(w['people']) - dead, 'deaths': dead,
+                     'alive': len(w['people']) - dead, 'deaths': dead, 'detail': w.get('detail', 'full'),
                      'poor_short_percent': round(100 * short[sid, 'short'] / max(1, short[sid, 'days']), 1),
                      'coin_start': start[sid], 'coin_end': coin(w), 'treasury': w['stocks']['treasury'].get('money', 0),
                      'drawn_t': {k: v // 1_000_000 for k, v in sorted(rs['drawn'].items()) if v >= 1_000_000},
@@ -107,7 +110,7 @@ def _worker(job):
     return out
 
 
-def run_parallel(workers, duchy_id='first-duchy', days=365, plots=None, only=None, rules=None):
+def run_parallel(workers, duchy_id='first-duchy', days=365, plots=None, only=None, rules=None, focus=None):
     """The same run split over several processes, settlements shared out by size. Gives exactly the same
     results as run() without carriers, since then settlements touch only their own land."""
     import multiprocessing
@@ -121,7 +124,8 @@ def run_parallel(workers, duchy_id='first-duchy', days=365, plots=None, only=Non
         groups[k].append(s['id'])
         load[k] += s['people']
     t0 = time.time()
-    jobs = [dict(duchy_id=duchy_id, days=days, plots=plots, only=only, rules=rules, simulate=set(g)) for g in groups if g]
+    jobs = [dict(duchy_id=duchy_id, days=days, plots=plots, only=only, rules=rules, simulate=set(g), focus=focus)
+            for g in groups if g]
     with multiprocessing.get_context('fork').Pool(len(jobs)) as pool:
         parts = pool.map(_worker, jobs)
     rows = {}
@@ -141,10 +145,11 @@ if __name__ == '__main__':
     a.add_argument('--trade', help='trade between settlements, for example carrier-1')
     a.add_argument('--only', help='comma-separated settlement ids, for a smaller run')
     a.add_argument('--workers', type=int, default=1, help='processes to share the settlements over (not with --trade)')
+    a.add_argument('--focus', help='settlement id where the player is: settlements far from it run in daily summary')
     args = a.parse_args()
     only = set(args.only.split(',')) if args.only else None
     if args.workers > 1 and not args.trade:
-        out = run_parallel(args.workers, args.duchy, args.days, args.plots, only)
+        out = run_parallel(args.workers, args.duchy, args.days, args.plots, only, focus=args.focus)
     else:
-        out, _ = run(args.duchy, args.days, args.plots, only, trade=args.trade)
+        out, _ = run(args.duchy, args.days, args.plots, only, trade=args.trade, focus=args.focus)
     print(json.dumps(out, indent=1, ensure_ascii=False))

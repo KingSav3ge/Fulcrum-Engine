@@ -305,8 +305,9 @@ def work_hour(w, person, hour):
         rate = spec['wages_g_per_day']['harvest' if harvest else 'day']
         span = spec['work_hours'][1] - spec['work_hours'][0]
         key = f'{employer}>{p["household"]}'
-        w['labour']['owed'][key] = w['labour']['owed'].get(key, 0) + rate // span
-        _stat(w, 'labour_hours')
+        hours = min(span, HOUR // 3600)  # a daily-summary block pays for its hours, at most a day's
+        w['labour']['owed'][key] = w['labour']['owed'].get(key, 0) + rate // span * hours
+        _stat(w, 'labour_hours', hours)
     return True
 
 
@@ -337,7 +338,7 @@ def _household_chores(w, person, employer):
 def note_idle(w, person):
     """An hour when a person's own trade had nothing for them (they fell back to foraging or stood idle)."""
     p = w['people'][person]
-    p['idle_hours'] = p.get('idle_hours', 0) + 1
+    p['idle_hours'] = p.get('idle_hours', 0) + HOUR // 3600  # a daily-summary block counts all its hours
 
 
 # ---------------------------------------------------------------- the day

@@ -7,6 +7,7 @@ published rule. Health follows the adopted hunger and starvation steps, with
 warnings first. All stock is conserved; every decision is recorded with its reason.
 The engine decides; nothing here is chosen by AI or by chance.
 """
+import contextlib
 import copy
 import json
 from functools import lru_cache
@@ -274,11 +275,11 @@ def _meal(w, household):
         w['people'][person]['today_kcal'] += got
 
 
-def _work(w, person, hour, routine):
+def _work(w, person, hour, routine, summary=False):
     p = w['people'][person]
     job = jobs()['jobs'][p['job']]
     home = w['households'][p['household']]['home']
-    if p.get('cooking_at') == w['seconds']:
+    if not summary and p.get('cooking_at') == w['seconds']:
         p['location'] = home  # cooking the household's meal this hour
         return
     if cooking.fuel_hour(w, person, hour):
@@ -1121,15 +1122,73 @@ def _hour(w):
     for household, h in w['households'].items():
         if h['auto'] and hour in routine['meals']:
             _meal(w, household)
+    summary = w.get('detail') == 'daily_summary'
     for person, p in w['people'].items():
         if p['alive'] and not p['player'] and person not in w['away'] and w['households'][p['household']]['auto']:
             if _in_hours(hour, routine['sleep']):
                 p['location'] = w['households'][p['household']]['home']
-            else:
+            elif not summary:
                 _work(w, person, hour, routine)
+            else:
+                for anchor, hours in _summary_blocks(p, routine):
+                    if anchor == hour:
+                        _work_block(w, person, hour, routine, hours)
     w['seconds'] += HOUR
     if w['seconds'] % DAY == 0:
         _day_end(w)
+
+
+# ---------------------------------------------------------------- daily summary (detail by distance, PROVISIONAL)
+# A settlement far from the player (region_settlement.json 'detail') lives each person's waking day in two blocks
+# instead of hour by hour: the working hours at one go, then the rest of the waking day. The same rules run, with
+# an hour standing for the block's length, and every stock is still counted; only the order within a day blurs.
+
+_SPAN_MODULES = (abilities, animals, community, construction, cooking, labour, plots, production)
+
+
+@contextlib.contextmanager
+def _span(hours):
+    """Within this block, every work rule's hour stands for `hours` hours."""
+    saved = [(m, m.HOUR) for m in _SPAN_MODULES]
+    old = globals()['HOUR']
+    try:
+        for m, _ in saved:
+            m.HOUR = hours * HOUR
+        globals()['HOUR'] = hours * HOUR
+        yield
+    finally:
+        globals()['HOUR'] = old
+        for m, h in saved:
+            m.HOUR = h
+
+
+def _summary_blocks(p, routine):
+    """[(hour, hours)]: the working block (at the anchor hour, if within the job's hours) and the rest of the day."""
+    spec = jobs()['daily_summary']
+    wake, sleep = routine['sleep'][1], routine['sleep'][0]
+    awake = sleep - wake
+    job = jobs()['jobs'][p['job']]['hours']
+    if not job:
+        return [(spec['anchor_hour'], awake)]
+    start, end = max(job[0], wake), min(job[1], sleep)
+    if end <= start:
+        return [(spec['anchor_hour'], awake)]
+    anchor = spec['anchor_hour'] if start <= spec['anchor_hour'] < end else start
+    rest = awake - (end - start)
+    blocks = [(anchor, end - start)]
+    if rest > 0:
+        blocks.append((end if end < sleep else wake, rest))
+    return blocks
+
+
+def _work_block(w, person, hour, routine, hours):
+    """A block of `hours` hours of work: a planned hour of fuel gathering first, then the rest at one go."""
+    if hours > 1 and w['people'][person].get('fuel_hours', 0) > 0:
+        with _span(1):
+            if cooking.fuel_hour(w, person, hour):
+                hours -= 1
+    with _span(hours):
+        _work(w, person, hour, routine, summary=True)
 
 
 def advance(w, seconds):

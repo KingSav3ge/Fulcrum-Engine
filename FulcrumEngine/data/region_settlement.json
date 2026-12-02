@@ -13,6 +13,15 @@
       "softened_range": [70, 120]
     }
   },
+  "detail": {
+    "status": "PROVISIONAL (2 December 2026): detail by distance (C1.5). The card's recommended option, built so it can be tried; the user chooses. The 10 km is Claude's number, for review.",
+    "rule": "daily_summary",
+    "rule_options": {
+      "full": "every settlement runs hour by hour, wherever the player is",
+      "daily_summary": "settlements further than full_detail_within_km from the player live each person's day in two blocks (work, then the rest of the waking day) by the same rules, with every stock counted"
+    },
+    "full_detail_within_km": 10
+  },
   "land_draws": {
     "note": "Materials people take from the land, and where each comes from within the settlement's reach (reach_km in region.json 'support', 'sites'). Stocks are drawn nearest cell first. A yearly allowance renews at the start of each year from the land within reach, scaled by last year's growth.",
     "timber": {"stock": "timber_g"},

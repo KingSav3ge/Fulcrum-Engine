@@ -304,9 +304,9 @@ def work(w, pid, kind, name, seconds):
     return pct
 
 
-def effective(w, pid, kind, name, quantity, seconds=HOUR):
-    """`quantity` scaled by the worker's output percent, with practice counted."""
-    return quantity * work(w, pid, kind, name, seconds) // 100
+def effective(w, pid, kind, name, quantity, seconds=None):
+    """`quantity` scaled by the worker's output percent, with practice counted (an hour's, unless given)."""
+    return quantity * work(w, pid, kind, name, HOUR if seconds is None else seconds) // 100
 
 
 # ---------------------------------------------------------------- the day and week
