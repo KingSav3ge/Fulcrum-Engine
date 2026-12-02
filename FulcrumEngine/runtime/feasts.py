@@ -1,4 +1,4 @@
-"""Feast days and baking to order (profile feast-1, proposed 2 December 2026; opt-in).
+"""Feast days and baking to order (profile feast-1, adopted by the user 2 December 2026; opt-in).
 
 Numbers and profiles are in data/feasts.json. A world's profile is chosen in its cast's rules
 (`rules: {"feasts": "feast-1"}`); a world or save without one keeps none-1, which changes nothing.

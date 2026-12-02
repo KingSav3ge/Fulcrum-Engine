@@ -1087,9 +1087,9 @@ region; every run conserves every stock). Totals are farthings.
 - A 3-year run of 80 households takes about 45 seconds; `trade-1` adds nothing
   measurable.
 
-### Pies and cakes: feast days and baking to order (`feast-1`, PROPOSED, 2 December 2026)
+### Pies and cakes: feast days and baking to order (`feast-1`, user, 2 December 2026)
 
-`runtime/feasts.py` and `data/feasts.json`. **Not adopted: awaiting the user's choice.**
+`runtime/feasts.py` and `data/feasts.json`. **Adopted rule (user, 2 December 2026):** the user chose "Adopt feast-1 as built" over three alternatives: weekly orders only with no feast days until the calendar exists; orders without new trader goods; or keeping the old rule. The profile stays opt-in.
 Worlds and saves without the profile keep **`none-1`** and behave exactly as
 before (a 1-year run with no profiles, and one with `cook-split-1`, `labour-1` and
 `trade-1`, give results identical to main). Opt in with

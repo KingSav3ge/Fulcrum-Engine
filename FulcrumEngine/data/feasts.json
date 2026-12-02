@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "fulcrum-feasts-1",
- "status": "Proposed 2 December 2026, awaiting the user's choice. Profile feast-1 is opt-in. Every number here is Claude's, for the user to review.",
+ "status": "Profile feast-1 adopted by the user on 2 December 2026 (option 'Adopt feast-1 as built'). It stays opt-in. Every number here is Claude's, for the user to review.",
  "source_ref": "docs/engine/LIVING_WORLD_DESIGN.md",
  "note": "Feast days and baking to order. Households order pies and cakes from the baker and pay when they order. The baker takes an order only if it can secure every ingredient at once (its own stock, the trader's cart, or village households with some to spare) and bake it in time; it buys the ingredients there and then and holds them for the order. Needs a cooking profile (pies and cakes belong to cooking). A world or save without a feasts profile keeps none-1, which behaves exactly as before.",
  "default_profile": "none-1",
@@ -11,7 +11,7 @@
    "orders": false
   },
   "feast-1": {
-   "note": "Proposed: orders replace the weekly treat purchase. Comfortable and wealthy households order each week while the trader is in the village; for each feast day every household that can spare the coin orders at the trader's last visit before it. The trader brings butter, honey and eggs every visit and apples in autumn.",
+   "note": "Adopted by the user, 2 December 2026: orders replace the weekly treat purchase. Comfortable and wealthy households order each week while the trader is in the village; for each feast day every household that can spare the coin orders at the trader's last visit before it. The trader brings butter, honey and eggs every visit and apples in autumn.",
    "orders": true,
    "weekly": {
     "wealth_classes": ["comfortable", "wealthy"],
