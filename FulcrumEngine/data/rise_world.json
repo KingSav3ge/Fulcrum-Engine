@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "fulcrum-rise-world-1",
- "status": "PROVISIONAL, 2 December 2026. The Rise of... You rebuilt on the living duchy (stage R5). The start ('grant near Greywater Reach') is the recommended option on the card of 2 December 2026, not yet chosen by the user. Every number here is Claude's, for review, unless marked adopted.",
+ "status": "PROVISIONAL, 2 December 2026. The Rise of... You rebuilt on the living duchy (stage R5). The start ('grant near Greywater Reach') was adopted by the user on 2 December 2026, 7:56 PM Halifax. Every other number here is Claude's, for review, unless marked adopted.",
  "profiles": {
   "rise-world-1": {
    "label": "The Rise of... You on the First Duchy: your household founds its own place on a lawful grant near Greywater Reach, where Steward Elin, Oren and Mira live, while the whole duchy lives around you",
@@ -135,7 +135,8 @@
     "note": "When the carrier calls at the player's settlement it tells what it saw on its round this week: deaths, hunger, settlements founded, and prices. Players and characters act only on what they saw, were told or inferred (C1.3)."
    },
    "travel_food_days": 3,
-   "travel_food_note": "Claude's number: when the founder walks to another settlement they take 3 days of their own food from the household's stores, and bring home what is left."
+   "travel_food_note": "Claude's number: when the founder walks to another settlement they take 3 days of their own food from the household's stores, and bring home what is left.",
+   "start_adopted": "user, 2 December 2026, 7:56 PM Halifax: \"Grant near Greywater Reach\""
   }
  }
 }

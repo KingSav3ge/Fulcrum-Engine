@@ -2284,7 +2284,8 @@ will be added here.
 The Rise campaign rebuilt on the region, settlement and carrier systems
 (`runtime/rise_world.py`, numbers in `data/rise_world.json`, API in
 `docs/engine/RISE_WORLD_API.md`). The start is the recommended option on the user's card of
-2 December 2026 ("Grant near Greywater Reach"), **not yet chosen**.
+2 December 2026 ("Grant near Greywater Reach"), **adopted by the user on 2 December 2026,
+7:56 PM Halifax**.
 
 - **The world:** the first duchy with its city (2,500 people) and every settlement, all
   living. Greywater Reach is added as a hamlet: Steward Elin, Oren, Mira and Bram keep their
