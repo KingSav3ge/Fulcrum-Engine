@@ -138,6 +138,8 @@ def _proposals(w, member):
         out.append({'kind': 'tithe', 'percent': g['tithe_percent'] + 2, 'cost': 0, 'text': f'raise the tithe to {g["tithe_percent"] + 2}%'})
     elif store_days > 600 and g['tithe_percent'] > 5 and t['generosity'] >= 50:
         out.append({'kind': 'tithe', 'percent': g['tithe_percent'] - 2, 'cost': 0, 'text': f'lower the tithe to {g["tithe_percent"] - 2}%'})
+    import plots
+    out += plots.proposals(w, member)
     return out
 
 
@@ -156,13 +158,13 @@ def meeting(w):
             else:
                 proposals.append({**prop, 'by': m, 'support': [m]})
     lt = w['people'][g['leader']]['traits']
-    weight = {'repair': lt['caution'], 'build': lt['pride'], 'help_build': lt['generosity'], 'tithe': lt['caution']}
+    weight = {'repair': lt['caution'], 'build': lt['pride'], 'help_build': lt['generosity'], 'tithe': lt['caution'], 'farm': lt['diligence']}
     purse = w['stocks']['treasury'].get('money', 0)
     decided = []
     for prop in sorted(proposals, key=lambda x: (-(len(x['support']) * 100 + weight[x['kind']]), x['text'])):
         if len(decided) >= 2:
             break
-        if prop['cost'] > purse and prop['kind'] in ('repair', 'build'):
+        if prop['cost'] > purse and prop['kind'] in ('repair', 'build', 'farm'):
             prop['decision'] = 'deferred: the treasury cannot pay'
             continue
         if prop['kind'] == 'repair' and production.hire_handyman(w, prop['building'], 'treasury', 'the council ordered it'):
@@ -173,13 +175,17 @@ def meeting(w):
         elif prop['kind'] == 'help_build':
             w['households'][prop['household']]['community_help'] = True
             prop['decision'] = 'approved: neighbours give a day a week'
+        elif prop['kind'] == 'farm':
+            import plots
+            plots.grow(w)
+            prop['decision'] = 'approved: the settlement farm grows (the treasury holds 90 days of its wages)'
         elif prop['kind'] == 'tithe':
             g['tithe_percent'] = prop['percent']
             prop['decision'] = f'approved: the tithe is now {prop["percent"]}%'
         else:
             prop['decision'] = 'not possible now'
             continue
-        purse -= prop['cost'] if prop['kind'] in ('build',) else 0
+        purse -= prop['cost'] if prop['kind'] in ('build', 'farm') else 0
         decided.append(prop)
     for prop in proposals:
         prop.setdefault('decision', 'not taken up this month')

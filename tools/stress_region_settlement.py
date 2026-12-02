@@ -1,7 +1,7 @@
 """Stress-test a settlement placed in its region (profile region-settle-1, stage R3).
 
 Usage: python -B tools/stress_region_settlement.py [--duchy first-duchy] [--settlement s4] [--years 1]
-       [--bad-year] [--no-trader] [--harvest-rule growth_index] [--harvest 40]
+       [--bad-year] [--no-trader] [--harvest-rule growth_index] [--harvest 40] [--plots plots-1]
 The settlement comes from the duchy (its own seed and households) and stands on its
 own cell; the rest of the duchy's settlements are not simulated yet (R4). Runs with
 the steady-state rules (labour-1, cook-split-1, trade-1) and reports the same checks
@@ -23,7 +23,7 @@ import stress_people  # noqa: E402
 RULES = {'labour': 'labour-1', 'cooking': 'cook-split-1', 'economy': 'trade-1'}
 
 
-def run(duchy_id, settlement_id, years, bad_year, trader, harvest_rule=None, harvest=100):
+def run(duchy_id, settlement_id, years, bad_year, trader, harvest_rule=None, harvest=100, plots=None):
     r = duchy.build(duchy_id)
     s = next(x for x in r['settlements'] if x['id'] == settlement_id)
     if bad_year:
@@ -31,6 +31,8 @@ def run(duchy_id, settlement_id, years, bad_year, trader, harvest_rule=None, har
     cast = duchy.cast(r, settlement_id)
     cast['conditions'] = {'harvest_percent': harvest, 'trader': trader}
     cast['rules'] = dict(RULES)
+    if plots:
+        cast['rules']['plots'] = plots
     box = {}
     if harvest_rule:
         RS.data()['profiles']['region-settle-1']['harvest_rule'] = harvest_rule
@@ -59,8 +61,9 @@ if __name__ == '__main__':
     a.add_argument('--bad-year', action='store_true')
     a.add_argument('--no-trader', action='store_true')
     a.add_argument('--harvest-rule')
+    a.add_argument('--plots', help='home plots and settlement farm profile, for example plots-1')
     a.add_argument('--harvest', type=int, default=100, help='harvest percent, used with --harvest-rule fixed')
     args = a.parse_args()
     print(json.dumps(run(args.duchy, args.settlement, args.years, args.bad_year, not args.no_trader, args.harvest_rule,
-                         args.harvest),
+                         args.harvest, args.plots),
                      indent=1))

@@ -63,6 +63,9 @@ def found(r, cast, index, *, profile='region-settle-1', rules=None):
     prof = data()['profiles'][profile]
     if rules:
         cast = {**cast, 'rules': {**cast.get('rules', {}), **rules}}
+    near = _cover(r, _reach(r, index))
+    cast = {**cast, 'site': {'woodland_permille': near.get('woodland', 0) * 1000 // max(1, sum(near.values())),
+                             'cell': index}}
     assert r['day'] % region.data()['calendar']['year_days'] == 0, 'a settlement joins its region at the start of a year'
     w = people.build(cast)
     cells = _reach(r, index)

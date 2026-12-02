@@ -1588,10 +1588,238 @@ run conserves every stock):
   against a 40% harvest all year): 7 deaths against 312 to 374. The famine check
   kills most of the village with or without the region. Plots (`plots-1`) changed
   that to 7 deaths before; they join next.
-- In the town, community buildings fell to 39% in a year (repairs don't keep up);
-  not yet compared with the town on its own.
+- **In the town, roofs go unrepaired because the reed runs out.** Norhurst's
+  community buildings fell to 39% in a year in its region, against 71% on its own.
+  The cause: its thatchers cut the year's reed allowance (about 790 t from 1.3 km² of
+  fen within reach) in the first weeks, much of it sold to the trader, and after
+  that 133 to 149 repairs were blocked for want of thatch. Real thatch was mostly
+  straw from the grain harvest, which the engine doesn't yet make. A question for
+  the user: straw from the harvest as thatch, a reserve of reed kept for the
+  settlement's own roofs, or leave it as a real limit.
+- **The town's herds have too little grazing:** they would use 959 ha, and there are
+  304 ha of grazing within 3 km, so the common pasture is cut to that.
 - A save with the duchy is about 7 MB.
 
 **Not yet:** hunting and fishing (no rule yet for people taking game and fish);
 other settlements and their reach (R4); fields are play-scale (several crops a year)
 and so take far less land than real ones, which is recorded but not limited.
+
+### Home plots and settlement farms (`plots-1`, user, 1 December 2026)
+
+`runtime/plots.py` and `data/plots.json`. The user's idea, after Manor Lords: homes have
+sidelines worked alongside the household's main job, and settlements can own
+farmland and animals and pay people to work them.
+
+**Adopted rules (user, 1 December 2026, option A of three on each question):**
+
+1. **A fixed allowance by home.** Each kind of home may keep, on its back plot:
+
+   | Home | Garden | Hens | Pigs | Goats | Cows | Apple trees | Beehives |
+   | --- | --- | --- | --- | --- | --- | --- | --- |
+   | Hovel | 100 m² | 6 | 0 | 1 | 0 | 0 | 0 |
+   | Cottage | 200 m² | 12 | 1 | 2 | 0 | 2 | 1 |
+   | Longhouse | 400 m² | 16 | 2 | 4 | 2 | 6 | 2 |
+   | Timber house | 600 m² | 20 | 4 | 4 | 2 | 12 | 4 |
+   | Manor hall | 1,500 m² | 30 | 8 | 6 | 4 | 30 | 8 |
+
+   Larger herds (sheep flocks, oxen, horses, more cattle) stay pasture farming.
+2. **Chores: whoever is at home first, then workers.** Elders, children aged 8 and
+   over, and adults outside their working hours do the plot's work, oldest first.
+   A worker gives up a working hour only when the chores that must be done today
+   are more than the household's free hours left today. Animal care is real work
+   under this profile, instead of the old two free hours a day per adult.
+3. **Settlement farms pay money wages and the settlement keeps the produce.**
+   Farmhands, swineherds and cowherds are standing places, filled monthly at the
+   adopted wages (6 kg of barley's worth a day, 8 kg at harvest), paid in money
+   for the hours worked.
+4. **Villages and towns start with a farm, and the council grows it.** Hamlets have
+   none. The council may grow the farm when the funds hold 90 days of wages for the
+   larger farm:
+
+   | Settlement | Fields | Animals | Workers |
+   | --- | --- | --- | --- |
+   | Village | 2,500 m² of wheat | 12 pigs | 2 farmhands, 1 swineherd |
+   | Town | 7,500 m² of wheat | 30 pigs, 8 cows | 6 farmhands, 1 swineherd, 1 cowherd |
+
+   Each growth adds 1,250 m² of wheat (seed bought by the treasury), 6 to the pig
+   herd's target and one farmhand's place, up to 7,500 m² in a village and
+   20,000 m² in a town. It is a council proposal like any other, minuted.
+
+5. **The farm sells its produce and keeps its own purse** (user, 1 December 2026,
+   option A of three).
+   - The purse starts with 60 days of the farm's wages.
+   - The farm offers all its food at the weekly market. The steward's store takes the
+     usual harvest tithe from it, like any farm.
+   - Wages come from the purse, then the treasury.
+   - Once a month, takings above 90 days of wages go to the treasury.
+
+   The alternative (`produce: "store"`, with the farm's account set to
+   `commons-store`) puts the produce into the steward's store, which only sells
+   beyond 60 days of the settlement's food. In tests, that left the treasury empty in
+   about 25 days, and the workers left unpaid before the first harvest.
+
+**What the profile does:**
+- **Building the world:** each household's home animals are raised to its
+  allowance, with winter hay for any added grazers, and the common pasture grows to
+  match. Its garden becomes beds of 100 m² (cabbage, onions, turnips in turn) with
+  their seed. Established homes start with bearing trees and their hives; new
+  households start with none.
+- **Orchards:** a tree bears from its 5th year, about 40 kg of apples a year. Picking
+  (3 hours a tree) is done between days 240 and 300, and the apples come in as they
+  are picked. Pruning (1 hour a tree) is done in the first 60 days of the year. An
+  unpruned orchard gives 75%.
+- **Hives:** about 80 seconds of care a hive a day. Honey is taken between days 200
+  and 240 (2 hours a hive), about 8 kg a hive, scaled by how well the hives were
+  looked after that year.
+- **Butter at home:** milk beyond half a litre per person is churned in batches of
+  at least 4 litres (milk keeps about two days). About 22 litres make 1 kg, taking
+  2 hours per kilogram.
+- **Cull:** home hens, pigs and goats are culled to the home's allowance, and the
+  farm's animals to the farm's herd target.
+- **Farm workers:** each month, empty places go to adults aged 16 to 59 from poor
+  and modest households, shortest of food first. The candidates are farmers,
+  foragers, woodcutters, hurdlers and thatchers who are not officers or servants,
+  and never a household's only farmer. From 08:00 to 16:00:
+  - herders tend the farm's animals first, then make hay in summer when winter hay
+    is short;
+  - farmhands work the fields (harvest, tend, sow) first;
+  - then anyone churns the farm's milk.
+
+  An hour with no farm work is spent on their own work, unpaid. A worker unpaid
+  for 14 days leaves. The treasury replaces the farm's worn-out tools.
+
+**Numbers Claude set, for the user to review (after the features are in):** all the
+allowance amounts, bed size and garden crops, tree and hive yields and hours, the
+pruning penalty, the butter ratio, batch and drinking reserve, the chore ages and
+hours, the farm sizes and staffing, the 60 days of starting wages, the 90-day
+growth reserve and growth steps, hiring rules, and the 14-day quitting rule.
+
+**Results** (one year each, with `labour-1` and `cook-split-1`, compared with the
+same settlement without `plots-1`; every run conserves every stock):
+
+| Settlement | Poor households: days under 5 days of food | Households over 10% of days short | Bad debts | Deaths |
+| --- | --- | --- | --- | --- |
+| Hamlet, 20 households | 14.3% → 2.3% | 3 → 1 | 2 → 1 | 1 → 1 |
+| Town, 124 households | 4.2% → 2.2% | 8 → 5 | 5 → 5 | 16 → 16 |
+| Town, 124 households, 70% harvest | 18.0% → 8.3% | 48 → 13 | 47 → 17 | 16 → 16 |
+| Town, 318 households | 2.1% → 0.7% | 13 → 6 | 13 → 9 | 32 → 32 |
+
+**Readiness checks** (2 December 2026: 80 households, seed 7, with `labour-1` and
+`cook-split-1`, as in the coordinator's checks; without → with `plots-1`):
+
+| Run | Deaths | Poor households: days short | Households over 10% of days short | Bad debts | Median money at the end (comfortable / modest / poor, farthings) |
+| --- | --- | --- | --- | --- | --- |
+| 1 year | 7 → 7 | 12.1% → 2.9% | 12 → 4 | 9 → 4 | 1,955 / 427 / 8 → 1,777 / 322 / 160 |
+| 3 years | 19 → 19 | 20.1% → 4.3% | 23 → 8 | 23 → 9 | 4 / 6 / 0 → 1,615 / 913 / 29 |
+| Famine (40% harvest, no trader, 1 year) | 244 → 7 | 49.5% → 52.0% | 82 → 77 | 0 → 0 | — |
+
+- **Over three years** the plots stop the slide the coordinator found: comfortable
+  and modest households keep their money instead of ending with almost none.
+- **In the famine** people are still hungry about as often, but almost nobody dies.
+  This is mostly the gardens. They use the existing vegetable figures (100 m² of
+  cabbage gives about 300 kg a month at play scale), and every home now has 100 to
+  600 m² of them, where before 70% of homes had 100 m². A 40% harvest is now
+  probably too gentle, which is a balancing question for the user.
+- No pies or cakes in the 80-household village; bread rises from 271 kg to 609 kg.
+
+- **What the plots produce** in the 124-household town in a year: 22.6 t of apples,
+  1.6 t of honey and 2.4 t of butter (2 kg without the profile). Eggs rise from
+  4.1 t to 5.8 t, and fresh meat from 15.9 t to 37.4 t.
+- **Chores** take about 165,000 hours a year, done by people at home. Workers give
+  about 7,200 hours, about 4%.
+- **The settlement farm does not pay its way yet.** The town's farm worked about
+  8,600 hours and paid 5.1 t of barley's worth in wages. It ended the year owing
+  2.3 t, and workers quit 56 times as pay ran out.
+  - Its grain and meat sell only to households that are short of food or want
+    variety at the weekly market, and the trader buys no food.
+  - These runs simulate one settlement on its own (user note, 1 December 2026). There
+    are no neighbouring settlements making up a region, and no player settlement, to
+    buy the farm's surplus. In a region the farm would have more buyers.
+  - At today's yields a paid farmhand also grows less than their wage (about 4.9 kg
+    of barley, or 6.5 kg of wheat, against a 6 kg wage).
+
+  The user's direction is to balance once the features are in (1 December 2026).
+- **Pies and cakes are now baked in the 318-household town:** 530 kg of meat pie,
+  468 kg of apple pie and 320 kg of honey cake, against none without the profile.
+  In the 124-household town there are still none. Its baker bakes pies only once the
+  bread is at its target, and the bread never reaches it. Bread there fell from
+  561 kg to 285 kg with the profile, cause not yet found.
+- A year takes about 1.9 times as long to simulate with the profile (124
+  households: 55 s against 29 s), because many more people now do real work each
+  hour.
+
+**Known gaps:**
+- Trees and hives belong to the household record, not the building. A household
+  that moves home or dies takes them with it.
+- New households get no trees or hives and no starting animals.
+- Starting herds give no milk until their first births (as before this profile).
+
+### Home plots by circumstance (`plots-2`, 2 December 2026, PROVISIONAL)
+
+The user's rule (2 December 2026): what a household keeps on its home plot depends on
+its circumstances, and `plots-1`'s allowance by home becomes the upper limit. Built
+overnight as the opt-in profile `plots-2` (`data/plots.json`); `plots-1` keeps its
+meaning. Every number is Claude's, for review. `plots-1` (branch
+`project-thread-6oxmye`) was merged into this branch first.
+
+**What a home keeps** is its allowance, cut by each circumstance in turn:
+- **affluence:** poor and new households keep half the allowance in animals, trees
+  and hives, modest ones three-quarters, comfortable and wealthy the full allowance
+  (gardens are not cut by wealth);
+- **hands:** with fewer than 2 members aged 8 to 69 to do chores, half the pigs,
+  goats, cows and hives;
+- **settlement size:** in a large village 90% of the garden, pigs and cows; in a town
+  70%; in a city 50%;
+- **the site** (in a region): hives need at least 5% woodland within reach, pigs 2%
+  (forage and pannage); otherwise none;
+- **permission:** pigs on the common are allowed by custom; if not, half the pigs
+  (outside hamlets); a cap on home animals can be set (none now). Not yet a council
+  decision;
+- **being able to support it:** a household under 5 days of food for 14 days running
+  halves its animals, and one with under 75% of its winter hay after the grazing
+  season halves its goats and cows. The usual cull sells or slaughters the rest.
+- Every home keeps at least one garden bed.
+
+Each home's limits are reviewed every 30 days, and every change is recorded with its
+reasons. Below its limit a herd grows by its own births; above it, it is culled.
+**Being able to build it** is only partly in: new households start with no trees or
+hives, as before, but building a sty, hen-house or hives with materials and labour
+is not yet modelled.
+
+**The settlement farm** (fix for `plots-1`'s farm emptying the treasury; rule waiting
+for the user, card posted 2 December 2026). Options: A wages only from the farm's own
+purse, and it hires only the workers the purse can pay for 30 days (built); B purse
+then treasury, as in `plots-1`, with a reserve kept for community work; C farm
+workers paid a share of the produce. Under A the council grows the farm only when its
+purse holds 90 days of the larger wage bill.
+
+**Results** (Henmere, 457 people, in its region, with `labour-1`, `cook-split-1` and
+`trade-1`; every run conserves every stock):
+
+| Run | Deaths | Poor: days short | Treasury at the end | Coin |
+| --- | --- | --- | --- | --- |
+| 1 year, no plots | 7 | 3.3% | 8,283 | +74% |
+| 1 year, `plots-1` | 7 | 3.0% | **0** (workers quit unpaid 8 times) | +75% |
+| 1 year, `plots-2` | 7 | 2.4% | 7,889 | +77% |
+| 3 years, `plots-2` | 36 | 3.2% | 12,370 | +77%, +43%, +31% |
+| Drought year (61%), no trader, `plots-2` | 7 | 4.5% | 6,650 | 0% |
+| Famine check (40% all year, no trader), no plots | 374 | 36.6% | 6,855 | 0% |
+| Famine check, `plots-2` | 97 | 47.1% | 7,621 | 0% |
+| Norhurst (town, 1,607), 1 year, `plots-2` | 35 | 2.5% | 28,852 | +65% |
+
+- **The treasury no longer empties.** With `plots-1` it was at 0 by the year's end;
+  with `plots-2` it keeps about 7,900 after a year and 12,400 after three.
+- **But the farm itself stalls.** Its purse pays 60 days of wages (2.9 t of barley's
+  worth), then runs dry before its takings cover the wages; its 8 workers quit, it
+  hires nobody after that, and over three years its pigs and cows die out. It still
+  owes its first workers 496 kg. At today's yields a farmhand grows less than their
+  wage (found in `plots-1`), so a farm that must pay its way cannot. That is a
+  balancing question for the user (yields, wages or the farm's size).
+- **Homes keep less, and bad years bite harder than under `plots-1`:** the famine
+  check kills 97 of 457 (21%), between `plots-1`'s 7 (with the old forage) and 374
+  without plots. Limits changed 69 times in an ordinary year and 307 times in the
+  famine, as hungry households cut their animals.
+- Over three years comfortable households' coin halves (32,792 to 15,888) while the
+  poor's grows (512 to 103,460): wages and servants move coin downwards, and coin in
+  all keeps piling up (the trade-1 open point).
+- In the town, a year takes 270 s with `plots-2` (177 s without).
