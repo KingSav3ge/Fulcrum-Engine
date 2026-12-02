@@ -129,6 +129,8 @@ class WorldTests(unittest.TestCase):
         w = copy.deepcopy(self.w)
         people.advance(w, 31 * DAY)
         people.validate(w)
+        missing = sorted({d['decision'] for d in w['decisions'] if 'kind' not in d})
+        self.assertEqual(missing, [], 'every plots decision names its kind')
 
 
 if __name__ == '__main__':

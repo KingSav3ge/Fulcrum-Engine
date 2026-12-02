@@ -58,9 +58,42 @@ def _cover(r, cells):
     return out
 
 
-def found(r, cast, index, *, profile='region-settle-1', rules=None):
-    """A settlement made from a cast (settlement_gen or duchy.cast), standing on cell `index` of region r."""
+def choose_site(r, people_count, settlements=()):
+    """Where a new settlement of this many people would stand: water in or beside the cell, the founding rule
+    against the settlements already there, and the most food and fuel from the land within reach (R2's
+    figures), best first; ties go to the lower cell. Returns (cell, reason)."""
+    sp = S.spec()['sites']
+    cells = r['cells']
+    n = r['side_cells']
+    supply = [S.cell_supply(r, i, c['cover']) for i, c in enumerate(cells)]
+    per_person = S._land_per_person(r, supply)
+    wet = {i for i, c in enumerate(cells) if c.get('river_m') or c.get('mere')}
+    w = sp['needs_water_within_cells']
+    best = None
+    for i in range(len(cells)):
+        x, y = i % n, i // n
+        if not any(0 <= x + dx < n and 0 <= y + dy < n and (y + dy) * n + x + dx in wet
+                   for dx in range(-w, w + 1) for dy in range(-w, w + 1)):
+            continue
+        if not S.may_found(r, list(settlements), i, per_person, people_count):
+            continue
+        reach = _reach(r, i)
+        fed = S._people(sum(supply[j]['food_kcal'] for j in reach), sum(supply[j]['fuel_g'] for j in reach))['people']
+        if best is None or fed > best[0]:
+            best = (fed, i)
+    assert best, 'no site in the region obeys the founding rule'
+    fed, i = best
+    return i, (f'cell ({i % n}, {i // n}): water at hand, and the land within {sp["reach_km"]} km feeds about {fed} '
+               f'people, the most of any site the founding rule allows')
+
+
+def found(r, cast, index=None, *, profile='region-settle-1', rules=None):
+    """A settlement made from a cast (settlement_gen or duchy.cast), standing on cell `index` of region r,
+    or, with no index, on the best site it can choose (choose_site)."""
     prof = data()['profiles'][profile]
+    chosen = None
+    if index is None:
+        index, chosen = choose_site(r, len(cast['people']))
     if rules:
         cast = {**cast, 'rules': {**cast.get('rules', {}), **rules}}
     near = _cover(r, _reach(r, index))
@@ -83,6 +116,8 @@ def found(r, cast, index, *, profile='region-settle-1', rules=None):
     _record(rs, 'fields placed', f'{len(w["fields"])} fields of {fields // 10_000} ha in all, on the '
             f'{cover.get("arable", 0) // 10_000} ha of land fit for the plough within reach (play-scale fields, '
             f'several crops a year, so they need less land than real ones)', fields_m2=fields, arable_m2=cover.get('arable', 0))
+    if chosen:
+        _record(rs, 'site chosen', chosen, cell=index)
     _record(rs, 'settlement founded', f'on cell ({r["cells"][index]["x"]}, {r["cells"][index]["y"]}): {len(cells)} km² within '
             f'{S.spec()["sites"]["reach_km"]} km; harvest rule "{prof["harvest_rule"]}" (provisional until the user chooses)',
             cell=index)

@@ -508,7 +508,7 @@ def _churn(w, person, account, rec, seconds, spec):
         P._produce(w, account, 'butter', butter)
         _stat(w, 'butter_g', butter)
         P._record(w, person, f'churned {materials.display("butter", butter)} of butter',
-                  f'plots-1: about {b["milk_ml_per_kg"] // 1000} litres of spare milk make 1 kg')
+                  f'plots-1: about {b["milk_ml_per_kg"] // 1000} litres of spare milk make 1 kg', kind='churned')
 
 
 def _seasonal(w, person, hid, home, task, seconds, spec):
@@ -539,12 +539,12 @@ def _seasonal(w, person, hid, home, task, seconds, spec):
         home['work'][task] = 0
         if task == 'prune':
             home['pruned_pct'] = 100
-            P._record(w, person, f'pruned {bearing} apple trees', 'plots-1: winter pruning')
+            P._record(w, person, f'pruned {bearing} apple trees', 'plots-1: winter pruning', kind='pruned')
         else:
             if task == 'take':
                 home['hive_care_sum'] = home['hive_care_days'] = 0
             P._record(w, person, f'finished {"picking the apples" if task == "pick" else "taking the honey"}',
-                      f'plots-1: {materials.display(material, total)} from the home plot this year')
+                      f'plots-1: {materials.display(material, total)} from the home plot this year', kind='brought_in')
 
 
 def _stat(w, key, n=1):
@@ -621,7 +621,7 @@ def morning(w):
         if w['stocks'][farm['account']].get(tool, 0) < 1:
             if production.procure(w, 'treasury', tool, 1, into=farm['account'], why=f'a {tool} for the settlement farm'):
                 _p()._record(w, w['governance']['leader'], f'bought a {tool} for the settlement farm',
-                             'plots-1: the treasury replaces the farm\'s worn-out tools')
+                             'plots-1: the treasury replaces the farm\'s worn-out tools', kind='treasury_bought')
     for person in list(farm['workers']):
         p = w['people'][person]
         if not p['alive'] or p['age'] >= 60:
@@ -672,7 +672,7 @@ def _hire(w, farm, spec):
             farm['unpaid_days'][pid] = 0
             _stat(w, 'farm_hires')
             P._record(w, pid, f'took work as a {role} on the settlement farm',
-                      'plots-1: the council hires for the farm at money wages; households shortest of food first')
+                      'plots-1: the council hires for the farm at money wages; households shortest of food first', kind='farm_hired')
 
 
 def day_end(w):
@@ -705,7 +705,7 @@ def day_end(w):
                     del farm['workers'][person]
                     _stat(w, 'farm_quits')
                     P._record(w, person, 'left the settlement farm',
-                              f'plots-1: unpaid for {spec["quit_after_unpaid_days"]} days')
+                              f'plots-1: unpaid for {spec["quit_after_unpaid_days"]} days', kind='farm_quit')
         else:
             for person in [q for q in farm['workers'] if w['people'][q]['household'] == hid]:
                 farm['unpaid_days'][person] = 0

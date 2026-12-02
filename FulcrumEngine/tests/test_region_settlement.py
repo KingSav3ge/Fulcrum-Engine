@@ -90,6 +90,19 @@ class RegionSettlementTest(unittest.TestCase):
         self.assertEqual(r['weather']['year_kind'], 'bad_dry')
         self.assertTrue(any(x['kind'] == 'year began' and 'set by the scenario' in x['reason'] for x in r['records']))
 
+    def test_a_settlement_can_choose_its_own_site(self):
+        r = copy.deepcopy(self.region)
+        rs = RS.found(r, copy.deepcopy(self.cast))
+        rec = next(x for x in rs['records'] if x['kind'] == 'site chosen')
+        self.assertEqual(rec['cell'], rs['site'])
+        c = r['cells'][rs['site']]
+        n = r['side_cells']
+        near = [r['cells'][(c['y'] + dy) * n + c['x'] + dx] for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                if 0 <= c['x'] + dx < n and 0 <= c['y'] + dy < n]
+        self.assertTrue(any(x.get('river_m') or x.get('mere') for x in near))
+        again, _ = RS.choose_site(r, len(self.cast['people']), [{'cell': rs['site'], 'people': len(self.cast['people'])}])
+        self.assertNotEqual(again, rs['site'])  # the founding rule keeps the next one away
+
     def test_the_same_settlement_in_the_same_region_runs_the_same(self):
         a, b = self.fresh(), self.fresh()
         RS.advance(a, 20)
