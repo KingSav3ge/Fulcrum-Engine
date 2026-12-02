@@ -200,20 +200,60 @@ def _close_day(rs):
                     f'{n} attempts to take it failed', material=material)
 
 
+def _settlement_day(rs):
+    """One day of a settlement, after its region's day."""
+    cal = region.data()['calendar']
+    doy = rs['region']['day'] % cal['year_days']
+    people.advance(rs['world'], DAY)
+    _close_day(rs)
+    if doy == 0:
+        _new_year(rs)
+    if doy in cal['month_start_day']:
+        _new_month(rs)
+    _open_day(rs)
+
+
 def advance(rs, days):
     """Run the region and the settlement forward by whole days, the region first each day."""
-    r = rs['region']
-    cal = region.data()['calendar']
     for _ in range(days):
-        region.advance(r, 1)
-        doy = r['day'] % cal['year_days']
-        people.advance(rs['world'], DAY)
-        _close_day(rs)
-        if doy == 0:
-            _new_year(rs)
-        if doy in cal['month_start_day']:
-            _new_month(rs)
+        region.advance(rs['region'], 1)
+        _settlement_day(rs)
+
+
+# ---------------------------------------------------------------- several settlements (R4)
+
+def found_all(r, places, *, rules=None, cast_of=None):
+    """Several settlements in one region (stage R4). places: {settlement id: (cast, cell)}. Where two reaches
+    overlap, each cell belongs to the nearer settlement (the lower id on a tie), so no land is counted twice."""
+    n = r['side_cells']
+    cells = {sid: cell for sid, (_, cell) in places.items()}
+    owner = {}
+    for sid in sorted(places):
+        for i in _reach(r, cells[sid]):
+            d = (i % n - cells[sid] % n) ** 2 + (i // n - cells[sid] // n) ** 2
+            if i not in owner or d < owner[i][0]:
+                owner[i] = (d, sid)
+    rw = {'schema_version': 1, 'region': r, 'places': {}}
+    for sid in sorted(places):
+        cast, cell = places[sid]
+        rs = found(r, cast, cell, rules=rules)
+        rs['reach'] = [i for i in rs['reach'] if owner[i][1] == sid]
+        rs['id'] = sid
+        _new_year(rs)   # allowances and wild food again, from the land that is its own
+        _new_month(rs)
         _open_day(rs)
+        rw['places'][sid] = rs
+    return rw
+
+
+def advance_all(rw, days, after_day=None):
+    """Run the region once a day, then every settlement in it, in id order. after_day(rw) runs at each day's end."""
+    for _ in range(days):
+        region.advance(rw['region'], 1)
+        for sid in sorted(rw['places']):
+            _settlement_day(rw['places'][sid])
+        if after_day:
+            after_day(rw)
 
 
 def report(rs):

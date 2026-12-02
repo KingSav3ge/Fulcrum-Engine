@@ -1823,3 +1823,68 @@ purse holds 90 days of the larger wage bill.
   poor's grows (512 to 103,460): wages and servants move coin downwards, and coin in
   all keeps piling up (the trade-1 open point).
 - In the town, a year takes 270 s with `plots-2` (177 s without).
+
+### Regions: R4, several settlements, roads and trade (2 December 2026, PROVISIONAL)
+
+Built overnight, after R3. Opt-in; nothing earlier changes meaning. Every number is
+Claude's, for review; the trade rule waits for the user's choice.
+
+- **The whole duchy lives at once** (`region_settlement.found_all`, `advance_all`;
+  `tools/stress_duchy.py`). Each settlement is made from its own seed and households
+  and stands on its own cell. The region runs once a day, then every settlement.
+  Where two reaches overlap, each cell belongs to the nearer settlement (with 10 km
+  between starting settlements they don't overlap in the first duchy).
+- **Roads** (`runtime/region_roads.py`, `region.json` "roads"; drawn on the map).
+  Each settlement is joined to its nearest settlement of a larger level, and the
+  towns and the city site to each other. Each road follows the least effort over the
+  land, like the animal trails, and ground already crossed by trails costs 70% of
+  its usual effort, so roads tend to follow them. Walking speed is 4.5 km an hour on
+  easy ground, slower in proportion to the effort. The first duchy has 23 roads,
+  654 km in all: for example Henmere to Wolding 15 km (2.8 hours), the city site to
+  Norhurst 69 km (16.4 hours), Wolding to Norhurst 129 km (27 hours). Which places
+  are joined is Claude's choice, for review.
+- **The leader rule** (adopted by the user, 2 December 2026): the first settlement
+  to be 2 size levels bigger than every other becomes the region's de-facto leader
+  (`region_roads.leader`). The first duchy has none: its two towns are the same level.
+  The city site counts once it has people.
+- **Trade between settlements** (`runtime/region_trade.py`,
+  `data/region_trade.json`, profile `carrier-1`; card posted 2 December 2026).
+  Options: A carriers on the roads (recommended, built); B households walk to the
+  weekly market of any village or town within a day's walk; C each settlement keeps
+  its own abstract trader. Under A each town is a hub, and every other settlement
+  belongs to the town nearest by road. Each carrier has a lasting stock of goods and
+  coin. Weekly, at its hub, it sells beyond the region what is not food and not an
+  import (and food beyond two visits' worth) at 80% of the published price, then
+  buys outside goods (salt, iron, lead, preserved food, tools, seed, grain) up to one
+  ordinary visit's worth for each settlement it serves, keeping a reserve of coin.
+  Then it visits each settlement of its circuit as that settlement's trader. Time on
+  the road within the week is not counted. Goods and coin are conserved across the
+  settlements and the carriers.
+
+**Results: the first duchy for one year** (22 settlements, 4,526 people, a poor, dry
+year; `labour-1`, `cook-split-1`, `trade-1`; every run conserves every stock):
+
+| Run | Deaths | Poor: days short | Coin | Time |
+| --- | --- | --- | --- | --- |
+| Each settlement with its own trader | 88 | 4.3% | 967,160 to 1,499,766 (+55%) | 425 s |
+| With carriers (`carrier-1`) | 88 | 4.3% | 967,160 to 1,501,484 (+55%) | 423 s |
+| Own traders, with `plots-2` | 88 | 1.8% | 982,280 to 1,644,204 (+67%) | 670 s |
+
+- Most deaths are of age; the same 88 in every run.
+- **Hamlets are where the poor go short:** Stanhurst 28% of days, Haling 20%,
+  Gatcombe 15% without plots; with `plots-2` none is above 6%.
+- **The coin pile-up is the region selling wood abroad.** With carriers the coin
+  still rises 55%: the carriers sold 720,000 farthings of goods beyond the region in
+  the year, almost all timber, wattle and thatch, and bought 184,000 of outside goods.
+  The difference is what the settlements gained. The old trader did the same
+  (his demand at fixed prices was the source of the new coin). A remedy is for the
+  user: moving prices when supply is high (C3.1), a cap on what outsiders buy, or a
+  felling rule (woodcutters cut only what is needed or can be sold).
+- **Carriers change little yet,** because under `trade-1` as adopted the trader buys
+  only timber, wattle and thatch, so no food moves between settlements. Grain trade
+  between them would need `trade-1`'s grain option, which is off.
+- **Speed:** a year of the whole duchy takes about 7 minutes (11 with `plots-2`). For
+  play this needs detail by distance (C1.5) and the speed work (C1.9).
+
+**Not yet:** migration between settlements (a rule for the user), the carrier's
+travel time, new settlements founded during play, and the city.

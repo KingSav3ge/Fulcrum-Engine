@@ -20,6 +20,7 @@ from pathlib import Path
 
 import region
 import region_support as S
+import region_roads
 import region_trails
 
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'duchies'
@@ -140,6 +141,7 @@ def build(duchy_id):
         out.append(rec)
     r['settlements'] = out
     r['duchy'] = {'id': duchy_id, 'name': p['name']}
+    region_roads.make(r, out)  # R4 (provisional): roads between the settlements
     return r
 
 
@@ -165,5 +167,7 @@ def summary(r):
             'timber_t': tot['timber_g'] // 1_000_000, 'wildlife': tot['wildlife'],
             'trail_cells': len(r['trails']['cells']), 'trails': len(r['trails']['paths']),
             'people_land_feeds': S.support(r)['people'],
+            'roads': len(r.get('roads', [])), 'road_km': round(sum(x['km'] for x in r.get('roads', []))),
+            'leader': region_roads.leader(r['settlements'])[1],
             'settlements': [{k: s[k] for k in ('id', 'name', 'level', 'people', 'x', 'y', 'km_from_city_site')}
                             for s in r['settlements']]}

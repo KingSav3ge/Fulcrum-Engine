@@ -497,13 +497,19 @@ def _trader(w):
     """The travelling trader buys surplus goods and sells food, for money, at the published prices."""
     spec = materials.data()['trader']
     scale = w.get('trader_scale', 1)  # a larger settlement draws a proportionally larger market
-    for food, grams in spec['brings_g'].items():
-        _produce(w, 'trader', food, grams * scale)
-    _produce(w, 'trader', 'money', spec['purse_coins'] * scale)
-    for item, n in spec.get('brings_items', {}).items():
-        _produce(w, 'trader', item, n * scale)
-    for seed, grams in spec.get('brings_seed_g', {}).items():
-        _produce(w, 'trader', seed, grams * scale)
+    incoming = w.pop('carrier_in', None)  # carrier-1 (R4, provisional): a region's carrier brings what it holds
+    if incoming is not None:
+        for material, q in sorted(incoming.items()):
+            if q:
+                _produce(w, 'trader', material, q)
+    else:
+        for food, grams in spec['brings_g'].items():
+            _produce(w, 'trader', food, grams * scale)
+        _produce(w, 'trader', 'money', spec['purse_coins'] * scale)
+        for item, n in spec.get('brings_items', {}).items():
+            _produce(w, 'trader', item, n * scale)
+        for seed, grams in spec.get('brings_seed_g', {}).items():
+            _produce(w, 'trader', seed, grams * scale)
     # Finite demand each visit; trade-1 adds worked and animal goods (and optionally grain).
     keep, wants = economy.trader_terms(w, spec['keep_g'], spec['buys_up_to_g'], scale)
     grain = economy.grain_terms(w, scale)
@@ -565,9 +571,13 @@ def _trader(w):
                         'credit-1: unpaid after 8 visits; the trader refuses further dealings and tells the steward', kind='defaulted')
                 _notice(w, household, 'bad_debt', f'{w["households"][household]["name"]} have defaulted on their debt to the trader.')
     community.buy_from_trader(w)
+    out = {}
     for material, q in list(w['stocks']['trader'].items()):
         if q:
             _consume(w, 'trader', material, q)  # the trader leaves with goods, money and unsold food
+            out[material] = q
+    if incoming is not None:
+        w['carrier_out'] = out
 
 
 def _buy_tools_and_seed(w, household):

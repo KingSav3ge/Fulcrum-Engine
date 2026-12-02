@@ -53,6 +53,11 @@ def draw(r, path, px):
         colour = (120, 70, 30) if p['kind'].startswith('seasonal') else (110, 85, 55)
         for a, b in zip(pts, pts[1:]):
             d.line([a, b], fill=colour, width=2 if p['kind'].startswith('seasonal') else 1)
+    for road in r.get('roads', []):
+        pts = [centre(i) for i in road['cells']]
+        for a, b in zip(pts, pts[1:]):
+            d.line([a, b], fill=(60, 40, 30), width=3)
+            d.line([a, b], fill=(235, 215, 170), width=1)
     for c in r['cells']:
         if c.get('river_m', 0) >= 8 and c.get('flows_to'):
             a = (c['x'] * px + px // 2, c['y'] * px + px // 2)
@@ -99,6 +104,10 @@ def draw(r, path, px):
     y += 20
     d.line([x0, y + 6, x0 + 16, y + 6], fill=(120, 70, 30), width=2)
     d.text((x0 + 24, y - 1), 'red deer seasonal route', fill=(30, 30, 30), font=font)
+    y += 20
+    d.line([x0, y + 6, x0 + 16, y + 6], fill=(60, 40, 30), width=3)
+    d.line([x0, y + 6, x0 + 16, y + 6], fill=(235, 215, 170), width=1)
+    d.text((x0 + 24, y - 1), 'road (planned, for review)', fill=(30, 30, 30), font=font)
     y += 28
     for level in ('town', 'large village', 'small village', 'hamlet'):
         m = MARK[level]

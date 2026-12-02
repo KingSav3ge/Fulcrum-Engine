@@ -812,5 +812,12 @@
     "seasonal_routes_max": 12,
     "trail_from_uses": 1,
     "link_search_pad_cells": 2
+  },
+  "roads": {
+    "note": "Roads between settlements (stage R4, PROVISIONAL, Claude's numbers for review): each joins a settlement to its nearest larger one, and the towns to each other, by the least effort over the land. Ground already crossed by animal trails costs on_trail_cost_permille of its usual effort. Walking: walk_m_per_hour on easy ground (a cost of easy_cost a cell), slower in proportion to the effort.",
+    "on_trail_cost_permille": 700,
+    "search_pad_cells": 6,
+    "walk_m_per_hour": 4500,
+    "easy_cost": 10
   }
 }
