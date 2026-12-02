@@ -1,0 +1,67 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-feasts-1",
+ "status": "Profile feast-1 adopted by the user on 2 December 2026 (option 'Adopt feast-1 as built'). It stays opt-in. Every number here is Claude's, for the user to review.",
+ "source_ref": "docs/engine/LIVING_WORLD_DESIGN.md",
+ "note": "Feast days and baking to order. Households order pies and cakes from the baker and pay when they order. The baker takes an order only if it can secure every ingredient at once (its own stock, the trader's cart, or village households with some to spare) and bake it in time; it buys the ingredients there and then and holds them for the order. Needs a cooking profile (pies and cakes belong to cooking). A world or save without a feasts profile keeps none-1, which behaves exactly as before.",
+ "default_profile": "none-1",
+ "profiles": {
+  "none-1": {
+   "note": "The rule before feasts existed: comfortable and wealthy households try to buy a pie or cake each week from whoever has one spare (cooking.json treats).",
+   "orders": false
+  },
+  "feast-1": {
+   "note": "Adopted by the user, 2 December 2026: orders replace the weekly treat purchase. Comfortable and wealthy households order each week while the trader is in the village; for each feast day every household that can spare the coin orders at the trader's last visit before it. The trader brings butter, honey and eggs every visit and apples in autumn.",
+   "orders": true,
+   "weekly": {
+    "wealth_classes": ["comfortable", "wealthy"],
+    "g_per_person": 250,
+    "keep_days_of_food_coin": 30,
+    "refund_after_hours": 36,
+    "note": "Ordered while the trader is in the village (10:00 on the trader's day), so the baker can buy from the cart. A household orders only if it still has coin for 30 days of barley for everyone in it after paying. Whatever is not baked within 36 hours is paid back."
+   },
+   "feast": {
+    "wealth_classes": ["poor", "modest", "comfortable", "wealthy"],
+    "g_per_person": 250,
+    "keep_days_of_food_coin": 30,
+    "bake_from_days_before": 2,
+    "order_hour_without_trader": 9,
+    "days_before_without_trader": 2,
+    "note": "Ordered at the trader's last visit before a feast (at 09:00 two days before when no trader comes). Feast pies are baked from two days before the feast, in the baker's working hours (05:00 to 12:00), and delivered as they come out of the oven. The same 30-day coin rule applies. Whatever is not baked by the end of the feast day is paid back."
+   },
+   "prefer": {
+    "poor": ["meat_pie", "apple_pie", "honey_cake"],
+    "modest": ["meat_pie", "apple_pie", "honey_cake"],
+    "comfortable": ["meat_pie", "honey_cake", "apple_pie"],
+    "wealthy": ["honey_cake", "meat_pie", "apple_pie"]
+   },
+   "baker_hours_percent": 60,
+   "note_baker_hours": "The baker books orders for no more than 60% of its working hours before they are due, at one full batch an hour, leaving room for days in the fields or on village work.",
+   "trader_brings_g": {
+    "butter": 400,
+    "honey": 200,
+    "eggs": 200
+   },
+   "trader_brings_seasonal_g": [
+    {"material": "apples", "grams": 1000, "from_day": 160, "to_day": 250, "note": "Apples from early September to early December (days after Lady Day)."}
+   ],
+   "note_trader": "Trader quantities are per unit of the trader's scale (one unit per 11 people), like the trader's other goods: 400 g butter, 200 g honey and 200 g eggs a visit, and 1 kg apples in autumn.",
+   "baker_keeps_g": {
+    "butter": 2400,
+    "honey": 1200
+   },
+   "note_keeps": "The baker keeps 2.4 kg butter and 1.2 kg honey in store, bought from its own coin at the trader's visit and not eaten or sold by the baker's household, so orders can be taken between visits.",
+   "feast_days": [
+    {"day": 21, "name": "Easter", "note": "Moves each year; fixed at 15 April until the calendar (C1.7) exists."},
+    {"day": 70, "name": "Whitsun", "note": "Moves with Easter; fixed at 3 June."},
+    {"day": 91, "name": "Midsummer (St John's Day)", "note": "24 June."},
+    {"day": 129, "name": "Lammas", "note": "1 August, the first loaf of the harvest."},
+    {"day": 188, "name": "Michaelmas", "note": "29 September."},
+    {"day": 221, "name": "All Saints", "note": "1 November."},
+    {"day": 275, "name": "Christmas", "note": "25 December."},
+    {"day": 287, "name": "Twelfth Night", "note": "6 January."}
+   ],
+   "year_starts": "Day 0 of a world is taken as Lady Day (25 March), the start of the medieval English year, until the calendar (C1.7) exists. Days are counted modulo 365."
+  }
+ }
+}
