@@ -94,7 +94,7 @@ that each agent has one section holding everything it owns. Background:
 | C3.10 | **Hunting, fishing and mining** with seasons and limits. | None | P2 |
 | C3.11 | **Finer goods and quality**: furniture, pottery, cloth grades, luxuries. | Basic goods | P2 |
 | C3.12 | **Loans and contracts** between people: interest where allowed, pledges, sureties, default and seizure. | Oren's deals, trader credit | P1 |
-| C3.13 | **A working steady state**: households above bare survival in ordinary years. | With `labour-1`, poor households' short days fall from 17.5% to 2.7% and bad debts from 23 to 4 (124 households); a few elders and large families still fall short; mixed in famine | P0 |
+| C3.13 | **A working steady state**: households above bare survival in ordinary years, lasting years. | With `labour-1`, poor households' short days fall from 17.5% to 2.7% in year one (124 households), but over 3 years coin drains and poor households' short days climb to 24.8%. **2 Dec 2026, `trade-1` (thrifty buying and heirless coin to the treasury adopted by the user; target adopted: coin never falls over 10% in a year, poor short under 12% of days every year of 3, which `trade-1` meets):** the drain was hungry households buying cheese first at the trader; with thrifty buying, coin grows and poor households stay under 8% short in every year of 3. Comfortable households still lose coin; famine is worse (265 deaths vs 244). 3-year runs and a yearly money report are now the standard check | P0 |
 
 ### C4. Community, law and power
 

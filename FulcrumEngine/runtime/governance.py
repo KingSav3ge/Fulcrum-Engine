@@ -84,7 +84,7 @@ def election(w, why):
     g.update(tier=tier, leader=leader, title=TITLES[tier], council=council,
              next_election=w['seconds'] + 365 * DAY)
     P._record(w, leader, f'was chosen as {TITLES[tier]}', f'council-1: {why}; the most standing among household heads',
-              council=council)
+              council=council, kind='chosen_leader')
 
 
 def day(w):
@@ -188,7 +188,7 @@ def meeting(w):
     del g['minutes'][:-60]
     if decided:
         P._record(w, g['leader'], f'the {g["title"]} decided: ' + '; '.join(x['text'] for x in decided),
-                  'council-1: most support and the treasury can pay')
+                  'council-1: most support and the treasury can pay', kind='council_decided')
 
 
 def toll(w, coins):

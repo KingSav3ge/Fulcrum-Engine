@@ -130,7 +130,7 @@ def day(w):
                     if wool:
                         P._produce(w, hid, 'wool', wool)
                         w['produced_animal']['wool'] = w['produced_animal'].get('wool', 0) + wool
-                        P._record(w, P.living(w, hid)[0], f'sheared {len(adults)} sheep', 'livestock-1: shearing day')
+                        P._record(w, P.living(w, hid)[0], f'sheared {len(adults)} sheep', 'livestock-1: shearing day', kind='sheared')
                 if spec.get('births_per_female_per_year_x100') and females:
                     herd['births_milli'] += females * spec['births_per_female_per_year_x100'] * 10 // 365
                     while herd['births_milli'] >= 1000:
@@ -148,7 +148,7 @@ def day(w):
                 herd['born'].remove(b)
                 P._consume(w, hid, kind, 1)
                 P._record(w, P.living(w, hid)[0] if P.living(w, hid) else hid, f'lost a {kind}',
-                          'livestock-1: ' + ('old age' if w['seconds'] - b >= spec['life_days'] * DAY else 'underfed'))
+                          'livestock-1: ' + ('old age' if w['seconds'] - b >= spec['life_days'] * DAY else 'underfed'), kind='lost_animal')
     w['care_today'] = {}
     if data()['slaughter_season_days'][0] <= doy < data()['slaughter_season_days'][1]:
         for hid in list(w['herds']):
@@ -169,7 +169,7 @@ def slaughter(w, hid, kind, why):
     for product, grams in species()[kind].get('slaughter', {}).items():
         P._produce(w, hid, product, grams)
         w['produced_animal'][product] = w['produced_animal'].get(product, 0) + grams
-    P._record(w, P.living(w, hid)[0] if P.living(w, hid) else hid, f'slaughtered a {kind}', why)
+    P._record(w, P.living(w, hid)[0] if P.living(w, hid) else hid, f'slaughtered a {kind}', why, kind='slaughtered')
     return True
 
 

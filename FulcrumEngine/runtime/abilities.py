@@ -254,7 +254,7 @@ def come_of_age(w, pid):
     for trait in data()['traits']:
         home = sum(a['traits'].get(trait, 50) for a in adults) // len(adults)
         p['traits'][trait] = _clamp(p['traits'][trait] + (home - p['traits'][trait]) * h['upbringing_percent'] // 100)
-    people._record(w, pid, 'came of age', f'abilities-1: traits moved {h["upbringing_percent"]}% toward the household\'s grown-ups')
+    people._record(w, pid, 'came of age', f'abilities-1: traits moved {h["upbringing_percent"]}% toward the household\'s grown-ups', kind='came_of_age')
 
 
 # ---------------------------------------------------------------- work
@@ -290,7 +290,7 @@ def practice(w, pid, skill, seconds, *, rate_percent=100):
         log['peak'] = max(log['peak'], new)
         if new % 10 == 0:
             import people
-            people._record(w, pid, f'reached {skill} {new}', 'abilities-1: practice')
+            people._record(w, pid, f'reached {skill} {new}', 'abilities-1: practice', kind='skill_reached')
     return new
 
 

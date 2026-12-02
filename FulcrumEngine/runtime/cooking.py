@@ -136,7 +136,7 @@ def cook(w, household, consumed, cook_person, hour):
     P._record(w, cook_person, f'cooked {dish["label"]}',
               f'{profile(w)[0]}: {", ".join(materials.display(m, g) for m, g in sorted(pot.items()))} '
               f'with {water} ml of water over {materials.display(fuel["material"], fuel["g_per_meal"])} of fuel',
-              household=household, dish=dish['id'], grams=made)
+              household=household, dish=dish['id'], grams=made, kind='cooked')
     return dish['id']
 
 
@@ -160,7 +160,7 @@ def _basic(w, household, pot):
     w['uncooked_meals'] = w.get('uncooked_meals', 0) + 1
     P._record(w, P.living(w, household)[0], f'ate {dish["label"]}',
               f'{name}: no fuel or nobody able to cook; {", ".join(materials.display(m, g) for m, g in sorted(basic.items()))} '
-              f'soaked in {water} ml of water, at part value', household=household, dish=dish['id'], grams=made)
+              f'soaked in {water} ml of water, at part value', household=household, dish=dish['id'], grams=made, kind='ate')
     return dish['id']
 
 
@@ -195,7 +195,7 @@ def morning(w):
         gatherer = min(able, key=lambda p: (_works_now(w, p, hours[0]), -w['people'][p]['age'], p))
         w['people'][gatherer]['fuel_hours'] = HOUR
         P._record(w, gatherer, 'gathers fuel today',
-                  f'{profile(w)[0]}: under {fuel["gather_when_below_meals"]} cooked meals of fuel at home')
+                  f'{profile(w)[0]}: under {fuel["gather_when_below_meals"]} cooked meals of fuel at home', kind='gathered_fuel')
 
 
 def fuel_hour(w, person, hour):
@@ -232,4 +232,4 @@ def treats(w):
                 want -= got
                 label = material.replace('_', ' ')
                 P._record(w, P.living(w, household)[0], f'bought {materials.display(material, got)} of {label}',
-                          f'treats: {h["wealth_class"]} household, weekly')
+                          f'treats: {h["wealth_class"]} household, weekly', kind='bought_ingredients')

@@ -81,7 +81,7 @@ def buy_from_trader(w):
             b.pop('unrepairable_until', None)  # try again with what has arrived
         if leader:
             P._record(w, leader, f'bought {materials_display(m, short)} from the trader for community repairs',
-                      f'local-supply-1: nobody here can supply it; {P._display_money(w, cost)} from the treasury')
+                      f'local-supply-1: nobody here can supply it; {P._display_money(w, cost)} from the treasury', kind='treasury_bought')
 
 
 def materials_display(material, quantity):
@@ -120,7 +120,7 @@ def _start_repair(w, key, person):
         b['unrepairable_until'] = w['seconds'] + 30 * DAY
         short = [m for m, g in need.items() if g and w['stocks']['treasury'].get(m, 0) < g]
         P._record(w, person, f'could not repair the {label}', 'workday-1: nobody can supply ' + ', '.join(short),
-                  building=key)
+                  building=key, kind='repair_blocked')
         return False
     for m, g in need.items():
         use = g * fraction // u['condition_max']
@@ -141,7 +141,7 @@ def _finish_repair(w, key, person):
     b['condition'] += job['restore']
     b.pop('ruinous', None)
     P._record(w, person, f'finished repairing the {buildings.building(b["type"])["label"]}',
-              f'workday-1: condition {before // 100}% to {b["condition"] // 100}%', building=key)
+              f'workday-1: condition {before // 100}% to {b["condition"] // 100}%', building=key, kind='repaired')
 
 
 def work_hour(w, person):
@@ -198,7 +198,7 @@ def morning(w):
         if sent:
             P._record(w, leader, 'called a community work day',
                       f'workday-1: {repairs} community buildings need repair, {projects} community projects open; '
-                      f'{len(sent)} households each send one adult, unpaid', workers=len(sent))
+                      f'{len(sent)} households each send one adult, unpaid', workers=len(sent), kind='called_work_day')
         return
     behind = [k for k in _needing_repair(w) if w['layout']['buildings'][k]['condition'] < s['labourers_for_repairs_below']]
     if not projects and not behind and not w['community_repairs']:
@@ -223,7 +223,7 @@ def morning(w):
     if hired:
         P._record(w, leader, f'hired {len(hired)} labourers for community work',
                   f'labour-hire-1: {repairs} community buildings need repair, {projects} community projects open; '
-                  f'the treasury holds {P._display_money(w, purse)}; a labourer\'s wage by the hour', workers=hired)
+                  f'the treasury holds {P._display_money(w, purse)}; a labourer\'s wage by the hour', workers=hired, kind='hired_community_labour')
 
 
 def hour(w, person, hour_of_day):
@@ -253,5 +253,5 @@ def pay_labourers(w):
         if pay < owed:
             P._record(w, w['governance'].get('leader') or person, 'could not pay a labourer in full',
                       f'labour-hire-1: owed {P._display_money(w, owed)}, the treasury held {P._display_money(w, pay)}',
-                      worker=person)
+                      worker=person, kind='labour_unpaid')
     w['community_hours'] = {}

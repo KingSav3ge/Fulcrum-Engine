@@ -28,7 +28,7 @@ def start(w, kind, owner, why, *, for_household=None):
                           'status': 'open', 'why': why}
     w['stocks']['project:' + key] = {}
     P._record(w, owner if owner in w['people'] else (P.living(w, owner)[0] if owner in w['households'] and P.living(w, owner) else 'community'),
-              f'began building a {buildings.building(kind)["label"]}', f'build-1: {why}', project=key)
+              f'began building a {buildings.building(kind)["label"]}', f'build-1: {why}', project=key, kind='began_building')
     return key
 
 
@@ -120,7 +120,7 @@ def _finish(w, key):
     project['done_at'] = w['seconds']
     P._record(w, 'community' if owner not in w['households'] else P.living(w, owner)[0] if P.living(w, owner) else owner,
               f'finished building a {buildings.building(project["type"])["label"]}', 'build-1: materials and labour complete',
-              project=key, building=bkey)
+              project=key, building=bkey, kind='finished')
 
 
 def open_projects(w, *, owner=None):

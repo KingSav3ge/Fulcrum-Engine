@@ -87,7 +87,7 @@ def eat_seed(w, household):
             eaten.append(material)
     if eaten:
         who = P.living(w, household)[0]
-        P._record(w, who, 'ate the seed corn', 'seed-1: starving and no help found; next sowing is lost', seed=eaten)
+        P._record(w, who, 'ate the seed corn', 'seed-1: starving and no help found; next sowing is lost', seed=eaten, kind='ate_seed')
         P._notice(w, household, 'seed_eaten', f'{w["households"][household]["name"]} have eaten their seed corn.')
     return bool(eaten)
 
@@ -244,7 +244,7 @@ def _forge_hour(w, person, proc):
     if work['seconds'] >= work['needed']:
         P._produce(w, household, work['item'], 1)
         w['production'][work['item']] = w['production'].get(work['item'], 0) + 1
-        P._record(w, person, f'made a {work["item"]}', 'craft-1: tools wanted in the settlement')
+        P._record(w, person, f'made a {work["item"]}', 'craft-1: tools wanted in the settlement', kind='made')
         work.update(item=None, seconds=0)
     return True
 
@@ -264,7 +264,7 @@ def wear(w, household, tools, seconds):
             used[tool] = 0
             P._consume(w, household, tool, 1)
             w['tool_demand'][tool] = w['tool_demand'].get(tool, 0) + 1
-            P._record(w, P.living(w, household)[0], f'wore out a {tool}', f'tools-1: {hours} hours of use')
+            P._record(w, P.living(w, household)[0], f'wore out a {tool}', f'tools-1: {hours} hours of use', kind='wore')
 
 
 def tool_worn(w, household, tool):
@@ -291,7 +291,7 @@ def replace_tools(w):
                 if w['stocks'][household].get(tool, 0) < 1:
                     if procure(w, household, tool, 1, why=f'bought a {tool}'):
                         w['tool_demand'][tool] = max(0, w['tool_demand'].get(tool, 0) - 1)
-                        P._record(w, p, f'bought a {tool}', 'tools-1: work needs it')
+                        P._record(w, p, f'bought a {tool}', 'tools-1: work needs it', kind='bought_tool')
 
 
 # ---------------------------------------------------------------- upkeep (upkeep-1)
@@ -338,7 +338,7 @@ def upkeep_day(w):
         b['condition'] += gained
         b.pop('ruinous', None)
         P._record(w, worker, 'repaired the home', f'upkeep-1: condition was {(b["condition"] - gained) // 100}%',
-                  building=key)
+                  building=key, kind='repaired')
 
 
 def _gather_for(w, household, material, grams):
@@ -457,7 +457,7 @@ def handyman_hour(w, person):
     if pay:
         P._pay(w, payer, w['people'][person]['household'], pay, 'paid the handyman')
     P._record(w, person, f'repaired a {buildings.building(b["type"])["label"]} for pay',
-              f'handyman-1: {job["why"]}; paid {P._display_money(w, pay)}', building=job['building'])
+              f'handyman-1: {job["why"]}; paid {P._display_money(w, pay)}', building=job['building'], kind='repaired')
     return True
 
 

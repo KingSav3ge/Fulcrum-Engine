@@ -996,3 +996,93 @@ and the weekly treat.
   cakes need orchards, beekeeping or dairying, or the trader to bring them, and a
   baker who can afford ingredients (the labour market, C3.2).
 - Cooking slows a year's run by about 15%.
+
+### A steady state that lasts years (need C3.13, profile `trade-1`, 2 December 2026)
+
+**Standard checks.** `tools/stress_people.py --years 3` now runs whole years and
+prints a money report for each year: coin held by each wealth class, the treasury
+and the steward's store, the change in total coin, what the trader paid the
+village and what the village paid the trader, and each class's share of days
+short of food (under 5 days) in that year. The standard checks are 1 year and
+3 years on an ordinary harvest, and the famine case `--harvest 40 --no-trader`.
+The trader's flows are kept as running totals in the world (`trade_flows`).
+
+**Where the money went** (80 households, seed 7, `labour-1`, no other profile):
+
+| Year | Total coin at year end | Trader paid the village | Village paid the trader | Poor: days short |
+| --- | --- | --- | --- | --- |
+| start | 49,580 | | | |
+| 1 | 72,057 | 49,907 | 27,430 | 9.4% |
+| 2 | 67,126 | 49,966 | 54,897 | 22.9% |
+| 3 | 60,200 | 52,136 | 59,062 | 24.8% |
+
+- The village does earn from outside: the trader buys about 50,000 farthings of
+  timber, wattle and thatch a year, every year.
+- The coin went out on **cheese**. Buyers took food with the shortest shelf life
+  first, which at the trader is cheese: about 9 tonnes a year at six times
+  barley's price for about the same energy. Nearly all of the village's food
+  spending at the trader was cheese.
+- Comfortable households lose coin every year (29,352 to 7,674): they pay day
+  wages and servants, and the extra food that work grows has almost no buyer.
+- 2,584 farthings of heirless coin sat unused in the steward's food store.
+
+**Decision (user, 2 December 2026): adopt both parts of `trade-1`**, thrifty buying
+and heirless coin to the treasury (option A of three; the others were thrifty buying
+only, or neither). The two trader options stay off.
+
+**Decision (user, 2 December 2026): the steady-state target** (option A of three).
+Over a 3-year run on an ordinary harvest, total coin may grow but never falls by more
+than 10% in any year, and poor households are short of food (under 5 days) on fewer
+than 12% of days in every year. The others were a strict band (coin within 10% over
+3 years) and a food-only target (poor under 8%). With `trade-1` the 80-household
+check meets it: coin rises every year; poor short 5.4%, 7.5% and 6.9%.
+
+**Profile `trade-1`** (opt-in: `rules.economy = "trade-1"`; without it
+nothing changes). Code in `runtime/economy.py`, numbers in `data/economy.json`.
+- **Thrifty buying (on):** a household short of food buys the most energy for its
+  money first (oats, rye, barley before fish, cheese and salt pork). At market, the
+  week of variety it wants is still bought by missing food group first.
+- **Heirless coin to the treasury (on):** the treasury spends it on wages and repairs.
+- **The trader buys grain beyond 60 days of a household's own food (option, off).**
+- **The trader buys worked and animal goods (option, off):** wool, yarn, cloth,
+  hides, leather, tallow and planks above what a household keeps for its crafts,
+  at 80% of value, with a capped demand each visit.
+
+**Numbers Claude set, for review:** everything in `data/economy.json`: the keep
+amounts and per-visit demand for each good, 60 days and the grain demand, and the
+trader paying 80% for the new goods as for timber.
+
+**Decision record fix.** Every recorded decision now carries an explicit kind
+(such as `foraged`, `council_decided`, `caught_stealing`), so reports no longer
+count decisions under words like "the", "was" and "household". Records saved
+before this fall back to their first word.
+
+**Results** (80 households, seed 7, `labour-1`; one settlement on its own, not a
+region; every run conserves every stock). Totals are farthings.
+
+| Run | Total coin: start → year 1 → 2 → 3 | Trader net to village, year 3 | Poor: days short, years 1/2/3 | Comfortable coin, start → year 3 | Deaths in 3 years |
+| --- | --- | --- | --- | --- | --- |
+| Without `trade-1` | 49,580 → 72,057 → 67,126 → 60,200 | −6,926 | 9.4 / 22.9 / 24.8% | 29,352 → 7,674 | 19 |
+| `trade-1` | 49,580 → 94,425 → 132,781 → 173,359 | +40,578 | 5.4 / 7.5 / 6.9% | 29,352 → 14,800 | 19 |
+| `trade-1` + grain option | → 95,992 → 133,467 → 174,358 | +40,891 | 5.7 / 9.1 / 6.8% | → 16,531 | 19 |
+| `plots-1` only (other branch) | → 88,373 → 123,427 → 159,325 | +35,898 | 1.8 / 3.8 / 4.9% | → 19,197 | 19 |
+| `plots-1` + `trade-1` | → 97,403 → 144,647 → 192,403 | +47,756 | 0.9 / 1.2 / 1.6% | → 8,038 | 19 |
+
+- Bad debts over 3 years fall from 24 to 13 (to 6 with plots as well).
+- **Money now grows instead of draining**, by about a third a year by year 3.
+  Prices are fixed, so this does no harm yet, but nothing takes coin out of the
+  village except the trader (no rents, dues or taxes: C4.3, C4.4).
+- **Comfortable households still lose coin** under every variant. Over 3 years
+  with `trade-1` they pay out about 18,000 in day wages, 6,000 to servants and
+  9,500 for the miller's wheat, and take in about 18,000 at market and 9,000 from
+  the trader. The village miller buys grain and makes about 7 tonnes of flour a
+  year, but almost nobody buys flour. Keeping a cash reserve before hiring (tried
+  at 30 and 90 days of wages) barely helps comfortable households and makes poor
+  households short more often (12.6–13.2% in year 2), so it is not proposed.
+- **Famine** (`--harvest 40 --no-trader`, `cook-split-1`, 1 year): 244 deaths
+  without the profile, 265 with it. With thrifty buying the first buyers at market
+  (the poorest) take the cheap grain, and the modest households who buy later die
+  more often (88 → 113). With `plots-1` as well: 7 deaths either way. Bad years are
+  priority 2 (an almshouse, and options for how deadly a 40% harvest should be).
+- A 3-year run of 80 households takes about 45 seconds; `trade-1` adds nothing
+  measurable.
