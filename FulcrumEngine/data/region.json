@@ -166,7 +166,9 @@
     "soil_noise_octave": 3,
     "high_ground_from_permille": 700,
     "steep_from_m_per_km": 40,
-    "kind_mix_variation_permille": 300
+    "kind_mix_variation_permille": 300,
+    "lapse_dc_per_100m": 6,
+    "lapse_note": "Air cools about 0.6 C for every 100 m of height; each cell's mean temperature is the region's weather minus this from the region's lowest ground. Shown per site; growth effects come with crops (R3)."
   },
   "deposits": {
     "stone": {
@@ -668,5 +670,145 @@
         ]
       ]
     }
+  },
+  "mixed_kind": {
+    "label": "mixed country: lowland vale, upland and woods in zones across the region",
+    "note": "For large regions such as a duchy (generate(..., kind='mixed')). Two broad zone maps, drawn after the land's height and soil, say how upland and how wooded each part is; each cell's mix of land and its height range blend the three kinds by those zones. Never drawn at random: a caller asks for it. A large region also gets broad valleys and ridges (broad_height), and its water leaves only by the lowest outlet_permille of the border; hollows fill until they spill, and a cell filled lake_min_depth_m or more holds a lake.",
+    "zone_noise_octaves": [
+      [
+        48,
+        700
+      ],
+      [
+        24,
+        300
+      ]
+    ],
+    "upland_share_permille": 300,
+    "wooded_share_permille": 350,
+    "inflow_catchment_km2": [
+      1500,
+      6000
+    ],
+    "salt_spring_permille": 600,
+    "broad_height_octaves": [
+      [
+        60,
+        600
+      ],
+      [
+        30,
+        300
+      ],
+      [
+        15,
+        100
+      ]
+    ],
+    "broad_height_permille": 600,
+    "outlet_permille": 250,
+    "lake_min_depth_m": 20
+  },
+  "flora": {
+    "note": "What grows on each kind of land at a site: Claude's placeholder communities for a temperate lowland and upland climate, until research replaces them. Chosen by the first rule whose conditions the site meets. Conditions: wet (a stream, river or mere in the cell), high_m (at or above this height), low_m (below this height), soil_min, soil_max.",
+    "communities": {
+      "woodland": [
+        {
+          "id": "alder_willow_carr",
+          "label": "alder and willow carr, with sedges and marsh marigold",
+          "wet": true,
+          "low_m": 150
+        },
+        {
+          "id": "birch_pine",
+          "label": "birch and Scots pine with rowan and juniper",
+          "high_m": 350
+        },
+        {
+          "id": "sessile_oak_birch",
+          "label": "sessile oak and birch on thin acid soil, with bilberry and bracken",
+          "soil_max": 400
+        },
+        {
+          "id": "oak_ash_hazel",
+          "label": "oak and ash over hazel coppice, with bluebells and wild garlic",
+          "soil_min": 600
+        },
+        {
+          "id": "mixed_oak",
+          "label": "oak, ash, elm and lime, with hazel, holly and hawthorn"
+        }
+      ],
+      "heath_moor": [
+        {
+          "id": "heather_moor",
+          "label": "heather moor with bilberry, cotton-grass and bog moss",
+          "high_m": 300
+        },
+        {
+          "id": "lowland_heath",
+          "label": "heather and gorse heath with bracken and birch scrub"
+        }
+      ],
+      "marsh": [
+        {
+          "id": "reed_fen",
+          "label": "reedbed and sedge fen with willow scrub and meadowsweet"
+        }
+      ],
+      "pasture": [
+        {
+          "id": "rush_pasture",
+          "label": "wet rushy grassland with lady's smock",
+          "wet": true
+        },
+        {
+          "id": "upland_grass",
+          "label": "bent and fescue hill grass with thyme and tormentil",
+          "high_m": 300
+        },
+        {
+          "id": "rough_grass",
+          "label": "rough grass with thistles, knapweed and bracken"
+        }
+      ],
+      "arable": [
+        {
+          "id": "open_meadow",
+          "label": "open meadow grasses and herbs on deep soil: buttercup, clover, oxeye daisy"
+        }
+      ],
+      "water": [
+        {
+          "id": "river_margin",
+          "label": "water-crowfoot in the stream, reeds and yellow flag at the margins"
+        }
+      ],
+      "rock": [
+        {
+          "id": "crag",
+          "label": "lichen, ferns and thin grass on crag and scree"
+        }
+      ]
+    }
+  },
+  "trails": {
+    "note": "Paths worn by wild animals: from their feeding grounds (the best grazing in each block) to the nearest water, between neighbouring feeding grounds, and the red deer's seasonal moves between summer high ground and winter woods. Each follows the least effort over the land.",
+    "hub_block_km": 5,
+    "cost_base": 10,
+    "cost_per_m_per_km_of_slope_x10": 3,
+    "cover_cost": {
+      "rock": 40,
+      "marsh": 12,
+      "water": 25,
+      "woodland": 4,
+      "heath_moor": 2,
+      "pasture": 0,
+      "arable": 0
+    },
+    "seasonal_from_permille_of_height": 750,
+    "seasonal_routes_max": 12,
+    "trail_from_uses": 1,
+    "link_search_pad_cells": 2
   }
 }

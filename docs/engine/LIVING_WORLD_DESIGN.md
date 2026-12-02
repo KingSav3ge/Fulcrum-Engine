@@ -1421,3 +1421,88 @@ minimum and water within one cell; the spacing options; and the level options.
 **What R2 does not do:** it doesn't simulate anyone; the figures assume bare need,
 no hunger, no trade and no lords' share. Settlements are placed into regions at R3.
 
+
+### The first duchy (`region-1`, asked for by the user, 2 December 2026)
+
+**The request (user, 2 December 2026):** "let's make our first actual Duchy to use.
+Topography, Climate, biome, and Populate Flora, Fauna, and resources, natural paths
+made by animals, streams/rivers. A real area of land. Then 12 Hamlets, 5 small
+villages, 3 large villages, 2 towns, and a site set centrally intended for the
+founding of a city (that doesn't exist yet)." "A real area of land" is read as a
+concrete, fixed map at true scale (120 by 120 km in 1 km² cells), the same every
+time it is built. It is not a copy of a real place; that could be offered later.
+
+**What was built.**
+- **Mixed country** (`generate(..., kind='mixed')`, `region.json` `mixed_kind`). A
+  duchy is not one kind of land. Two broad zone maps say how upland and how wooded
+  each part is, and each cell blends the vale, upland and forest kinds by them.
+  Broad valleys and ridges are added to the height. Single-kind regions are
+  unchanged (checked against the previous commit).
+- **Rivers and meres.** Water leaves the duchy only by the lowest quarter of its
+  border. Hollows fill until they spill (no water is trapped), streams join into
+  rivers, and a hollow 20 m deep or more holds a mere. Each river cell records where
+  it flows to. Rivers can enter from beyond the border (1,500 to 6,000 km² of
+  catchment).
+- **Climate.** Temperature falls 0.6 °C for every 100 m of height
+  (`lapse_dc_per_100m`); weather is as in R1.
+- **Plants** (`region.json` `flora`). Each kind of land carries a named plant
+  community chosen by wetness, height and soil (for example oak and ash wood on good
+  low soil, birch and pine on poor high ground, alder carr by water). For now this
+  is description: plants don't yet change yields (that comes with R3).
+- **Animals and resources** as in R1: red and roe deer, boar, hare, wildfowl, wolves
+  and foxes; stone, clay, iron, peat, a salt spring, timber, fallen wood, wild food
+  and fish.
+- **Animal trails** (`runtime/region_trails.py`, `region.json` `trails`). Paths by
+  least effort over the land (slope, and crag, marsh and water are hard going): from
+  the best grazing in each 5 km block to the nearest water, between neighbouring
+  grazing grounds, and up to 12 red-deer routes from summer high ground down to
+  winter woods. Roads can follow them later (R4).
+- **The duchy plan** (`data/duchies/first-duchy.json`) and `runtime/duchy.py`:
+  `build()` makes the duchy and places its settlements; `cast()` makes the people of
+  any one settlement with the settlement generator, from its own seed, when it is
+  played. `tools/make_duchy.py` draws the map and writes a summary.
+
+**How settlements are placed.** First the city site: the cell within 20 km of the
+middle, on a river at least 10 m wide, with the most land within reach; land for
+2,500 people is kept around it. Then towns, large villages, small villages and
+hamlets, each on the best-fed watered cell that obeys the founding rule (4 km apart
+and outside every other settlement's land), is 6 km or more from the border, leaves
+towns 35 km from each other and the city site, and has enough unclaimed land within
+3 km to feed its people.
+
+**The first duchy as built (seed `first-duchy`).** 14,400 km², 55 to 537 m high.
+Land: 24% fit for the plough, 18% rough grazing, 37% woodland, 13% heath and moor,
+5% marsh and fen, 2% rock. Widest river 60 m; 91 mere cells; a salt spring; about
+5,000 km² crossed by trails. Wildlife at day 0: about 53,000 red deer, 85,000 roe
+deer, 26,000 boar, 410 wolves. Its land as found could feed about 565,000 people.
+
+| Settlement | Level | People | Households | km from city site |
+|---|---|---|---|---|
+| (city site) | kept for a city | land for 2,500 | none yet | 0 |
+| Wolding | town | 1,021 | 269 | 61 |
+| Norhurst | town | 1,574 | 415 | 64 |
+| Henmere | large village | 429 | 113 | 30 |
+| Thornden | large village | 244 | 64 | 32 |
+| Saltmere | large village | 222 | 58 | 50 |
+| Wilstead, Chalworth, Gatfield, Cromstow, Astmere | small villages | 168, 155, 122, 93, 61 | 44, 40, 32, 24, 16 | 9 to 59 |
+| Haling, Gatmere, Gatcombe, Penfield, Shelwell, Henthorpe, Stanhurst, Walbury, Crommere, Sheldon, Whitfield, Shelton | hamlets | 21 to 49 | 5 to 12 | 9 to 63 |
+
+About 6,000 people in all. Most settlements stand in the north and middle, where the
+best-watered farmland is; the south-west and east are mostly wood, heath and moor
+with few people. The save is about 6.9 MB with trails.
+
+**Numbers set by Claude, for the user to review:** the zone maps (sizes 48 and
+24 km, 30% upland, 35% wooded); the broad height (60, 30 and 15 km waves, 600, 300
+and 100 m); water leaving by the lowest 25% of the border; 20 m for a mere; rivers
+entering with 1,500 to 6,000 km² behind them; a 60% chance of a salt spring; 0.6 °C
+cooler per 100 m; the plant communities and their limits; trail costs (base 10,
+slope 0.3 per m a km, rock 40, water 25, marsh 12, woodland 4, heath 2) and 5 km
+grazing blocks, 12 deer routes from the top quarter of the heights; the people
+ranges (town 800 to 2,000, large village 220 to 500, small village 60 to 200, hamlet
+20 to 50); the city site rule (within 20 km of the middle, a river 10 m or wider,
+land for 2,500 kept); 35 km between towns; 6 km from the border; and every name,
+including "the First Duchy", all placeholders for the user to replace.
+
+**What this does not do yet:** nobody lives day to day in these settlements until
+R3; there are no roads, markets or trade between them (R4); the city can't grow from
+its own land and needs trade (R4).

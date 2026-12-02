@@ -113,12 +113,20 @@ def generate(seed, size, *, profile='region-1', kind=None):
     n = isqrt(km2 * 1_000_000 // cell_m2)
     rng = random.Random(f'fulcrum-region:{seed}:{size}')
     kind = kind or _pick(rng, [(k, v['weight']) for k, v in sorted(d['kinds'].items())])
-    kd = d['kinds'][kind]
+    mixed = kind == 'mixed'
+    kd = d['mixed_kind'] if mixed else d['kinds'][kind]
     t = d['terrain']
-    lo_m, hi_m = kd['elevation_m']
     height = _noise(rng, n, t['noise_octaves'])
     soil = _noise(rng, n, [[t['soil_noise_octave'], 1]])
-    elev = [[lo_m + int(height[y][x] * (hi_m - lo_m)) for x in range(n)] for y in range(n)]
+    if mixed:
+        zones = _zones(rng, n, kd)
+        broad = _noise(rng, n, kd['broad_height_octaves'])  # big valleys and ridges across a large region
+        b = kd['broad_height_permille'] / 1000
+        elev = [[_blend_elevation(d, zones[y][x], (1 - b) * height[y][x] + b * broad[y][x]) for x in range(n)]
+                for y in range(n)]
+    else:
+        lo_m, hi_m = kd['elevation_m']
+        elev = [[lo_m + int(height[y][x] * (hi_m - lo_m)) for x in range(n)] for y in range(n)]
     cells = [(x, y) for y in range(n) for x in range(n)]
 
     def neighbours(x, y):
@@ -139,11 +147,18 @@ def generate(seed, size, *, profile='region-1', kind=None):
     edge = sorted((c for c in cells if c[0] in (0, n - 1) or c[1] in (0, n - 1)),
                   key=lambda c: (-elev[c[1]][c[0]], c))
     entry = edge[rng.randrange(max(1, len(edge) // 2))]
-    for c in sorted(cells, key=lambda c: (-elev[c[1]][c[0]], c)):
-        if c == entry:
-            acc[c] += inflow_km2 * 1_000_000
-        if c in down:
-            acc[down[c]] += acc[c]
+    if mixed:
+        down, sink, order = _flood(elev, n, edge, neighbours, kd, soil)
+        acc[entry] += inflow_km2 * 1_000_000
+        for c in reversed(order):
+            if c in down:
+                acc[down[c]] += acc[c]
+    else:
+        for c in sorted(cells, key=lambda c: (-elev[c[1]][c[0]], c)):
+            if c == entry:
+                acc[c] += inflow_km2 * 1_000_000
+            if c in down:
+                acc[down[c]] += acc[c]
     span = max(1, max(max(r) for r in elev) - min(min(r) for r in elev))
     low_m = min(min(r) for r in elev)
 
@@ -177,6 +192,9 @@ def generate(seed, size, *, profile='region-1', kind=None):
             'rock': st * st * (0.3 + h) + 0.002,
         }
         rows.append((c, km_up, river_m, water, h, wt, suit))
+    if mixed:
+        return _finish(d, prof, rng, seed, size, kind, kd, n, cell_m2, inflow_km2, rows, elev, soil, sink, down,
+                       _mixed_cover(d, prof, rows, zones, rng), profile)
     # fit the region's overall mix to its kind: scale each cover until the land totals match the kind's shares
     # each region varies around its kind's mix (drawn once, before the land is shared out)
     jit = d['terrain']['kind_mix_variation_permille']
@@ -192,16 +210,23 @@ def generate(seed, size, *, profile='region-1', kind=None):
                 have[k] += sc[k] / tot
         for k in target:
             factor[k] *= target[k] * len(rows) / have[k] if have[k] else 1.0
+    return _finish(d, prof, rng, seed, size, kind, kd, n, cell_m2, inflow_km2, rows, elev, soil, sink, down,
+                   [{k: row[6][k] * factor[k] for k in target} for row in rows], profile)
+
+
+def _finish(d, prof, rng, seed, size, kind, kd, n, cell_m2, inflow_km2, rows, elev, soil, sink, down, all_scores,
+            profile):
+    t = d['terrain']
     out = []
-    for c, km_up, river_m, water, h, wt, suit in rows:
+    for (c, km_up, river_m, water, h, wt, suit), scores in zip(rows, all_scores):
         x, y = c
-        scores = {k: suit[k] * factor[k] for k in target}
         cover = _allocate(cell_m2 - water, scores)
         if water:
             cover['water'] = water
         cell = {'x': x, 'y': y, 'elevation_m': elev[y][x], 'soil': int(soil[y][x] * 1000), 'cover': cover}
         if river_m:
             cell['river_m'] = river_m
+            cell['flows_to'] = list(down[c]) if c in down else None  # None: it leaves the region or ends in a mere
         if c in sink:
             cell['mere'] = True
         cell['deposits'] = _deposits(rng, d, cell, high=h * 1000 >= t['high_ground_from_permille'],
@@ -216,6 +241,9 @@ def generate(seed, size, *, profile='region-1', kind=None):
             cell['deadwood_g'] = wood * dw['fall_g_per_m2_of_woodland_per_year'] * 1000 // dw['rot_permille_per_year']
         if cover.get('water'):
             cell['fish_g'] = cover['water'] * ren['fish']['max_g_per_m2_of_water'] * rng.randint(*ren['fish']['start_permille_of_max']) // 1000
+        flora = _flora(d, cell)
+        if flora:
+            cell['flora'] = flora
         out.append(cell)
 
     region = {'schema_version': SCHEMA, 'profile': profile, 'id': f'region:{seed}:{size}', 'seed': str(seed),
@@ -249,6 +277,118 @@ def _settle(region, years):
     region['day'] = 0
     region['history'], region['records'] = [], []
     region['weather']['today'] = None
+
+
+def _flood(elev, n, edge, neighbours, kd, wobble):
+    """Water in a large region: it leaves only by the lowest stretches of the border, hollows fill until
+    they spill (lakes where the fill is deep), and every cell drains along the way the water actually goes."""
+    import heapq
+    outlets = sorted(edge, key=lambda c: (elev[c[1]][c[0]], c))[:max(1, len(edge) * kd['outlet_permille'] // 1000)]
+    filled = {c: elev[c[1]][c[0]] for c in outlets}
+
+    def bend(c):  # on level ground, water winds by the lie of the soil rather than in straight lines
+        return int(wobble[c[1]][c[0]] * 1000)
+    heap = [(filled[c], bend(c), k, c) for k, c in enumerate(outlets)]
+    heapq.heapify(heap)
+    down, order, count = {}, [], len(heap)
+    seen = set(outlets)
+    while heap:
+        f, _, _, c = heapq.heappop(heap)
+        order.append(c)
+        for nb in sorted(neighbours(*c)):
+            if nb in seen:
+                continue
+            seen.add(nb)
+            filled[nb] = max(elev[nb[1]][nb[0]], f)
+            down[nb] = c
+            count += 1
+            heapq.heappush(heap, (filled[nb], bend(nb), count, nb))
+    sink = {c for c in filled if filled[c] - elev[c[1]][c[0]] >= kd['lake_min_depth_m']}
+    return down, sink, order
+
+
+def _zones(rng, n, kd):
+    """How upland and how wooded each part of a mixed region is (two broad maps, 0..1)."""
+    up = _noise(rng, n, kd['zone_noise_octaves'])
+    wood = _noise(rng, n, kd['zone_noise_octaves'])
+
+    def squash(grid, share):  # keep about `share` of the land in the zone
+        flat = sorted(v for row in grid for v in row)
+        cut = flat[max(0, len(flat) - 1 - len(flat) * share // 1000)]
+        return [[max(0.0, min(1.0, 0.5 + (v - cut) * 4)) for v in row] for row in grid]
+    up, wood = squash(up, kd['upland_share_permille']), squash(wood, kd['wooded_share_permille'])
+    return [[(up[y][x], wood[y][x]) for x in range(n)] for y in range(n)]
+
+
+def _zone_weights(zone):
+    u, f = zone
+    return {'upland': u, 'forest': (1 - u) * f, 'vale': (1 - u) * (1 - f)}
+
+
+def _blend_elevation(d, zone, h):
+    lo = hi = 0.0
+    for k, w in _zone_weights(zone).items():
+        lo += w * d['kinds'][k]['elevation_m'][0]
+        hi += w * d['kinds'][k]['elevation_m'][1]
+    return int(lo + h * (hi - lo))
+
+
+def _mixed_cover(d, prof, rows, zones, rng):
+    """Each cell's cover scores in a mixed region: terrain suitability times its blend of the kinds' mixes."""
+    jit = d['terrain']['kind_mix_variation_permille']
+    mixes = {}
+    for k in sorted(d['kinds']):
+        m = {c: v * (1000 + rng.randint(-jit, jit)) for c, v in sorted(d['kinds'][k]['cover_weight'].items())}
+        total = sum(m.values())
+        mixes[k] = {c: v / total for c, v in m.items()}
+    covers = sorted({c for m in mixes.values() for c in m})
+    local = []
+    for (c, *_rest) in rows:
+        x, y = c
+        w = _zone_weights(zones[y][x])
+        local.append({cv: sum(w[k] * mixes[k].get(cv, 0.0) for k in w) for cv in covers})
+    factor = {cv: 1.0 for cv in covers}
+    for _ in range(prof['cover_fit_rounds']):
+        have = {cv: 0.0 for cv in covers}
+        want = {cv: 0.0 for cv in covers}
+        for row, loc in zip(rows, local):
+            sc = {cv: row[6][cv] * factor[cv] * loc[cv] for cv in covers}
+            tot = sum(sc.values()) or 1.0
+            for cv in covers:
+                have[cv] += sc[cv] / tot
+                want[cv] += loc[cv]
+        for cv in covers:
+            factor[cv] *= want[cv] / have[cv] if have[cv] else 1.0
+    return [{cv: row[6][cv] * factor[cv] * loc[cv] for cv in covers} for row, loc in zip(rows, local)]
+
+
+def _flora(d, cell):
+    """The plant community on each kind of land in a cell, by the first rule it meets."""
+    wet = bool(cell.get('river_m') or cell.get('mere'))
+    out = {}
+    for cover in cell['cover']:
+        for rule in d['flora']['communities'].get(cover, []):
+            if 'wet' in rule and rule['wet'] != wet:
+                continue
+            if 'high_m' in rule and cell['elevation_m'] < rule['high_m']:
+                continue
+            if 'low_m' in rule and cell['elevation_m'] >= rule['low_m']:
+                continue
+            if 'soil_min' in rule and cell['soil'] < rule['soil_min']:
+                continue
+            if 'soil_max' in rule and cell['soil'] > rule['soil_max']:
+                continue
+            out[cover] = rule['id']
+            break
+    return out
+
+
+def flora_label(community_id):
+    for rules in data()['flora']['communities'].values():
+        for rule in rules:
+            if rule['id'] == community_id:
+                return rule['label']
+    raise KeyError(community_id)
 
 
 def _deposits(rng, d, cell, *, high, low_wet, rel_h):
