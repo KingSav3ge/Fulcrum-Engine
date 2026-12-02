@@ -1086,3 +1086,104 @@ region; every run conserves every stock). Totals are farthings.
   priority 2 (an almshouse, and options for how deadly a 40% harvest should be).
 - A 3-year run of 80 households takes about 45 seconds; `trade-1` adds nothing
   measurable.
+
+### Pies and cakes: feast days and baking to order (`feast-1`, PROPOSED, 2 December 2026)
+
+`runtime/feasts.py` and `data/feasts.json`. **Not adopted: awaiting the user's choice.**
+Worlds and saves without the profile keep **`none-1`** and behave exactly as
+before (a 1-year run with no profiles, and one with `cook-split-1`, `labour-1` and
+`trade-1`, give results identical to main). Opt in with
+`"rules": {"feasts": "feast-1"}` (needs a cooking profile), or
+`tools/stress_people.py --feasts feast-1`.
+
+**Why no pies or cakes were ever baked** (cooked meals, above):
+- Generated villages make no butter, honey or apples, and the trader brought none.
+- The baker had no coin to buy ingredients, and nothing told it anyone wanted a pie.
+- When it did try, it bought four batches of meat that spoiled while butter was missing.
+- There were no feast days, so only comfortable and wealthy households wanted pies.
+
+**What `feast-1` does:**
+- **Orders.** Comfortable and wealthy households order 250 g of pie or cake per person each
+  week while the trader is in the village. They no longer buy from whoever has one spare.
+- **Feast days.** For each of 8 feasts, every household that can spare the coin orders
+  250 g per person at the trader's last visit before it (or at 09:00 two days before when
+  no trader comes): Easter, Whitsun, Midsummer, Lammas, Michaelmas, All Saints,
+  Christmas and Twelfth Night. With no calendar yet (C1.7), day 0 of a world is taken as
+  Lady Day (25 March) and Easter and Whitsun are fixed dates.
+- **A household orders only if** it still has coin for 30 days of barley after paying.
+  Poor and modest households prefer meat pie, then apple pie, then honey cake.
+  Comfortable households prefer meat pie, then honey cake; wealthy prefer honey cake.
+- **The baker takes an order only when it can fill it:**
+  - every ingredient is in the bakehouse or can be bought there and then, from the
+    trader's cart or from households with some to spare;
+  - perishable ingredients are bought with enough over to cover what spoils before the
+    order is due;
+  - it has the oven time: orders booked within 60% of its working hours before they are
+    due, at one full batch an hour.
+- **Payment and holding.** The household pays the published price when it orders. The
+  baker buys the ingredients at once and holds them for the order. They are kept out of
+  its household's meals, out of the market, out of sales to neighbours and away from
+  bread.
+- **Baking.** Ordered pies are baked before bread, the soonest due first, in batches no
+  bigger than the orders need. Feast pies are baked from two days before the feast. Each
+  batch is delivered as it comes out of the oven.
+- **Refunds.** Whatever is not baked in time (36 hours for a weekly order, the end of the
+  feast day for a feast) is paid back from the baker's coin. If the baker is short of
+  coin, it hands over the ingredients it bought for the unbaked part. Anything still
+  owed is counted as `unrefunded_coins`, not hidden.
+- **The trader brings more.** Per unit of the trader's scale (one per 11 people), each
+  visit: 400 g butter, 200 g honey and 200 g eggs, and 1 kg apples from early September to
+  early December. The baker keeps 2.4 kg butter and 1.2 kg honey in store.
+- **Salt-pork pies.** A meat pie can be made from the trader's salt pork when there is
+  no fresh meat. Four pies of 2.25 kg, each 1 kg flour, 300 g butter, 750 g salt pork and
+  200 g onions.
+- **Reports.** Every order, delivery and refund is recorded with its reason. A household
+  that wanted a pie but could not order one is counted by reason ("no ingredients:
+  butter, honey", "the baker is fully booked", "cannot spare the coin").
+
+**Not built** (by instruction): dairying, orchards, beekeeping and household plots. Butter,
+honey, eggs and apples come only from the trader under this profile.
+
+**Numbers set by Claude, for the user to review:** everything in `data/feasts.json`. That
+covers the 8 feast days and their dates, Lady Day as day 0, 250 g per person, the 30-day
+coin rule, who orders weekly, the preferences, the 60% booking limit, the refund times,
+the trader's butter, honey, eggs and apples, the baker's stores and the salt-pork pie.
+
+**Results** (seed 7, `cook-split-1`, `labour-1`, `trade-1`; every run conserves every
+stock):
+
+| Run | Baked (meat pie / apple pie / honey cake) | Ordered → delivered | Deaths | Poor days short | Total coin change |
+| --- | --- | --- | --- | --- | --- |
+| Village, 124 households, 1 year, without `feast-1` | 0 / 0 / 0 | – | 13 | 1.7% | +64.3% |
+| Village, 1 year, `feast-1` | 633 / 73 / 557 kg | 1,395 → 1,262 kg (90%) | 13 | 1.5% | +61.5% |
+| Village, 3 years, `feast-1` | 1,861 / 132 / 1,819 kg | 4,138 → 3,811 kg (92%) | 39 (39 without) | 1.5 / 2.6 / 2.9% | +61.5 / +33.2 / +26.3% |
+| Town, 334 households, 1 year, `feast-1` | 1,102 / 18 / 213 kg | 2,064 → 1,332 kg (65%) | 40 (40 without) | 2.7% (2.8% without) | +79.4% (+81.3% without) |
+| Famine (`--harvest 40 --no-trader`), 1 year, `feast-1` | none | no orders | 375 (353 without) | – | – |
+
+- **The steady-state target still holds** with `feast-1`: coin never falls in any
+  year, and no class is short on more than 4% of days in any of 3 years.
+- **Comfortable households spend their coin on pies.** They hold 16,889 farthings at the
+  end of year 1 against 21,512 without, and in year 3 are short on 4.0% of days against
+  2.0% without.
+- **Why households could not order** (village, 1 year), most common first:
+  - the baker could not afford the ingredients at the published price (412). Small
+    orders cost more in rounded-up ingredient purchases than the pie sells for: a
+    250 g pie sells for 1 farthing.
+  - not enough coin to spare (194);
+  - the baker was fully booked (165).
+- **Refunds** (village, 1 year): 154 orders were not fully baked in time. 16 farthings
+  were paid back in coin and 372 in ingredients; 73 were not paid back at all (spoiled
+  ingredients, and the gap between the pie's price and its ingredients' cost). In the
+  town, 784 farthings were not paid back: one baker for 1,300 people is often fully
+  booked, and honey cakes there mostly could not be baked in time.
+- **Famine:** with no trader there is no butter, honey or salt pork, so nobody can order
+  and nothing is baked. The reasons are recorded. Deaths are 375 against 353 without the
+  profile on seed 7. On seeds 8, 9 and 10 they are 370 vs 364, 353 vs 375 and 266 vs
+  295. The difference is chance (the baker buys differently, which changes later
+  draws), not a pie effect.
+- **Apple pies** are made only in autumn, and only when a household's first choice can't
+  be made: 73 kg in year 1.
+- **Pies spoil quickly** (25% a day after baking; Claude's number from cooked meals): 93 kg
+  of meat pie spoiled in year 1 out of 633 kg. That is batch overshoot and partial
+  batches; delivered pies are eaten first.
+- Saved size grows by about 60 KB a year (1,762 KB against 1,702 KB at one year).

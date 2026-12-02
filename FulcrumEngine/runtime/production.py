@@ -11,6 +11,7 @@ from pathlib import Path
 
 import abilities
 import cooking
+import feasts
 import materials
 
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'production.json'
@@ -101,6 +102,9 @@ def _spare(w, seller, material, buyer):
     have = w['stocks'][seller].get(material, 0)
     if not have or seller not in w['households'] or not P.living(w, seller):
         return 0
+    have -= feasts.reserved(w, seller).get(material, 0)  # feasts profiles: the baker's held ingredients are not for sale
+    if have <= 0:
+        return 0
     mats = materials.data()['materials']
     if 'food' in mats[material]:
         surplus_kcal = P.food_kcal(w, seller) - 30 * P.daily_need(w, seller)
@@ -175,19 +179,21 @@ def craft_hour(w, person):
     p = w['people'][person]
     household = p['household']
     stock = w['stocks'][household]
-    procs = [(k, v) for k, v in data()['processes'].items() if v['job'] == p['job']]
+    procs = feasts.ordered_first(w, household, [(k, v) for k, v in data()['processes'].items() if v['job'] == p['job']])
     built = {b['type'] for b in w['layout'].get('buildings', {}).values()}
     for key, proc in procs:
         if proc['building'] not in built:
             continue
         if proc.get('cooking_only') and not cooking.enabled(w):
             continue  # pies and cakes belong to the cooking rule profiles
+        if proc.get('feasts_only') and not feasts.orders_on(w):
+            continue  # extra recipes belong to the feasts rule profiles
         if any(stock.get(t, 0) < 1 for t in proc['tools']):
             continue
         p['location'] = proc['building']
         if key == 'forge':
             return _forge_hour(w, person, proc)
-        if stock.get(proc['output'], 0) >= proc['target_g']:
+        if stock.get(proc['output'], 0) >= feasts.target_g(w, household, proc):
             continue
         inputs = dict(proc.get('inputs', {}))
         if 'inputs_any' in proc:
@@ -196,10 +202,12 @@ def craft_hour(w, person):
             inputs[choice] = proc['input_g']
         # Abilities-1: a skilled worker gets through more in the hour, using inputs in proportion.
         pct = abilities.output_percent(p, abilities.skill_for('process', key))
+        pct = feasts.fit_percent(w, household, proc, pct)
         inputs = {m: q * pct // 100 for m, q in inputs.items()}
         missing = {m: q - stock.get(m, 0) for m, q in inputs.items() if stock.get(m, 0) < q}
-        for m, q in missing.items():
-            procure(w, household, m, q * 4, why=f'bought {m} for the {p["job"]}\'s work')
+        if feasts.may_buy(w, household, proc, missing):
+            for m, q in missing.items():
+                procure(w, household, m, q * feasts.buy_times(w, proc), why=f'bought {m} for the {p["job"]}\'s work')
         missing = {m: q - stock.get(m, 0) for m, q in inputs.items() if stock.get(m, 0) < q}
         if missing:
             if set(missing) == {'brush'}:
@@ -207,6 +215,8 @@ def craft_hour(w, person):
                 P._produce(w, household, 'brush', grams)  # gathering fallen wood and brush for fuel
                 return True
             continue
+        if not feasts.leaves_reserve(w, household, proc, inputs):
+            continue  # bread waits rather than use flour the baker holds for orders
         for m, q in inputs.items():
             P._consume(w, household, m, q)
         made = proc['output_g'] * pct // 100
@@ -214,6 +224,7 @@ def craft_hour(w, person):
         for m, q in proc.get('byproducts', {}).items():
             P._produce(w, household, m, q * pct // 100)
         w['production'][proc['output']] = w['production'].get(proc['output'], 0) + made
+        feasts.deliver(w, household, proc['output'])
         abilities.practice(w, person, abilities.skill_for('process', key), HOUR)
         return True
     return False

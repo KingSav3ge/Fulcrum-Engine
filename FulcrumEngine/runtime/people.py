@@ -24,6 +24,7 @@ import logs
 import materials
 import production
 import cooking
+import feasts
 
 DATA = Path(__file__).resolve().parents[1] / 'data'
 SCHEMA = 'fulcrum-people-1'
@@ -111,6 +112,7 @@ def build(cast=None):
     for a, b, value in cast['affinity']:
         w['affinity'][a][b] = w['affinity'][b][a] = value
     cooking.build(w)
+    feasts.build(w)
     for stock in w['stocks'].values():
         for material, q in stock.items():
             w['ledger']['opening'][material] = w['ledger']['opening'].get(material, 0) + q
@@ -235,7 +237,7 @@ def _meal(w, household):
         groups = [list(range(len(needs)))]
     hour = (w['seconds'] // HOUR) % 24
     value_percent, cook = cooking.plan(w, household, present, hour)
-    meal = materials.serve_meal_in_order(w['stocks'][household], needs, groups, value_percent=value_percent)
+    meal = materials.serve_meal_in_order(feasts.meal_stock(w, household), needs, groups, value_percent=value_percent)
     for material, grams in meal['consumed'].items():
         _consume(w, household, material, grams)
         groups = w['households'][household].setdefault('groups_today', [])
@@ -469,6 +471,9 @@ def _trader(w):
         _produce(w, 'trader', item, n * scale)
     for seed, grams in spec.get('brings_seed_g', {}).items():
         _produce(w, 'trader', seed, grams * scale)
+    for food, grams in feasts.trader_brings(w).items():
+        _produce(w, 'trader', food, grams * scale)  # feasts profiles only
+    feasts.at_trader(w)
     # Finite demand each visit; trade-1 adds worked and animal goods (and optionally grain).
     keep, wants = economy.trader_terms(w, spec['keep_g'], spec['buys_up_to_g'], scale)
     grain = economy.grain_terms(w, scale)
@@ -677,10 +682,13 @@ def _market(w):
         surplus -= materials.kcal(material, grams)
     for s in sellers:
         surplus = food_kcal(w, s) - 40 * daily_need(w, s)
-        for material in sorted(materials.foods(w['stocks'][s]), key=lambda m: -w['stocks'][s][m]):
+        stock = feasts.meal_stock(w, s)  # feasts profiles: the baker's held ingredients stay in the bakehouse
+        for material in sorted(materials.foods(stock), key=lambda m: -stock[m]):
             if surplus <= 0:
                 break
-            grams = min(w['stocks'][s][material], materials.grams_for_kcal(material, surplus))
+            grams = min(stock[material], materials.grams_for_kcal(material, surplus))
+            if grams <= 0:
+                continue
             _move(w, s, stall, material, grams, 'brought to market')
             offered.setdefault(material, []).append([s, grams])
             surplus -= materials.kcal(material, grams)
@@ -1037,6 +1045,7 @@ def _hour(w):
         _market(w)
     if hour == 11:
         cooking.treats(w)
+    feasts.hour(w, hour)
     if (w['conditions']['trader'] and hour == spec['arrives_hour']
             and (w['seconds'] // DAY) % spec['every_days'] == spec['every_days'] - 1):
         _trader(w)
@@ -1089,3 +1098,4 @@ def validate(w):
             assert person in w['kin'][other]
         assert all(-100 <= v <= 100 for v in w['affinity'][person].values())
     abilities.validate(w)
+    feasts.validate_world(w)
