@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "id": "first-duchy",
+  "status": "Asked for by the user, 2 December 2026: the first duchy to use, with 12 hamlets, 5 small villages, 3 large villages, 2 towns and a site set centrally for a future city. The name, the people in each settlement, the city site rule and the town spacing are Claude's, for review.",
+  "name": "the First Duchy",
+  "name_note": "a placeholder until the user names it",
+  "profile": "region-1",
+  "seed": "first-duchy",
+  "size": "duchy",
+  "kind": "mixed",
+  "settlements": [
+    {
+      "level": "town",
+      "count": 2,
+      "people": [
+        800,
+        2000
+      ]
+    },
+    {
+      "level": "large village",
+      "count": 3,
+      "people": [
+        220,
+        500
+      ]
+    },
+    {
+      "level": "small village",
+      "count": 5,
+      "people": [
+        60,
+        200
+      ]
+    },
+    {
+      "level": "hamlet",
+      "count": 12,
+      "people": [
+        20,
+        50
+      ]
+    }
+  ],
+  "city_site": {
+    "within_km_of_centre": 20,
+    "min_river_m": 10,
+    "reserved_people": 2500,
+    "note": "a site on a river near the middle of the duchy, kept for a city that doesn't exist yet: no settlement may stand inside the land a city of reserved_people would claim"
+  },
+  "town_spacing_km": 35,
+  "town_spacing_note": "towns stand at least this far from each other and from the city site, so they are spread out (Claude's number)",
+  "place_names": {
+    "note": "placeholder English-style place-name parts until research supplies names (G2.1)",
+    "first": [
+      "Ash",
+      "Brad",
+      "Bur",
+      "Chal",
+      "Crom",
+      "Dun",
+      "Elm",
+      "Fen",
+      "Gat",
+      "Hal",
+      "Hen",
+      "Kel",
+      "Lang",
+      "Mar",
+      "Mel",
+      "Nor",
+      "Ock",
+      "Pen",
+      "Red",
+      "Roth",
+      "Salt",
+      "Shel",
+      "Stan",
+      "Thorn",
+      "Wal",
+      "Whit",
+      "Wil",
+      "Wold",
+      "Yar",
+      "Ast"
+    ],
+    "last": [
+      "by",
+      "bury",
+      "combe",
+      "den",
+      "don",
+      "field",
+      "ford",
+      "ham",
+      "hurst",
+      "ing",
+      "leigh",
+      "ley",
+      "mere",
+      "stead",
+      "stow",
+      "thorpe",
+      "ton",
+      "well",
+      "wick",
+      "worth"
+    ]
+  },
+  "edge_margin_km": 6,
+  "edge_margin_note": "settlements stand at least this far inside the duchy's border, so their land lies within it (Claude's number)"
+}

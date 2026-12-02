@@ -97,9 +97,7 @@ def _field_hours(w, household):
     """Seconds of field work due now: harvest of ripe crops, tending due by this point, sowing with seed in hand."""
     import production
     total, harvest = 0, False
-    for f in w['fields'].values():
-        if f['household'] != household:
-            continue
+    for f in (w['fields'][k] for k in _p().fields_of(w, household)):
         if f['state'] == 'ripe':
             total += max(0, f['harvest_needed'] - f['harvest_worked'])
             harvest = True
@@ -290,7 +288,7 @@ def work_hour(w, person, hour):
     if not employer:
         return False
     p = w['people'][person]
-    harvest = any(f['household'] == employer and f['state'] == 'ripe' for f in w['fields'].values())
+    harvest = any(w['fields'][k]['state'] == 'ripe' for k in P.fields_of(w, employer))
     worked = P._farm(w, person, HOUR, household=employer)
     if not worked:
         for key in construction.open_projects(w, owner=employer):
@@ -307,8 +305,9 @@ def work_hour(w, person, hour):
         rate = spec['wages_g_per_day']['harvest' if harvest else 'day']
         span = spec['work_hours'][1] - spec['work_hours'][0]
         key = f'{employer}>{p["household"]}'
-        w['labour']['owed'][key] = w['labour']['owed'].get(key, 0) + rate // span
-        _stat(w, 'labour_hours')
+        hours = min(span, HOUR // 3600)  # a daily-summary block pays for its hours, at most a day's
+        w['labour']['owed'][key] = w['labour']['owed'].get(key, 0) + rate // span * hours
+        _stat(w, 'labour_hours', hours)
     return True
 
 
@@ -328,7 +327,9 @@ def _household_chores(w, person, employer):
         if grams:
             P._move(w, 'area:woods', employer, 'forage', grams, f'{w["people"][person]["name"]} forages for the household they serve')
     else:
-        P._produce(w, employer, spec['output'], materials.gather_yield(kind, HOUR))
+        grams = P.land_take(w, spec['output'], materials.gather_yield(kind, HOUR))
+        if grams:
+            P._produce(w, employer, spec['output'], grams)
         import production
         production.wear(w, employer, spec['tools'], HOUR)
     return True
@@ -337,7 +338,7 @@ def _household_chores(w, person, employer):
 def note_idle(w, person):
     """An hour when a person's own trade had nothing for them (they fell back to foraging or stood idle)."""
     p = w['people'][person]
-    p['idle_hours'] = p.get('idle_hours', 0) + 1
+    p['idle_hours'] = p.get('idle_hours', 0) + HOUR // 3600  # a daily-summary block counts all its hours
 
 
 # ---------------------------------------------------------------- the day

@@ -272,6 +272,10 @@
    "tools": []
   }
  },
+ "daily_summary": {
+  "anchor_hour": 9,
+  "note": "Detail by distance (C1.5, daily summary adopted by the user 2 December 2026; this hour is Claude's number, for review): far from the player, each person's working hours run as one block that starts at this hour when it falls within their job's hours (otherwise at the start of those hours), and the rest of the waking day as a second block. 9 o'clock falls inside nearly every job's hours, fuel gathering (8 to 12) and hired work."
+ },
  "routine": {
   "sleep": [
    22,

@@ -203,13 +203,16 @@ def craft_hour(w, person):
         missing = {m: q - stock.get(m, 0) for m, q in inputs.items() if stock.get(m, 0) < q}
         if missing:
             if set(missing) == {'brush'}:
-                grams = materials.gather_yield('gather_fuel', HOUR)
-                P._produce(w, household, 'brush', grams)  # gathering fallen wood and brush for fuel
+                grams = P.land_take(w, 'brush', materials.gather_yield('gather_fuel', HOUR))
+                if grams:
+                    P._produce(w, household, 'brush', grams)  # gathering fallen wood and brush for fuel
                 return True
             continue
+        made = proc['output_g'] * pct // 100
+        if not inputs and P.land_take(w, proc['output'], made, whole=True) < made:
+            continue  # dug from the land (stone at the quarry): nothing left within reach
         for m, q in inputs.items():
             P._consume(w, household, m, q)
-        made = proc['output_g'] * pct // 100
         P._produce(w, household, proc['output'], made)
         for m, q in proc.get('byproducts', {}).items():
             P._produce(w, household, m, q * pct // 100)
@@ -264,7 +267,7 @@ def wear(w, household, tools, seconds):
             used[tool] = 0
             P._consume(w, household, tool, 1)
             w['tool_demand'][tool] = w['tool_demand'].get(tool, 0) + 1
-            P._record(w, P.living(w, household)[0], f'wore out a {tool}', f'tools-1: {hours} hours of use', kind='wore')
+            P._record(w, (P.living(w, household) or [household])[0], f'wore out a {tool}', f'tools-1: {hours} hours of use', kind='wore')
 
 
 def tool_worn(w, household, tool):
@@ -362,6 +365,8 @@ def _gather_for_into(w, household, into, material, grams):
         if g['output'] == material and not g.get('input') and not g.get('finite_per_area'):
             if all(_tool_at_hand(w, household, tool) for tool in g['tools']):
                 rate = g['play_g_per_hour']
+                if P.land_take(w, material, grams, whole=True) < grams:
+                    return 0
                 P._produce(w, into, material, grams)
                 return -(-grams * HOUR // rate)
     return _make_locally(w, household, into, material, grams)

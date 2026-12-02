@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "status": "R4 (2 December 2026): trade between a region's settlements. The rule (carriers on the roads, carrier-1) was adopted by the user on 2 December 2026; every number is Claude's, for review.",
+  "profiles": {
+    "carrier-1": {
+      "label": "carriers on the roads: each town's carrier goes round the settlements nearest to it by road every week, carrying goods and coin between them; outside goods come in through the towns and are paid for",
+      "hub_levels": ["town", "city"],
+      "visit_every_days": 7,
+      "start_visits_of_goods": 1,
+      "imports": ["salt", "iron", "lead", "dried_fish", "salt_pork", "cheese", "axe", "sickle", "spade", "billhook", "knife",
+                  "cabbage_seed", "onion_sets", "turnip_seed", "wheat", "rye", "oats", "pulses", "barley"],
+      "imports_note": "What the carrier can buy from beyond the region, at its hub, each week: up to one ordinary trader's visit's goods for each settlement it serves (materials.json 'trader', 'brings'), as far as its coin allows above its reserve, at the published price. Coin paid leaves the region.",
+      "exports_note": "Goods the carrier sells beyond the region at its hub, each week: everything that is not food and not on the imports list, and food beyond keep_food_visits of the circuit's ordinary food, at abroad_buys_at_percent of the published price. Coin received enters the region.",
+      "abroad_buys_at_percent": 80,
+      "keep_food_visits": 2,
+      "coin_reserve_visits": 1
+    }
+  }
+}
