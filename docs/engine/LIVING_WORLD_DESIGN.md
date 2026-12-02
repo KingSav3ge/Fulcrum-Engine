@@ -2050,3 +2050,39 @@ watch.** Some hungry households move back and forth: Norhurst to Astmere and bac
 Astmere and Shelton both ways. The destination test (under 10% of households short) does
 not promise that the newcomers will eat. Young adults left far less often than 1 in 20 a
 year would suggest, because few places pass the "has work" test.
+
+### Contests, injuries and free text (proposals, 2 December 2026, NOT adopted)
+
+Preparation for R5. Two opt-in prototypes in new files; current play is unchanged.
+
+- **How deadly contests are (U2):** four profiles, `contest-1-forgiving`,
+  `contest-1-grounded` (Claude recommends), `contest-1-harsh` and
+  `contest-1-intent`, measured over 4,000 fights per situation. Full options and
+  tables: `CONTESTS_AND_INJURIES_OPTIONS.md`. Code: `runtime/contests.py`, data:
+  `data/contests.json`, measurement: `tools/contest_deadliness.py`. Under Grounded, a
+  fist fight ends in a death about 1 time in 500 and a knife against bare hands about
+  1 in 8 untended (1 in 13 with a healer).
+- **Free text, engine side (C6.3):** interpretation format, action grammar, review
+  (ready, one question, confirm, rejected), reactions with timing and distance,
+  resolution through contests, and the what-happened record. Design and rule choices
+  F1 to F4: `FREE_TEXT_ENGINE_DESIGN.md`. Code: `runtime/freetext.py`, data:
+  `data/freetext.json`, profile `freetext-1`.
+- **For review (all Claude's numbers):** everything in `data/contests.json` and
+  `data/freetext.json`, listed with what each does in the two documents above: blow
+  odds (55% base, 1% a point, 5% to 95%), condition penalties, position and reach,
+  injury tables per option, yield and down limits, the day-3 crisis with a warning
+  the day before, healer effects, closed-wound shares, reaction time (0.9 s), running
+  speed (5 m/s average), wind-ups (punch 0.7 s, drawing a weapon 1.5 s), and the trait
+  limits for stepping in (courage 40), striking first (temper 65), fleeing (courage
+  under 30) and hitting back (temper 50).
+- **Adopted (user, 2 December 2026):** U2 is **Grounded** (`contest-1-grounded`),
+  and F1 to F4 are option 1 each: a warning in words before a risky attempt, no
+  odds shown; every action in a turn in order, with a stopped attempt or a downed
+  character ending the turn; the other person responds once after a blow;
+  bystanders step in by their own rules. The figures inside remain Claude's, for
+  review against research (G1.11, G1.20).
+- *Earlier note, now superseded by the adoption above:* **Provisional overnight (2 December 2026):** Grounded
+  is the provisional U2 profile for casts that select `freetext-1` without naming
+  one, and F1 to F4 are built with Claude's recommended option each (warning words,
+  all clauses in order, respond once, bystanders by their own rules); the other
+  options are built too and are one line each in `data/freetext.json`.
