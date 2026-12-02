@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "R4 (2 December 2026, PROVISIONAL): trade between a region's settlements. Built overnight on the user's instruction to keep staging work; the rule waits for the user's choice (card posted), and every number is Claude's, for review.",
+  "status": "R4 (2 December 2026): trade between a region's settlements. The rule (carriers on the roads, carrier-1) was adopted by the user on 2 December 2026; every number is Claude's, for review.",
   "profiles": {
     "carrier-1": {
       "label": "carriers on the roads: each town's carrier goes round the settlements nearest to it by road every week, carrying goods and coin between them; outside goods come in through the towns and are paid for",

@@ -1588,6 +1588,10 @@ run conserves every stock):
   against a 40% harvest all year): 7 deaths against 312 to 374. The famine check
   kills most of the village with or without the region. Plots (`plots-1`) changed
   that to 7 deaths before; they join next.
+- **The bad-year check. ADOPTED by the user, 2 December 2026 (7:11 AM Halifax): "Both: drought mild, 40% a
+  true famine".** The engine is tested against both: the region's own drought year
+  should be survivable with only mild losses, and the old 40% harvest all year is a
+  true famine, where heavy deaths are expected.
 - **In the town, roofs go unrepaired because the reed runs out.** Norhurst's
   community buildings fell to 39% in a year in its region, against 71% on its own.
   The cause: its thatchers cut the year's reed allowance (about 790 t from 1.3 km² of
@@ -1849,8 +1853,8 @@ Claude's, for review; the trade rule waits for the user's choice.
   (`region_roads.leader`). The first duchy has none: its two towns are the same level.
   The city site counts once it has people.
 - **Trade between settlements** (`runtime/region_trade.py`,
-  `data/region_trade.json`, profile `carrier-1`; card posted 2 December 2026).
-  Options: A carriers on the roads (recommended, built); B households walk to the
+  `data/region_trade.json`, profile `carrier-1`). **ADOPTED by the user, 2 December 2026 (7:11 AM Halifax):
+  "Carriers on the roads"**, option A. Options were: A carriers on the roads (recommended, built); B households walk to the
   weekly market of any village or town within a day's walk; C each settlement keeps
   its own abstract trader. Under A each town is a hub, and every other settlement
   belongs to the town nearest by road. Each carrier has a lasting stock of goods and
@@ -1917,7 +1921,10 @@ The rest of the time is now spread thinly over the hourly work, so the next real
 is detail by distance (C1.5): settlements far from the player run day by day instead
 of hour by hour. That needs the user's rule on what is simplified.
 
-### Detail by distance: daily summary (C1.5, 2 December 2026, PROVISIONAL)
+### Detail by distance: daily summary (C1.5, 2 December 2026)
+
+**ADOPTED by the user, 2 December 2026 (7:11 AM Halifax): "Daily summary when far away".** The 10 km and the
+9 o'clock start of the working block stay Claude's numbers, for review.
 
 Built overnight on the card's recommended option, so it can be tried; **the user
 chooses** (options: full detail everywhere, daily summary when far away, weekly
@@ -1966,7 +1973,9 @@ cores: **117 seconds** (against 425 s for the same year in full detail on one co
 before this work), 88 deaths (88 in full detail), the poor short on 4.5% of days
 (4.3% in full detail).
 
-### R5 preparation: the player's grant within the cap (2 December 2026, PROVISIONAL)
+### R5 preparation: the player's grant within the cap (2 December 2026)
+
+**ADOPTED by the user, 2 December 2026 (7:11 AM Halifax): "Any lawful site the player picks".**
 
 The adopted region rules leave room under each region's cap for the player's
 grant. Where the grant may be is the user's choice (card in the thread): any lawful

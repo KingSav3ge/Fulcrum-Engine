@@ -648,7 +648,7 @@
       "claim_note": "A settlement claims a circle of land around its centre: its people times the land it takes to feed and warm one person in this region, times claim_permille_of_need (room for commons, woods and growth). A new settlement must be at least min_spacing_km from every centre and outside every claim, with room for its own. Half again (1500) adopted by the user, 2 December 2026."
     },
     "grant": {
-      "status": "PROVISIONAL (2 December 2026, R5 prep): the card's recommended option, built so it can be tried; the user chooses.",
+      "status": "R5 prep: lawful_choice (any lawful site the player picks) adopted by the user on 2 December 2026.",
       "rule": "lawful_choice",
       "rule_options": {
         "lawful_choice": "the player names a cell; it is granted if it obeys the founding rule and has water at hand; with no cell named, the best free site is offered",

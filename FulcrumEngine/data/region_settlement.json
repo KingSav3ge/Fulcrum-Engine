@@ -14,7 +14,7 @@
     }
   },
   "detail": {
-    "status": "PROVISIONAL (2 December 2026): detail by distance (C1.5). The card's recommended option, built so it can be tried; the user chooses. The 10 km is Claude's number, for review.",
+    "status": "Detail by distance (C1.5): daily summary when far away, adopted by the user on 2 December 2026. The 10 km is Claude's number, for review.",
     "rule": "daily_summary",
     "rule_options": {
       "full": "every settlement runs hour by hour, wherever the player is",
