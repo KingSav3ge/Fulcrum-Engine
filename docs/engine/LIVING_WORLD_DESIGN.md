@@ -1870,7 +1870,14 @@ year; `labour-1`, `cook-split-1`, `trade-1`; every run conserves every stock):
 | With carriers (`carrier-1`) | 88 | 4.3% | 967,160 to 1,501,484 (+55%) | 423 s |
 | Own traders, with `plots-2` | 88 | 1.8% | 982,280 to 1,644,204 (+67%) | 670 s |
 
-- Most deaths are of age; the same 88 in every run.
+| Three years, with `plots-2` and carriers | 282 | 3.0% | 982,280 to 2,890,778 (2.9 times) | 36 min |
+
+- Most deaths are of age; the same 88 in every one-year run.
+- **Over three years the whole duchy meets the steady-state target:** coin never
+  falls, and the poor are short on 3.0% of days (no settlement above 6.7%). But coin
+  nearly triples: the carriers took 2.17 million farthings from beyond the region,
+  for timber above all (Wolding felled 12,200 t and Norhurst 18,800 t in three
+  years), and paid out 0.26 million.
 - **Hamlets are where the poor go short:** Stanhurst 28% of days, Haling 20%,
   Gatcombe 15% without plots; with `plots-2` none is above 6%.
 - **The coin pile-up is the region selling wood abroad.** With carriers the coin
