@@ -75,7 +75,8 @@
     "per_t": 10,
     "percent": 10,
     "floor_percent": 20,
-    "note": "Card 'Choose how to stop coin piling up', recommended option: buyers beyond the border pay 10% less for every whole 10 tonnes of a good a hub has sold them since the year began, never below 20% of their usual 80%."
+    "note": "Card 'Choose how to stop coin piling up', recommended option: buyers beyond the border pay 10% less for every whole 10 tonnes of a good a hub has sold them since the year began, never below 20% of their usual 80%.",
+    "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Price falls as hubs sell more\" (10% less per 10 t a hub sold abroad that year, never below 20%)"
    },
    "import_food_cap": {
     "people_per_visit": 100,
