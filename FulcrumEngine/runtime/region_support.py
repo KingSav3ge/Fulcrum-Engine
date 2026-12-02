@@ -154,73 +154,130 @@ def support(r, scenario='as_found', growth_index=100):
     return out
 
 
-def sites(r, spacing_km, levels, scenario='as_found'):
-    """Where settlements could stand, spaced apart, each drawing on the land nearest it within reach.
+def levels():
+    """The settlement size levels: [(name, most people), ...]."""
+    return spec()['levels']['levels']
 
-    Candidates need water in or beside their cell. They are taken best first (most
-    people the land within half the spacing could feed and warm), skipping any closer than spacing_km to
-    one already taken. Each cell then belongs to the nearest site within reach. A
-    site's level is the highest whose upper bound its people fit under."""
+
+def level_of(people):
+    return next(name for name, top in levels() if people <= top)
+
+
+def _grid(r):
+    n = r['side_cells']
+    side = math.isqrt(r['cell_m2'])
+    return n, side
+
+
+def _ring(r, reach):
+    """Cell offsets within reach metres of a cell's centre, nearest first."""
+    n, side = _grid(r)
+    k = reach // side
+    out = [(dx * dx + dy * dy, dx, dy) for dx in range(-k, k + 1) for dy in range(-k, k + 1)
+           if (dx * dx + dy * dy) * side * side <= reach * reach]
+    return [(dx, dy) for _, dx, dy in sorted(out)]
+
+
+def claim_radius_m(r, people, land_m2_per_person):
+    """The radius of the land a settlement of this many people claims around its centre."""
+    s = spec()['sites']
+    area = people * land_m2_per_person * s['claim_permille_of_need'] // 1000
+    return math.isqrt(area * 1000 // 3142)
+
+
+def _land_per_person(r, supply):
+    """Square metres of this region's land it takes to feed and warm one person, on average."""
+    food = sum(c['food_kcal'] for c in supply)
+    fuel = sum(c['fuel_g'] for c in supply)
+    people = max(1, _people(food, fuel)['people'])
+    return len(r['cells']) * r['cell_m2'] // people
+
+
+def may_found(r, settlements, index, land_m2_per_person, people=None):
+    """The founding rule (user, 2 December 2026): at least min_spacing_km from every settlement's centre,
+    and outside the land each one claims, which grows with its size, so a new settlement must stand
+    further from a larger one. The new settlement's own claim must fit too."""
+    s = spec()['sites']
+    people = s['founded_people'] if people is None else people
+    cell = r['cells'][index]
+    _, side = _grid(r)
+    mine = claim_radius_m(r, people, land_m2_per_person)
+    for other in settlements:
+        o = r['cells'][other['cell']]
+        dist = math.isqrt(((cell['x'] - o['x']) ** 2 + (cell['y'] - o['y']) ** 2) * side * side)
+        theirs = claim_radius_m(r, other['people'], land_m2_per_person)
+        if dist < max(s['min_spacing_km'] * 1000, theirs + mine):
+            return False
+    return True
+
+
+def sites(r, scenario='as_found', grown=False):
+    """Where settlements could be founded under the founding rule, best sites first.
+
+    Candidates need water in or beside their cell, and are judged by the land within
+    half the minimum spacing. With grown=False every settlement is newly founded
+    (founded_people each), which gives the most settlements the rule allows: the cap.
+    With grown=True each settlement grows, before the next is founded, to what the
+    unclaimed land within reach feeds, and claims land in proportion; later
+    settlements must then stand further off."""
     s = spec()['sites']
     covers = land(r, scenario)
     supply = [cell_supply(r, i, c) for i, c in enumerate(covers)]
+    per_person = _land_per_person(r, supply)
     cells = r['cells']
-    reach2 = (s['reach_km'] * 1000) ** 2
-    side = math.isqrt(r['cell_m2'])
-
-    def d2(a, b):
-        return ((a['x'] - b['x']) ** 2 + (a['y'] - b['y']) ** 2) * side * side
-
-    near2 = max(side * side, (spacing_km * 500) ** 2)
+    n, side = _grid(r)
+    at = {(c['x'], c['y']): i for i, c in enumerate(cells)}
     wet = {(c['x'], c['y']) for c in cells if c.get('river_m') or c.get('mere')}
     w = s['needs_water_within_cells']
+    near = _ring(r, max(side, s['min_spacing_km'] * 500))
+    reach = _ring(r, s['reach_km'] * 1000)
     candidates = []
     for i, c in enumerate(cells):
         if not any((c['x'] + dx, c['y'] + dy) in wet for dx in range(-w, w + 1) for dy in range(-w, w + 1)):
             continue
-        # judged on the land close by (within half the spacing), so central cells don't win just for being central
-        food = sum(supply[j]['food_kcal'] for j, o in enumerate(cells) if d2(c, o) <= near2)
-        fuel = sum(supply[j]['fuel_g'] for j, o in enumerate(cells) if d2(c, o) <= near2)
-        candidates.append((_people(food, fuel)['people'], i))
-    chosen = []
-    gap2 = (spacing_km * 1000) ** 2
-    for score, i in sorted(candidates, key=lambda t: (-t[0], t[1])):
-        if all(d2(cells[i], cells[j]) >= gap2 for j in chosen):
-            chosen.append(i)
-    territory = {i: [] for i in chosen}
-    for j, o in enumerate(cells):
-        near = [(d2(cells[i], o), i) for i in chosen if d2(cells[i], o) <= reach2]
-        if near:
-            territory[min(near)[1]].append(j)
+        js = [at[c['x'] + dx, c['y'] + dy] for dx, dy in near if (c['x'] + dx, c['y'] + dy) in at]
+        score = _people(sum(supply[j]['food_kcal'] for j in js), sum(supply[j]['fuel_g'] for j in js))['people']
+        candidates.append((score, i))
+    claimed = set()
     out = []
-    for i in chosen:
-        food = sum(supply[j]['food_kcal'] for j in territory[i])
-        fuel = sum(supply[j]['fuel_g'] for j in territory[i])
-        p = _people(food, fuel)
-        if p['people'] < s['min_people']:
+    for _, i in sorted(candidates, key=lambda t: (-t[0], t[1])):
+        if not may_found(r, out, i, per_person):
             continue
-        level = next(name for name, top in levels if p['people'] <= top)
-        out.append({'cell': i, 'x': cells[i]['x'], 'y': cells[i]['y'], 'people': p['people'], 'limit': p['limit'],
-                    'level': level, 'territory_km2': len(territory[i]) * r['cell_m2'] // 1_000_000})
+        c = cells[i]
+        if grown:
+            js = [at[c['x'] + dx, c['y'] + dy] for dx, dy in reach
+                  if (c['x'] + dx, c['y'] + dy) in at and at[c['x'] + dx, c['y'] + dy] not in claimed]
+            people = _people(sum(supply[j]['food_kcal'] for j in js), sum(supply[j]['fuel_g'] for j in js))['people']
+            if people < s['min_people'] or not may_found(r, out, i, per_person, people):
+                # grow only as far as the neighbours' land allows
+                while people > s['founded_people'] and not may_found(r, out, i, per_person, people):
+                    people = people * 9 // 10
+                if people < s['min_people']:
+                    continue
+            radius = claim_radius_m(r, people, per_person)
+            for dx, dy in _ring(r, max(side // 2, radius)):
+                j = at.get((c['x'] + dx, c['y'] + dy))
+                if j is not None:
+                    claimed.add(j)
+        else:
+            people = s['founded_people']
+        out.append({'cell': i, 'x': c['x'], 'y': c['y'], 'people': people, 'level': level_of(people),
+                    'claim_radius_m': claim_radius_m(r, people, per_person)})
     return out
 
 
-def report(r, spacing_options=None, level_options=None):
-    """The R2 figures for one region: people supported (as found, cleared, bad year) and sites under each option."""
-    s = spec()
-    spacing_options = spacing_options or s['sites']['spacing_options_km']
-    level_options = level_options or s['level_options']
-    out = {'as_found': support(r), 'cleared': support(r, 'cleared'),
-           'drought_year': support(r, growth_index=60), 'sites': {}}
-    for key, km in spacing_options.items():
-        found = sites(r, km, level_options['A']['levels'])
-        out['sites'][key] = {'spacing_km': km, 'count': len(found), 'people': sum(f['people'] for f in found),
-                             'levels': {lk: _count_levels(found, lv['levels']) for lk, lv in level_options.items()}}
+def report(r):
+    """The R2 figures for one region: people supported (as found, cleared, drought) and settlements under the founding rule."""
+    out = {'as_found': support(r), 'cleared': support(r, 'cleared'), 'drought_year': support(r, growth_index=60)}
+    cap = sites(r)
+    grown = sites(r, grown=True)
+    out['cap'] = len(cap)
+    out['grown'] = {'count': len(grown), 'people': sum(g['people'] for g in grown), 'levels': _count_levels(grown)}
     return out
 
 
-def _count_levels(found, levels):
-    counts = {name: 0 for name, _ in levels}
+def _count_levels(found):
+    counts = {name: 0 for name, _ in levels()}
     for f in found:
-        counts[next(name for name, top in levels if f['people'] <= top)] += 1
+        counts[f['level']] += 1
     return counts

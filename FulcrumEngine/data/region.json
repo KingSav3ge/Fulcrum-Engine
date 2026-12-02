@@ -28,6 +28,10 @@
     "shire": {
       "label": "shire (about 40 km by 40 km; a small county)",
       "km2": 1600
+    },
+    "duchy": {
+      "label": "duchy (about 80 km by 80 km; several counties' worth)",
+      "km2": 6400
     }
   },
   "size_options": {
@@ -633,76 +637,36 @@
       "reach_km": 3,
       "min_people": 20,
       "needs_water_within_cells": 1,
-      "spacing_options_km": {
-        "A": 3,
-        "B": 2,
-        "C": 5
-      }
+      "min_spacing_km": 4,
+      "min_spacing_note": "adopted by the user, 2 December 2026: at least 4 km between settlements; a larger settlement gets more land, so new settlements must stand further from its centre",
+      "founded_people": 30,
+      "claim_permille_of_need": 1500,
+      "claim_note": "A settlement claims a circle of land around its centre: its people times the land it takes to feed and warm one person in this region, times claim_permille_of_need (room for commons, woods and growth). A new settlement must be at least min_spacing_km from every centre and outside every claim, with room for its own."
     },
-    "level_options": {
-      "A": {
-        "summary": "four levels: the engine's hamlet, village and town, with towns over 2,000 people becoming cities",
-        "levels": [
-          [
-            "hamlet",
-            80
-          ],
-          [
-            "village",
-            400
-          ],
-          [
-            "town",
-            2000
-          ],
-          [
-            "city",
-            1000000
-          ]
+    "levels": {
+      "adopted": "names adopted by the user, 2 December 2026 (hamlets, small and large villages, towns and cities); the people bounds are Claude's, for review",
+      "levels": [
+        [
+          "hamlet",
+          50
+        ],
+        [
+          "small village",
+          200
+        ],
+        [
+          "large village",
+          500
+        ],
+        [
+          "town",
+          2000
+        ],
+        [
+          "city",
+          1000000
         ]
-      },
-      "B": {
-        "summary": "five finer levels, so the de-facto leader can emerge sooner",
-        "levels": [
-          [
-            "hamlet",
-            50
-          ],
-          [
-            "village",
-            200
-          ],
-          [
-            "large village",
-            500
-          ],
-          [
-            "market town",
-            2000
-          ],
-          [
-            "city",
-            1000000
-          ]
-        ]
-      },
-      "C": {
-        "summary": "the engine's three tiers only",
-        "levels": [
-          [
-            "hamlet",
-            80
-          ],
-          [
-            "village",
-            400
-          ],
-          [
-            "town",
-            1000000
-          ]
-        ]
-      }
+      ]
     }
   }
 }

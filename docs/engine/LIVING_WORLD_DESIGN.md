@@ -1306,7 +1306,9 @@ of year); and the settled test of a quarter to one and a half times capacity.
 over a whole year, not a simulation; it changes no region and no world.
 
 **Region sizes adopted (user, 2 December 2026, U7): dale 25 km², hundred 100 km²,
-march 400 km².** The figures below are for those three, ten seeds each.
+march 400 km²; later the same day, the user added that a region can be as large as
+a duchy.** The shire (1,600 km²) and a duchy (6,400 km², Claude's guess) are
+reported too. The people figures below are for the first three, ten seeds each.
 
 #### How many people the land feeds and warms
 
@@ -1356,39 +1358,57 @@ People the land can carry, at bare need (lowest, median and highest over the see
 
 #### Where settlements can stand, and how many fit
 
-A settlement needs water in or beside its cell (a stream, river or mere). Sites are
-taken best first, judged by the land within half the spacing, and each must keep a
-set distance from the others. Each cell then belongs to the nearest site within
-3 km (about 40 minutes' walk), and a site's land carries the people it can feed and
-warm. A site whose land feeds under 20 people is dropped.
+**Adopted (user, 2 December 2026):**
+- **At its largest, a region can be a duchy,** holding several cities and,
+  spread out among them, towns, small and large villages, and hamlets.
+- **Size levels:** hamlet, small village, large village, town and city. The people
+  bounds are Claude's, for review: hamlet up to 50, small village up to 200, large
+  village up to 500, town up to 2,000, and city above that.
+- **The founding rule:** settlements stand at least 4 km apart. A larger
+  settlement gets more land, so a new settlement must stand further from an older
+  one's centre.
 
-Settlements that fit (lowest, median and highest over ten seeds):
+**How the founding rule works (Claude's numbers, for review).** A settlement claims
+a circle of land around its centre. Its area is the settlement's people, times the
+land it takes to feed and warm one person in that region, times 1.5 (room for
+commons, woods and growth). A new settlement must stand at least 4 km from every
+centre, and its own claim must not overlap any other's. A newly founded settlement
+counts as 30 people, so between small places the 4 km is what decides. Beside a
+town of 3,000 in a vale, a newcomer must stand about 5 to 6 km away.
 
-| Spacing | Dale | Hundred | March | What each site's land can carry |
+A site also needs water in or beside its cell. Sites are taken best first, judged
+by the land within 2 km. A settlement feeds from land within 3 km of its centre,
+about 40 minutes' walk.
+
+Results (lowest, median and highest over six seeds):
+
+| Size | The cap: settlements that can be founded | If each grows to its land first | People in them | Hamlets / small villages / large villages / towns / cities (median) |
 | --- | --- | --- | --- | --- |
-| A: 3 km | 1 to 4 (4) | 8 to 11 (9) | 32 to 36 (34) | mostly 200 to 700 people: large villages and small towns |
-| B: 2 km | 4 to 7 (4) | 18 to 22 (20) | 74 to 82 (79) | mostly 100 to 400: villages |
-| C: 5 km | 1 | 4 to 5 (4) | 12 to 15 (14) | mostly 600 to 2,000: towns |
+| Dale, 25 km² | 1 to 2 (1) | 1 to 2 | 600 to 1,120 | 0 / 0 / 0 / 1 / 0 |
+| Hundred, 100 km² | 4 to 7 (5) | 4 to 6 (5) | 1,400 to 2,600 | 1 / 2 / 1 / 1 / 0 |
+| March, 400 km² | 19 to 22 (21) | 15 to 20 (19) | 4,900 to 10,600 | 3 / 8 / 3 / 6 / 0 |
+| Shire, 1,600 km² | 76 to 82 (77) | 66 to 73 (70) | 19,000 to 39,000 | 9 / 29 / 11 / 19 / 0 (up to 3) |
+| Duchy, 6,400 km² | 296 to 303 (300) | 260 to 271 (268) | 76,000 to 149,000 | 38 / 116 / 44 / 84 / 0 (up to 5) |
 
-These are the most each site's own land could feed, not the size settlements start
-at. Settlements start smaller and grow; towns larger than their land come from
-trade (R4). Size levels on offer:
+- Under the 4 km rule a dale holds only one or two settlements, because its first
+  settlement takes the middle.
+- **Cities hardly appear from their own land.** Within 3 km's walk a site rarely
+  feeds more than 2,000 people. A city needs food brought from further away:
+  trade, markets and roads (R4). So the several cities of a duchy come at R4.
+- Settlements that grow to fill their land hold about 40% of the land's bare-need
+  maximum, because each claims half again what it uses and some land lies out of
+  anyone's reach.
+- How much land a larger settlement claims changes how many fit. At exactly its
+  need (instead of half again) a march holds a median of 21 grown settlements and
+  a duchy 300. At twice its need, 15 and 245.
 
-- **Levels A:** the engine's hamlet (up to 80), village (up to 400) and town, with
-  towns over 2,000 counted as cities.
-- **Levels B:** five finer levels: hamlet (up to 50), village (up to 200), large
-  village (up to 500), market town (up to 2,000) and city.
-- **Levels C:** the engine's three tiers only.
-
-Under spacing A, with levels A, a median hundred's 9 sites could carry about 5
-villages and 5 towns, and a march's 34 sites about 24 villages and 12 towns. With
-levels B, the same hundred has about 5 large villages and 5 market towns. Under
-levels A, a site's own land never carries a city, so a de-facto leader (2 levels
-ahead) emerges either as a town among hamlets or, once trade grows one, as a city
-among villages. Levels B lets a market town lead villages of up to 200 sooner.
-
-**Not decided yet (U7):** the spacing that sets each region's cap, and the size
-levels. Options are with the user.
+**The duchy's size is Claude's guess (U7).** The duchy is set at 6,400 km² (80 by
+80 km), the next step after the shire. For comparison, the county palatine of
+Lancaster was about 4,800 km², Brabant about 10,000, and Normandy and Brittany
+about 30,000 each. A 6,400 km² duchy is generated and run for ten years in about
+3 seconds, and its save is about 1.9 MB. Its 10-year empty check: 5 of 5 duchies
+settled, every species between 55% and 102% of capacity. Simulating its 300 settlements in full
+needs detail by distance (C1.5) and the speed work (C1.9).
 
 **Numbers set by Claude, for the user to review (all in `data/region.json`,
 `support`):** the 120-household mix used for need; a third left fallow; 15% grain

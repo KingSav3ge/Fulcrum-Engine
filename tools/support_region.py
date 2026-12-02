@@ -1,10 +1,11 @@
 """What each region size can support (profile region-1, stage R2).
 
-Usage: python -B tools/support_region.py [--sizes dale,hundred,march] [--seeds 1,...,10] [--detail]
+Usage: python -B tools/support_region.py [--sizes dale,hundred,march,shire,duchy] [--seeds 1,...,10] [--detail]
 For every size and seed: the people the land feeds and warms in an ordinary year
 (as found, and with good woodland cleared to fields), in a drought year (60% growth),
-what limits them, where food comes from, and how many settlements fit under each
-spacing option with the size level each site's land could carry. Then a summary per
+what limits them, where food comes from, how many settlements the founding rule
+allows (the cap), and how many there are, at what size levels, if each grows to its
+land before the next is founded. Then a summary per
 size and kind of region (lowest, median and highest over the seeds).
 """
 import argparse
@@ -29,7 +30,6 @@ def spread(values):
 
 
 def summarise(results):
-    s = region_support.spec()
     lines = [f"Each figure is lowest-median-highest over the seeds. People need {region_support.mean_need_kcal()} kcal a day "
              f"on average; land fit for the plough gives {region_support.grain_kcal_per_m2()} kcal of grain per m2 a year net."]
     for size in dict.fromkeys(r['size'] for r in results):
@@ -43,18 +43,17 @@ def summarise(results):
                          f"{spread([r['cleared']['people'] for r in rk])}; drought year {spread([r['drought_year']['people'] for r in rk])};"
                          f" limited by {sorted({r['as_found']['limit'] for r in rk})}; fuel for "
                          f"{spread([r['as_found']['by_fuel'] for r in rk])}")
-        for key, km in s['sites']['spacing_options_km'].items():
-            counts = [r['sites'][key]['count'] for r in res]
-            lines.append(f"  spacing {key} ({km} km): settlements {spread(counts)}")
-            for lk, lv in s['level_options'].items():
-                parts = [f"{name} {spread([r['sites'][key]['levels'][lk][name] for r in res])}" for name, _ in lv['levels']]
-                lines.append(f"     levels {lk}: " + ', '.join(parts))
+        lines.append(f"  settlements that can be founded under the founding rule (the cap): {spread([r['cap'] for r in res])}")
+        lines.append(f"  if each grows to its land before the next is founded: {spread([r['grown']['count'] for r in res])} settlements,"
+                     f" {spread([r['grown']['people'] for r in res])} people")
+        lines.append('     ' + ', '.join(f"{name} {spread([r['grown']['levels'][name] for r in res])}"
+                                       for name, _ in region_support.levels()))
     return '\n'.join(lines)
 
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument('--sizes', default='dale,hundred,march')
+    a.add_argument('--sizes', default='dale,hundred,march,shire,duchy')
     a.add_argument('--seeds', default=','.join(str(i) for i in range(1, 11)))
     a.add_argument('--detail', action='store_true')
     args = a.parse_args()

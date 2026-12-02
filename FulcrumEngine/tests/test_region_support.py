@@ -42,26 +42,37 @@ class RegionSupportTests(unittest.TestCase):
         self.assertTrue(all(sum(c.values()) == self.r['cell_m2'] for c in covers))
         self.assertEqual(S.land(self.r), [c['cover'] for c in self.r['cells']])  # the region itself is untouched
 
-    def test_sites_are_spaced_have_water_and_share_the_land(self):
-        levels = S.spec()['level_options']['A']['levels']
-        for km in S.spec()['sites']['spacing_options_km'].values():
-            found = S.sites(self.r, km, levels)
+    def test_the_founding_rule_keeps_4_km_and_larger_settlements_push_others_further(self):
+        sp = S.spec()['sites']
+        self.assertEqual(sp['min_spacing_km'], 4)
+        side = 1000
+        for grown in (False, True):
+            found = S.sites(self.r, grown=grown)
             self.assertTrue(found)
             for i, a in enumerate(found):
                 for b in found[i + 1:]:
-                    self.assertGreaterEqual(math.hypot(a['x'] - b['x'], a['y'] - b['y']), km)
-                self.assertGreaterEqual(a['people'], S.spec()['sites']['min_people'])
-                self.assertEqual(a['level'], next(n for n, top in levels if a['people'] <= top))
-            self.assertLessEqual(sum(f['territory_km2'] for f in found), 100)
-            self.assertLessEqual(sum(f['people'] for f in found), self.rep['as_found']['people'])
-        wide = len(S.sites(self.r, 5, levels))
-        close = len(S.sites(self.r, 2, levels))
-        self.assertLess(wide, close)
+                    dist = math.hypot(a['x'] - b['x'], a['y'] - b['y']) * side
+                    self.assertGreaterEqual(dist + 1, max(4000, a['claim_radius_m'] + b['claim_radius_m']) if grown else 4000)
+                self.assertEqual(a['level'], S.level_of(a['people']))
+        per = S._land_per_person(self.r, [S.cell_supply(self.r, i, c['cover']) for i, c in enumerate(self.r['cells'])])
+        self.assertLess(S.claim_radius_m(self.r, 50, per), S.claim_radius_m(self.r, 2000, per))
+        town = {'cell': 0, 'people': 3000}
+        far = max(range(len(self.r['cells'])), key=lambda i: self.r['cells'][i]['x'] + self.r['cells'][i]['y'])
+        near = next(i for i, c in enumerate(self.r['cells']) if (c['x'], c['y']) == (4, 0))
+        self.assertTrue(S.may_found(self.r, [{'cell': 0, 'people': 30}], near, per))
+        self.assertFalse(S.may_found(self.r, [town], near, per))  # 4 km is not enough beside a town
+        self.assertTrue(S.may_found(self.r, [town], far, per))
+
+    def test_levels_are_the_users_five(self):
+        self.assertEqual([n for n, _ in S.levels()], ['hamlet', 'small village', 'large village', 'town', 'city'])
+        self.assertEqual(S.level_of(50), 'hamlet')
+        self.assertEqual(S.level_of(51), 'small village')
+        self.assertEqual(S.level_of(5000), 'city')
 
     def test_the_report_is_the_same_for_the_same_seed(self):
         self.assertEqual(S.report(region.generate('4', 'hundred', kind='vale')), self.rep)
-        counts = {k: v['count'] for k, v in self.rep['sites'].items()}
-        self.assertEqual(set(counts), set(S.spec()['sites']['spacing_options_km']))
+        self.assertGreaterEqual(self.rep['cap'], self.rep['grown']['count'])
+        self.assertEqual(sum(self.rep['grown']['levels'].values()), self.rep['grown']['count'])
 
 
 if __name__ == '__main__':
