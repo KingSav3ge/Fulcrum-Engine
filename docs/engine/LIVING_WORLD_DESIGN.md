@@ -2254,6 +2254,12 @@ on a grant may ask a nearby council. The vote and the amounts are Claude's numbe
   60 days for the place itself, shared by need, and a tenth of the treasury in coin.
 - Then 1 penny a month per household of the new place, into its treasury, for up to 3 years. The
   council votes again each month, and the help stops when the vote fails or the treasury cannot pay.
+- **Who may order a founding (user, 2 December 2026, 10:41 PM Halifax, in words):** "The Duke or an
+  officer of his court can submit an order for a region to found a new settlement, this could mean each
+  settlement contributing what it can. The largest settlement has founding permission authority." Not
+  built yet: the duke's court waits for outside authority (C4.4), and how the largest settlement grants
+  permission is on a card. Until then the built version (the crowded place's own leader orders it, and a
+  player may ask) stands in.
 - In Rise the founder asks in person (`ask_help` at the council's settlement), at most once in 30 days.
   In the test game, Greywater Reach's council voted no.
 
