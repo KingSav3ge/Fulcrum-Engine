@@ -2316,13 +2316,24 @@ options from working as chosen:
 
 The adopted profiles are unchanged: a 12-day duchy check gives the same result, byte for byte.
 
-**The rerun on the adopted rules (stopped after 2 of 25 years at the user's request).** Year 1:
-6,940 people, 141 deaths and none from hunger, poor short of food on 3.8% of days, coin +16% (+39% on the
-old rules). Year 2: 7,007 people, 173 deaths and none from hunger, poor short on 9.8% of days, coin -9%.
-The carriers keep coin and buy imports. No hamlet was founded in year 2, because no crowded place had 5
-households with 60 days of food. Families still move a lot (Henmere took 173 people and lost 157), which
-needs looking at. Henmere grew to town size and got its own carrier with an empty purse. The yearly files
-are in the project files under `duchy-25-years-proposed/`.
+**The rerun on the adopted rules, 25 years (finished 3 December 2026, code as released in 3.5.9.6).**
+The duchy starved: 6,827 people became 5,896, and 3,054 died of hunger (145 on the old rules). Year kinds:
+15 ordinary, 4 good, 4 poor, 2 bad.
+
+- Two famines, each started by a bad year: the city lost 814 people in year 7; after a recovery (years 18 to
+  22, poor short on 7% to 8% of days), Henmere lost 315 in year 24 and Norhurst 639 in year 25.
+- Coin drains out of the duchy: abroad it earns 160,000 to 200,000 farthings a year after the price drop,
+  while the carriers spend 280,000 to 370,000 on outside goods. Coin fell from 1.77 million to 0.51 million by
+  year 14.
+- Carriers sit on about 400,000 farthings and tens of tonnes of grain while people starve (they buy village
+  grain at 80% and sell at full price). 97% of the city's household coin was in the richest tenth.
+- In bad years the city cannot get food: outside food is capped at one visit per 100 people, and villages keep
+  60 days for themselves.
+- One founding (year 3, five single people); afterwards no crowded place had 5 households with 60 days of food.
+- Families still move 300 to 880 times a year. Hamlet buildings at 0%: 16 of 444 (44 on the old rules).
+
+Options for the causes are on cards for the user. The yearly files and a summary are in the project files
+under `duchy-25-years-proposed/`.
 
 ### The Rise of... You on the living duchy (`rise-world-1`, R5, 2 December 2026, PROVISIONAL)
 
