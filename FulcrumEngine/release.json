@@ -459,7 +459,7 @@
     "runtime/release_integrity.py": "edce7f7e5c7e54dc03a98b26885e9ebe9af2de629db3936ec1320d2e14d42153",
     "runtime/response_depot.py": "5cadc19081c2907408db9b301cd8815b9bded940e50bc8085266e585cd373421",
     "runtime/response_options.py": "4743c4546be09b5ed91e2cabeb7ddcfbd2d1245a4e9f24ffa2ad468a4916f3a8",
-    "runtime/rise_world.py": "8eae95086f723e0ac0996d20b9d07c8ef069e28fa4ca168c00490402ea2225be",
+    "runtime/rise_world.py": "48a85e0a02322082eab4c793ea322e18b01b9b58d0616c2e92398d007f037eb1",
     "runtime/routine_format.py": "1c9d2c7e87c0eb6c056197c5dc0a7c5b65c47f6f292e96c6b6e067deb686ad00",
     "runtime/runtime_contracts.py": "118d32e7ba025c4d2009b182433ba8372b739127ae8a374e8d821a526d0c9668",
     "runtime/scale_coverage.py": "41b254fe753449853e89d14043111fa42073803f42f88e749df67da4a8314ed4",
