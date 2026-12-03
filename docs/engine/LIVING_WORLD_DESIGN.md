@@ -2305,8 +2305,13 @@ options from working as chosen:
 
 The adopted profiles are unchanged: a 12-day duchy check gives the same result, byte for byte.
 
-A 25-year run on these profiles is in progress (`duchy_years.py --proposed`); its results
-will be added here.
+**The rerun on the adopted rules (stopped after 2 of 25 years at the user's request).** Year 1:
+6,940 people, 141 deaths and none from hunger, poor short of food on 3.8% of days, coin +16% (+39% on the
+old rules). Year 2: 7,007 people, 173 deaths and none from hunger, poor short on 9.8% of days, coin -9%.
+The carriers keep coin and buy imports. No hamlet was founded in year 2, because no crowded place had 5
+households with 60 days of food. Families still move a lot (Henmere took 173 people and lost 157), which
+needs looking at. Henmere grew to town size and got its own carrier with an empty purse. The yearly files
+are in the project files under `duchy-25-years-proposed/`.
 
 ### The Rise of... You on the living duchy (`rise-world-1`, R5, 2 December 2026, PROVISIONAL)
 
