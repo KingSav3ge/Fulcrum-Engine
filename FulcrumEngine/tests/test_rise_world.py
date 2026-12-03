@@ -86,6 +86,30 @@ class RiseWorldTest(unittest.TestCase):
         self.assertEqual(R._digest(back), R._digest(g))
         self.assertTrue(R.command(back, 'w3', 'wait', hours=1)['committed'])
 
+    def test_a_save_keeps_one_shared_region(self):
+        """Every place shares the game's region map; a save writes it once and loading shares it again, so a
+        loaded game plays on exactly as the unsaved one (fix of 3 December 2026). Older saves, which wrote a copy
+        per place, load to the same game."""
+        g = self.g()
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'save.json.gz')
+            R.save(g, path)
+            self.assertTrue(all(rs['region'] is g['rw']['region'] for rs in g['rw']['places'].values()))
+            raw = R.gzip.open(path, 'rt', encoding='utf-8').read()
+            self.assertEqual(raw.count('"cell_m2"'), 1)
+            back = R.load(path)
+            old = os.path.join(d, 'old.json.gz')
+            with R.gzip.open(old, 'wt', encoding='utf-8') as f:
+                R.json.dump(g, f)  # the format before the fix: the region once per place
+            older = R.load(old)
+        for loaded in (back, older):
+            self.assertTrue(all(rs['region'] is loaded['rw']['region'] for rs in loaded['rw']['places'].values()))
+        a = R.command(g, 'w1', 'wait', hours=30)
+        b = R.command(back, 'w1', 'wait', hours=30)
+        c = R.command(older, 'w1', 'wait', hours=30)
+        self.assertEqual(a['digest'], b['digest'])
+        self.assertEqual(a['digest'], c['digest'])
+
     def test_asking_greywater_for_help(self):
         g = self.g()
         self.assertFalse(R.command(g, 'k0', 'ask_help')['result']['asked'])  # ask in person

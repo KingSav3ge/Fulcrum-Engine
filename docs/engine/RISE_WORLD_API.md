@@ -42,7 +42,9 @@ A receipt has `request_id`, `verb`, `args`, `committed`, `result`, `day` and `di
 - **Atomic:** a command that fails returns `committed: false` with a `reason`, and the game is exactly as it
   was before.
 - **Replay:** `replay(options, game['log'])` rebuilds the same game; each step must give the same digest.
-- **Saves:** `save(game, path)` and `load(path)` use gzipped JSON.
+- **Saves:** `save(game, path)` and `load(path)` use gzipped JSON. The duchy's region map is written once and
+  shared again on loading (3 December 2026): a new game's save is about 2.4 MB instead of 26 MB, and loads in a
+  fraction of a second. Older saves load to the same game.
 
 ## Views (only what the founder can know)
 

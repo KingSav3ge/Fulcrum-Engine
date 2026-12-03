@@ -589,13 +589,32 @@ def replay(options, log):
 
 
 def save(game, path):
-    with gzip.open(path, 'wt', encoding='utf-8') as f:
-        json.dump(game, f, separators=(',', ':'))
+    """Gzipped JSON. Every place shares the one region map (rw['region']); it is written once, not once per
+    place (a 25-place duchy saved it 26 times: about 180 MB of JSON). load() puts the sharing back."""
+    shared = game['rw']['region']
+    places = game['rw']['places']
+    held = {sid: rs.pop('region') for sid, rs in places.items() if rs.get('region') is shared}
+    try:
+        with gzip.open(path, 'wt', encoding='utf-8', compresslevel=6) as f:
+            json.dump(game, f, separators=(',', ':'))
+    finally:
+        for sid, r in held.items():
+            places[sid]['region'] = r
+
+
+def relink(game):
+    """Make every place use the game's one region map again, as it does while playing. Saves written before
+    3 December 2026's fix hold identical copies (written at the same moment), so relinking keeps their meaning;
+    without it each place would keep its own stale copy after loading."""
+    r = game['rw']['region']
+    for rs in game['rw']['places'].values():
+        rs['region'] = r
+    return game
 
 
 def load(path):
     with gzip.open(path, 'rt', encoding='utf-8') as f:
-        return json.load(f)
+        return relink(json.load(f))
 
 
 # ---------------------------------------------------------------- views (what the player's characters know)
