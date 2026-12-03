@@ -137,10 +137,19 @@ def _abroad(rw, hub, spec):
         is_food = 'food' in materials.data()['materials'][m]
         if m in imports and not is_food:
             continue
+        if is_food and spec.get('sell_food_abroad') is False:
+            continue  # carrier-2: grain bought in the duchy feeds the duchy
         q = stock[m] - (food_keep.get(m, 0) if is_food else 0)
         if q <= 0:
             continue
         pay = money.price(m, q, w['currency']) * spec['abroad_buys_at_percent'] // 100
+        drop = spec.get('abroad_price_drop')
+        if drop:  # carrier-2 (card, recommended option): the outside market fills up over the year
+            year = rw['region']['day'] // 365
+            if c.get('sold_year') != year:
+                c['sold_year'], c['sold_g'] = year, {}
+            pay = _dropping_pay(pay, q, c['sold_g'].get(m, 0), drop)
+            c['sold_g'][m] = c['sold_g'].get(m, 0) + q
         _add(stock, m, -q)
         _add(led['exported'], m, q)
         _add(stock, 'money', pay)
@@ -149,9 +158,16 @@ def _abroad(rw, hub, spec):
     t = materials.data()['trader']
     reserve = t['purse_coins'] * c['scale'] * spec['coin_reserve_visits']
     bought = 0
+    cap = spec.get('import_food_cap')
+    if cap:  # carrier-2 (card, recommended option): food from beyond the region is limited by the people served
+        served = sum(sum(1 for p in rw['places'][s]['world']['people'].values() if p['alive'])
+                     for s in rw['trade']['circuits'][hub])
+        food_visits = -(-served // cap['people_per_visit'])
     for m, want in sorted(_brings(c['scale']).items()):
         if m not in imports:
             continue
+        if cap and 'food' in materials.data()['materials'][m]:
+            want = min(want, _brings(1).get(m, 0) * food_visits)
         q = want - stock.get(m, 0)
         if q <= 0:
             continue
@@ -176,6 +192,56 @@ def _abroad(rw, hub, spec):
             hub=hub, sold=sold, bought=bought)
 
 
+def _dropping_pay(pay, q, sold_before, drop):
+    """What outside buyers pay for q grams when sold_before grams of it were sold to them this year: each whole
+    per_t tonnes already sold takes percent off, never below floor_percent; a sale that crosses a step is paid
+    gram by gram at each step's price."""
+    step = drop['per_t'] * 1_000_000
+    total, done = 0, 0
+    while done < q:
+        at = sold_before + done
+        k = at // step
+        pct = max(drop['floor_percent'], 100 - k * drop['percent'])
+        part = min(q - done, (k + 1) * step - at)
+        total += pay * part * pct // (q * 100)
+        done += part
+    return total
+
+
+def _outside_pays(rw, c, spec):
+    """carrier-2: the percent of the published price outside buyers pay this carrier now, for each good whose
+    outside price has fallen this year; the carrier offers settlements no more than that."""
+    drop = spec.get('abroad_price_drop')
+    if not drop or not spec.get('pass_on_outside_price') or c.get('sold_year') != rw['region']['day'] // 365:
+        return {}
+    step = drop['per_t'] * 1_000_000
+    out = {}
+    for m, g in c.get('sold_g', {}).items():
+        pct = max(drop['floor_percent'], 100 - (g // step) * drop['percent'])
+        if pct < 100:
+            out[m] = spec['abroad_buys_at_percent'] * pct // 100
+    return out
+
+
+def redraw(rw):
+    """Draw the circuits again after levels change or a settlement is founded (region-settle-4). A settlement
+    that has become a hub gets a carrier with an empty cart and purse; every carrier keeps what it holds."""
+    spec = data()['profiles'][rw['trade']['profile']]
+    r = rw['region']
+    rw['trade']['circuits'] = circuits(r, rw, rw['trade']['profile'])
+    for hub, members in rw['trade']['circuits'].items():
+        scale = sum(rw['places'][s]['world'].get('trader_scale', 1) for s in members)
+        if hub not in rw['trade']['carriers']:
+            rw['trade']['carriers'][hub] = {'scale': scale, 'stock': {}, 'ledger': {
+                'opening': {}, 'from_settlements': {}, 'to_settlements': {}, 'imported': {}, 'exported': {}},
+                'stats': {'visits': 0, 'coin_in_from_abroad': 0, 'coin_out_abroad': 0}}
+            _record(rw, 'carrier set out', f'{_name(r, hub)} has become a {spec["hub_levels"][0]} or larger and has a '
+                    f'carrier of its own, starting with an empty cart and purse', hub=hub)
+        rw['trade']['carriers'][hub]['scale'] = scale
+    _record(rw, 'circuits drawn', 'the carriers\' rounds drawn again: ' + '; '.join(
+        f'{_name(r, h)}: {len(m)}' for h, m in sorted(rw['trade']['circuits'].items())))
+
+
 def advance(rw, days, after_day=None):
     """Run the region and its settlements by whole days, with the carriers going their rounds on visit days."""
     spec = data()['profiles'][rw['trade']['profile']]
@@ -197,10 +263,14 @@ def advance(rw, days, after_day=None):
             if hub:
                 c = rw['trade']['carriers'][hub]
                 w['carrier_in'] = c['stock']
+                pays = _outside_pays(rw, c, spec)
+                if pays:
+                    w['carrier_pays_percent'] = pays
                 for m, q in c['stock'].items():
                     _add(c['ledger']['to_settlements'], m, q)
                 c['stock'] = {}
             RS._settlement_day(rs)
+            w.pop('carrier_pays_percent', None)
             if hub:
                 c = rw['trade']['carriers'][hub]
                 back = w.pop('carrier_out', None)
@@ -213,6 +283,8 @@ def advance(rw, days, after_day=None):
                     _add(c['ledger']['from_settlements'], m, q)
         import region_migration
         region_migration.advance(rw)
+        import region_growth
+        region_growth.end_of_day(rw)
         if after_day:
             after_day(rw)
 

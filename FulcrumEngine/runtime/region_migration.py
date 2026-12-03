@@ -62,18 +62,40 @@ def _short_permille(w):
     return 1000 * sum(P.food_days_x10(w, h) < 50 for h in hs) // max(1, len(hs))
 
 
-def _destinations(rw, sid, s):
-    """Settlements within a day's walk with spare land or work, nearest first."""
+def _work_room(w, d):
+    """region-settle-4: people the place's unfilled day-labour demand could take (see 'work' in the data)."""
+    spec = d.get('work')
+    if not spec or not w.get('labour'):
+        return 0
+    day = w['seconds'] // DAY
+    unfilled = w['labour'].get('unfilled', {})
+    wanted = sum(n for k, n in unfilled.items() if day - int(k) < spec['unfilled_days'])
+    return wanted * spec['people_per_worker'] // spec['unfilled_days']
+
+
+def _destinations(rw, sid, s, incoming=None):
+    """Settlements within a day's walk with spare land or work, nearest first. incoming: {settlement: people}
+    already moving there today (region-settle-4 counts them together)."""
     out = []
+    d = s['destination']
     for other in sorted(rw['places']):
         if other == sid:
             continue
         km = _km(rw, sid, other)
         w = rw['places'][other]['world']
-        if (km <= s['day_walk_km'] and _short_permille(w) <= s['destination']['max_short_permille']
-                and _alive(w) < rw['migration']['feeds'][other]):
+        coming = (incoming or {}).get(other, 0) if d.get('count_same_day') else 0
+        room = rw['migration']['feeds'][other] + _work_room(w, d)
+        if d.get('new_settlement_closed_days') and _founded_within(rw, other, d['new_settlement_closed_days']):
+            continue  # region-settle-4: a new settlement has harvested nothing yet
+        if (km <= s['day_walk_km'] and _short_permille(w) <= d['max_short_permille']
+                and _alive(w) + coming < room):
             out.append((km, other))
     return [o for _, o in sorted(out)]
+
+
+def _founded_within(rw, sid, days):
+    meta = next((m for m in rw['region']['settlements'] if m['id'] == sid), {})
+    return 'founded_day' in meta and rw['region']['day'] - meta['founded_day'] < days
 
 
 def _tied(w):
@@ -95,6 +117,7 @@ def advance(rw):
     s = spec(rw)
     day = rw['region']['day']
     grace = (s.get('newcomers') or {}).get('grace_days', 0)  # region-settle-3 on; 0 before it
+    incoming = {}  # region-settle-4: people moving to each place today
     for sid in sorted(rw['places']):
         w = rw['places'][sid]['world']
         tied = _tied(w)
@@ -115,8 +138,9 @@ def advance(rw):
             else:
                 run.pop(hid, None)
             if run.get(hid, 0) >= s['hungry']['short_days'] and not tied & set(members):
-                where = _destinations(rw, sid, s)
+                where = _destinations(rw, sid, s, incoming)
                 if where:
+                    incoming[where[0]] = incoming.get(where[0], 0) + len(members)
                     _move_household(rw, sid, where[0], hid,
                                     f'migration (user, 2 December 2026): short of food for {run[hid]} days running; '
                                     f'{where[0]} is the nearest place within a day\'s walk '
@@ -133,11 +157,12 @@ def advance(rw):
             odds = s['young']['odds_permille_per_year'] * 10
             if not chance.succeeds(odds, chance.draw(w['cast'], f'leave-home:{pid}:{day}', 'leave home')):
                 continue
-            where = _destinations(rw, sid, s)
+            where = _destinations(rw, sid, s, incoming)
             if not where:
                 continue
             to = chance.pick([(o, max(1, _alive(rw['places'][o]['world']))) for o in where],
                              chance.draw(w['cast'], f'leave-home-to:{pid}:{day}', 'leave home to'))
+            incoming[to] = incoming.get(to, 0) + 1
             _move_young(rw, sid, to, pid, s)
 
 
@@ -214,6 +239,11 @@ def _move_household(rw, sid, to, hid, why):
                 wd['kin'][ids[pid]][ids[other]] = rel
     _carry(rw, ws, wd, hid, new, goods, why)
     _carry(rw, ws, wd, 'seed:' + hid, 'seed:' + new, seed, why)
+    movers = (spec(rw) or {}).get('movers') or {}
+    if movers.get('take_animals'):  # region-settle-4 (card, recommended option): the herd walks with them
+        carry_herds(rw, ws, wd, hid, new, why)
+    if movers.get('take_home'):
+        _take_empty_home(wd, new)
     for pid in members:
         _leave(ws, pid, to, why)
     demography._settle_estate(ws, hid)  # animals and anything left go to kin; the home falls vacant
@@ -226,6 +256,31 @@ def _move_household(rw, sid, to, hid, why):
     rw['migration']['moves'].append({'day': rw['region']['day'], 'kind': 'hungry household', 'from': sid, 'to': to,
                                      'people': len(members), 'why': why})
     del rw['migration']['moves'][:-500]
+
+
+def carry_herds(rw, ws, wd, src, dst, why):
+    """A household's animals go with it: the beasts leave one settlement's books and enter the other's, with
+    each animal's age kept (its birth time moved onto the new settlement's clock)."""
+    shift = wd['seconds'] - ws['seconds']
+    for kind, herd in sorted(ws.get('herds', {}).get(src, {}).items()):
+        n = ws['stocks'][src].get(kind, 0)
+        if not n:
+            continue
+        _carry(rw, ws, wd, src, dst, {kind: n}, why)
+        moved = wd.setdefault('herds', {}).setdefault(dst, {}).setdefault(
+            kind, {'born': [], 'births_milli': 0, 'milk_until': 0, 'underfed_days': 0})
+        moved['born'] = sorted(moved['born'] + [b + shift for b in herd['born']])
+        herd['born'] = []
+    ws.get('herds', {}).pop(src, None)
+
+
+def _take_empty_home(wd, hid):
+    import buildings
+    vacant = next((k for k, b in sorted(wd['layout']['buildings'].items()) if b['owner'] == 'vacant'
+                   and buildings.building(b['type'])['category'] == 'home'), None)
+    if vacant:
+        wd['layout']['buildings'][vacant]['owner'] = hid
+        wd['households'][hid]['home_building'] = vacant
 
 
 def _move_young(rw, sid, to, pid, s):

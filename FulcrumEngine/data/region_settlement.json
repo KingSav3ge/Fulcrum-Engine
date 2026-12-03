@@ -1,112 +1,327 @@
 {
-  "schema_version": 1,
-  "status": "R3 (2 December 2026, PROVISIONAL): a settlement placed in its region. Built overnight on the user's instruction to keep staging work; every number here is Claude's, for review, and the harvest rule growth_index (fully, 40% to 140%) was adopted by the user on 2 December 2026.",
-  "profiles": {
-    "region-settle-1": {
-      "label": "a settlement in its region: its gathering draws on the region's land and stocks within reach, and the region's weather sets its harvests",
-      "harvest_rule": "growth_index",
-      "harvest_rule_options": {
-        "growth_index": "each harvest is scaled by the region's growth so far this year against an ordinary year (40% to 140%); early in the year, last year's figure",
-        "softened": "as growth_index, but held between softened_range percent",
-        "fixed": "harvests ignore the weather; the scenario's harvest_percent alone, as before"
-      },
-      "softened_range": [70, 120]
+ "schema_version": 1,
+ "status": "R3 (2 December 2026, PROVISIONAL): a settlement placed in its region. Built overnight on the user's instruction to keep staging work; every number here is Claude's, for review, and the harvest rule growth_index (fully, 40% to 140%) was adopted by the user on 2 December 2026.",
+ "profiles": {
+  "region-settle-1": {
+   "label": "a settlement in its region: its gathering draws on the region's land and stocks within reach, and the region's weather sets its harvests",
+   "harvest_rule": "growth_index",
+   "harvest_rule_options": {
+    "growth_index": "each harvest is scaled by the region's growth so far this year against an ordinary year (40% to 140%); early in the year, last year's figure",
+    "softened": "as growth_index, but held between softened_range percent",
+    "fixed": "harvests ignore the weather; the scenario's harvest_percent alone, as before"
+   },
+   "softened_range": [
+    70,
+    120
+   ]
+  },
+  "region-settle-2": {
+   "label": "region-settle-1, with the user's rules of 2 December 2026 (7:20 AM Halifax): straw from the grain harvest is thatch; wood prices fall as more is sold; wood is felled only to need; people move between settlements",
+   "harvest_rule": "growth_index",
+   "harvest_rule_options": {
+    "growth_index": "as region-settle-1 (adopted by the user, 2 December 2026)"
+   },
+   "softened_range": [
+    70,
+    120
+   ],
+   "straw_thatch": {
+    "adopted": "user, 2 December 2026: \"Straw from the harvest is thatch\"",
+    "crops": [
+     "barley",
+     "wheat",
+     "rye",
+     "oats"
+    ],
+    "g_per_kg_grain": 1000,
+    "note": "Claude's number, for review: about a kilogram of usable straw for each kilogram of grain threshed (real cereals give one to one and a half times the grain's weight in straw). It goes to the household that harvested, as thatch."
+   },
+   "wood_trade": {
+    "adopted": "user, 2 December 2026: \"Moving prices and need-based felling\"",
+    "materials": [
+     "timber",
+     "wattle",
+     "thatch"
+    ],
+    "usual_g_per_month": 1000000,
+    "price_drop_percent_per_t": 10,
+    "floor_percent": 20,
+    "fell_to_need": true,
+    "note": "Claude's numbers, for review. Moving prices: the trader pays its usual price for the first tonne (times the settlement's market size) of each material a settlement sells in 30 days, then 10% less for each further whole tonne, never below 20% of the usual price. Need-based felling: a woodcutter, hurdler or thatcher stops cutting once the household holds what it keeps for itself plus one visit's order from the buyer (trader keep_g plus buys_up_to_g), and gathers food instead."
+   },
+   "migration": {
+    "adopted": "user, 2 December 2026: \"Both\" (young adults move for marriage and work, and hungry households move to where there is food or work)",
+    "day_walk_km": 30,
+    "hungry": {
+     "short_below_food_days": 5,
+     "short_days": 30
     },
-    "region-settle-2": {
-      "label": "region-settle-1, with the user's rules of 2 December 2026 (7:20 AM Halifax): straw from the grain harvest is thatch; wood prices fall as more is sold; wood is felled only to need; people move between settlements",
-      "harvest_rule": "growth_index",
-      "harvest_rule_options": {
-        "growth_index": "as region-settle-1 (adopted by the user, 2 December 2026)"
-      },
-      "softened_range": [70, 120],
-      "straw_thatch": {
-        "adopted": "user, 2 December 2026: \"Straw from the harvest is thatch\"",
-        "crops": ["barley", "wheat", "rye", "oats"],
-        "g_per_kg_grain": 1000,
-        "note": "Claude's number, for review: about a kilogram of usable straw for each kilogram of grain threshed (real cereals give one to one and a half times the grain's weight in straw). It goes to the household that harvested, as thatch."
-      },
-      "wood_trade": {
-        "adopted": "user, 2 December 2026: \"Moving prices and need-based felling\"",
-        "materials": ["timber", "wattle", "thatch"],
-        "usual_g_per_month": 1000000,
-        "price_drop_percent_per_t": 10,
-        "floor_percent": 20,
-        "fell_to_need": true,
-        "note": "Claude's numbers, for review. Moving prices: the trader pays its usual price for the first tonne (times the settlement's market size) of each material a settlement sells in 30 days, then 10% less for each further whole tonne, never below 20% of the usual price. Need-based felling: a woodcutter, hurdler or thatcher stops cutting once the household holds what it keeps for itself plus one visit's order from the buyer (trader keep_g plus buys_up_to_g), and gathers food instead."
-      },
-      "migration": {
-        "adopted": "user, 2 December 2026: \"Both\" (young adults move for marriage and work, and hungry households move to where there is food or work)",
-        "day_walk_km": 30,
-        "hungry": {"short_below_food_days": 5, "short_days": 30},
-        "young": {"ages": [16, 25], "odds_permille_per_year": 50},
-        "destination": {"max_short_permille": 100},
-        "young_portion": {"food_days": 30, "money_share_permille": 250},
-        "note": "Claude's numbers, for review. Hungry: a household with under 5 days of food on 30 days running moves, with its food, coin, seed and tools, to the nearest settlement within a day's walk (30 km in a straight line) that has spare land or work: under 10% of its households short of food today and fewer people than the land within its reach feeds. Its animals and anything else pass to kin, as when a household dies out; its home falls vacant and its fields lie unworked. Young: each unmarried person aged 16 to 25 in a household of two or more has a 1 in 20 chance on their birthday of leaving for marriage or service, to a settlement with work within a day's walk, larger places drawing more (one draw for whether, one for where). They take a wedding portion (30 days of their own food and a quarter of the household's coin) and join the household there with the most food per head. Officers, servants, farm workers, players and anyone away stay. Whole-duchy runs split over several processes have no migration (it joins settlements every day)."
-      }
+    "young": {
+     "ages": [
+      16,
+      25
+     ],
+     "odds_permille_per_year": 50
     },
-    "region-settle-3": {
-      "label": "region-settle-2, with the user's rule of 2 December 2026 (8:55 AM Halifax): newcomers get help first",
-      "harvest_rule": "growth_index",
-      "harvest_rule_options": {
-        "growth_index": "as region-settle-1 (adopted by the user, 2 December 2026)"
-      },
-      "softened_range": [70, 120],
-      "straw_thatch": {
-        "adopted": "user, 2 December 2026: \"Straw from the harvest is thatch\"",
-        "crops": ["barley", "wheat", "rye", "oats"],
-        "g_per_kg_grain": 1000,
-        "note": "Claude's number, for review: about a kilogram of usable straw for each kilogram of grain threshed (real cereals give one to one and a half times the grain's weight in straw). It goes to the household that harvested, as thatch."
-      },
-      "wood_trade": {
-        "adopted": "user, 2 December 2026: \"Moving prices and need-based felling\"",
-        "materials": ["timber", "wattle", "thatch"],
-        "usual_g_per_month": 1000000,
-        "price_drop_percent_per_t": 10,
-        "floor_percent": 20,
-        "fell_to_need": true,
-        "note": "Claude's numbers, for review. Moving prices: the trader pays its usual price for the first tonne (times the settlement's market size) of each material a settlement sells in 30 days, then 10% less for each further whole tonne, never below 20% of the usual price. Need-based felling: a woodcutter, hurdler or thatcher stops cutting once the household holds what it keeps for itself plus one visit's order from the buyer (trader keep_g plus buys_up_to_g), and gathers food instead."
-      },
-      "migration": {
-        "adopted": "user, 2 December 2026: \"Both\" (young adults move for marriage and work, and hungry households move to where there is food or work)",
-        "day_walk_km": 30,
-        "hungry": {"short_below_food_days": 5, "short_days": 30},
-        "young": {"ages": [16, 25], "odds_permille_per_year": 50},
-        "destination": {"max_short_permille": 100},
-        "young_portion": {"food_days": 30, "money_share_permille": 250},
-        "newcomers": {"adopted": "user, 2 December 2026: \"Newcomers get help first\"", "grace_days": 90, "note": "Claude's number, for review. A household that has just moved in is not counted toward moving on again for its first 90 days there: those days count as fed, while it gets the settlement's usual help (kin, then the steward, then the almshouse). Its count of hungry days starts from nothing when the 90 days are up. This stops a newly moved household, whose new field has not yet borne, from moving straight back."},
-        "note": "Claude's numbers, for review. Hungry: a household with under 5 days of food on 30 days running moves, with its food, coin, seed and tools, to the nearest settlement within a day's walk (30 km in a straight line) that has spare land or work: under 10% of its households short of food today and fewer people than the land within its reach feeds. Its animals and anything else pass to kin, as when a household dies out; its home falls vacant and its fields lie unworked. Young: each unmarried person aged 16 to 25 in a household of two or more has a 1 in 20 chance on their birthday of leaving for marriage or service, to a settlement with work within a day's walk, larger places drawing more (one draw for whether, one for where). They take a wedding portion (30 days of their own food and a quarter of the household's coin) and join the household there with the most food per head. Officers, servants, farm workers, players and anyone away stay. Whole-duchy runs split over several processes have no migration (it joins settlements every day)."
-      }
+    "destination": {
+     "max_short_permille": 100
+    },
+    "young_portion": {
+     "food_days": 30,
+     "money_share_permille": 250
+    },
+    "note": "Claude's numbers, for review. Hungry: a household with under 5 days of food on 30 days running moves, with its food, coin, seed and tools, to the nearest settlement within a day's walk (30 km in a straight line) that has spare land or work: under 10% of its households short of food today and fewer people than the land within its reach feeds. Its animals and anything else pass to kin, as when a household dies out; its home falls vacant and its fields lie unworked. Young: each unmarried person aged 16 to 25 in a household of two or more has a 1 in 20 chance on their birthday of leaving for marriage or service, to a settlement with work within a day's walk, larger places drawing more (one draw for whether, one for where). They take a wedding portion (30 days of their own food and a quarter of the household's coin) and join the household there with the most food per head. Officers, servants, farm workers, players and anyone away stay. Whole-duchy runs split over several processes have no migration (it joins settlements every day)."
+   }
+  },
+  "region-settle-3": {
+   "label": "region-settle-2, with the user's rule of 2 December 2026 (8:55 AM Halifax): newcomers get help first",
+   "harvest_rule": "growth_index",
+   "harvest_rule_options": {
+    "growth_index": "as region-settle-1 (adopted by the user, 2 December 2026)"
+   },
+   "softened_range": [
+    70,
+    120
+   ],
+   "straw_thatch": {
+    "adopted": "user, 2 December 2026: \"Straw from the harvest is thatch\"",
+    "crops": [
+     "barley",
+     "wheat",
+     "rye",
+     "oats"
+    ],
+    "g_per_kg_grain": 1000,
+    "note": "Claude's number, for review: about a kilogram of usable straw for each kilogram of grain threshed (real cereals give one to one and a half times the grain's weight in straw). It goes to the household that harvested, as thatch."
+   },
+   "wood_trade": {
+    "adopted": "user, 2 December 2026: \"Moving prices and need-based felling\"",
+    "materials": [
+     "timber",
+     "wattle",
+     "thatch"
+    ],
+    "usual_g_per_month": 1000000,
+    "price_drop_percent_per_t": 10,
+    "floor_percent": 20,
+    "fell_to_need": true,
+    "note": "Claude's numbers, for review. Moving prices: the trader pays its usual price for the first tonne (times the settlement's market size) of each material a settlement sells in 30 days, then 10% less for each further whole tonne, never below 20% of the usual price. Need-based felling: a woodcutter, hurdler or thatcher stops cutting once the household holds what it keeps for itself plus one visit's order from the buyer (trader keep_g plus buys_up_to_g), and gathers food instead."
+   },
+   "migration": {
+    "adopted": "user, 2 December 2026: \"Both\" (young adults move for marriage and work, and hungry households move to where there is food or work)",
+    "day_walk_km": 30,
+    "hungry": {
+     "short_below_food_days": 5,
+     "short_days": 30
+    },
+    "young": {
+     "ages": [
+      16,
+      25
+     ],
+     "odds_permille_per_year": 50
+    },
+    "destination": {
+     "max_short_permille": 100
+    },
+    "young_portion": {
+     "food_days": 30,
+     "money_share_permille": 250
+    },
+    "newcomers": {
+     "adopted": "user, 2 December 2026: \"Newcomers get help first\"",
+     "grace_days": 90,
+     "note": "Claude's number, for review. A household that has just moved in is not counted toward moving on again for its first 90 days there: those days count as fed, while it gets the settlement's usual help (kin, then the steward, then the almshouse). Its count of hungry days starts from nothing when the 90 days are up. This stops a newly moved household, whose new field has not yet borne, from moving straight back."
+    },
+    "note": "Claude's numbers, for review. Hungry: a household with under 5 days of food on 30 days running moves, with its food, coin, seed and tools, to the nearest settlement within a day's walk (30 km in a straight line) that has spare land or work: under 10% of its households short of food today and fewer people than the land within its reach feeds. Its animals and anything else pass to kin, as when a household dies out; its home falls vacant and its fields lie unworked. Young: each unmarried person aged 16 to 25 in a household of two or more has a 1 in 20 chance on their birthday of leaving for marriage or service, to a settlement with work within a day's walk, larger places drawing more (one draw for whether, one for where). They take a wedding portion (30 days of their own food and a quarter of the household's coin) and join the household there with the most food per head. Officers, servants, farm workers, players and anyone away stay. Whole-duchy runs split over several processes have no migration (it joins settlements every day)."
+   }
+  },
+  "region-settle-4": {
+   "label": "region-settle-3, with the fixes found by the 25-year duchy run and the recommended options on the cards of 2 December 2026 (PROVISIONAL: not adopted; every number is Claude's, for review)",
+   "harvest_rule": "growth_index",
+   "harvest_rule_options": {
+    "growth_index": "as region-settle-1 (adopted by the user, 2 December 2026)"
+   },
+   "softened_range": [
+    70,
+    120
+   ],
+   "straw_thatch": {
+    "adopted": "user, 2 December 2026: \"Straw from the harvest is thatch\"",
+    "crops": [
+     "barley",
+     "wheat",
+     "rye",
+     "oats"
+    ],
+    "g_per_kg_grain": 1000,
+    "note": "Claude's number, for review: about a kilogram of usable straw for each kilogram of grain threshed (real cereals give one to one and a half times the grain's weight in straw). It goes to the household that harvested, as thatch."
+   },
+   "wood_trade": {
+    "adopted": "user, 2 December 2026: \"Moving prices and need-based felling\"",
+    "materials": [
+     "timber",
+     "wattle",
+     "thatch"
+    ],
+    "usual_g_per_month": 1000000,
+    "price_drop_percent_per_t": 10,
+    "floor_percent": 20,
+    "fell_to_need": true,
+    "note": "Claude's numbers, for review. Moving prices: the trader pays its usual price for the first tonne (times the settlement's market size) of each material a settlement sells in 30 days, then 10% less for each further whole tonne, never below 20% of the usual price. Need-based felling: a woodcutter, hurdler or thatcher stops cutting once the household holds what it keeps for itself plus one visit's order from the buyer (trader keep_g plus buys_up_to_g), and gathers food instead."
+   },
+   "migration": {
+    "adopted": "user, 2 December 2026: \"Both\" (young adults move for marriage and work, and hungry households move to where there is food or work)",
+    "day_walk_km": 30,
+    "hungry": {
+     "short_below_food_days": 5,
+     "short_days": 30
+    },
+    "young": {
+     "ages": [
+      16,
+      25
+     ],
+     "odds_permille_per_year": 50
+    },
+    "destination": {
+     "max_short_permille": 100,
+     "count_same_day": true,
+     "work": {
+      "unfilled_days": 30,
+      "people_per_worker": 4,
+      "note": "Claude's numbers, for review. 'Spare land or work' (the user's rule) now counts work too: a place has room for as many movers as the day labourers its employers wanted but could not find over the last 30 days, times 4 people for each worker's household. Before, only land counted, so the city, which holds more people than its own land feeds, could never take anyone."
+     },
+     "count_same_day_note": "Bug fix (25-year run, 2 December 2026): movers leaving on the same day are counted against each destination together, so dozens of families can no longer pick one village on one morning (Henmere took 180 people a year in years 4 and 5, then lost 97 to hunger in year 6).",
+     "new_settlement_closed_days": 365,
+     "new_settlement_note": "Claude's number, for review: a settlement founded during play takes no newcomers in its first 365 days. Its land could feed many, but nothing has been harvested yet; in the first try 63 hungry newcomers joined a new hamlet in its first year."
+    },
+    "young_portion": {
+     "food_days": 30,
+     "money_share_permille": 250
+    },
+    "newcomers": {
+     "adopted": "user, 2 December 2026: \"Newcomers get help first\"",
+     "grace_days": 90,
+     "note": "Claude's number, for review. A household that has just moved in is not counted toward moving on again for its first 90 days there: those days count as fed, while it gets the settlement's usual help (kin, then the steward, then the almshouse). Its count of hungry days starts from nothing when the 90 days are up. This stops a newly moved household, whose new field has not yet borne, from moving straight back."
+    },
+    "note": "Claude's numbers, for review. Hungry: a household with under 5 days of food on 30 days running moves, with its food, coin, seed and tools, to the nearest settlement within a day's walk (30 km in a straight line) that has spare land or work: under 10% of its households short of food today and fewer people than the land within its reach feeds. Its animals and anything else pass to kin, as when a household dies out; its home falls vacant and its fields lie unworked. Young: each unmarried person aged 16 to 25 in a household of two or more has a 1 in 20 chance on their birthday of leaving for marriage or service, to a settlement with work within a day's walk, larger places drawing more (one draw for whether, one for where). They take a wedding portion (30 days of their own food and a quarter of the household's coin) and join the household there with the most food per head. Officers, servants, farm workers, players and anyone away stay. Whole-duchy runs split over several processes have no migration (it joins settlements every day).",
+    "movers": {
+     "take_animals": true,
+     "take_home": true,
+     "option": "Card 'Choose how hungry families move between settlements', recommended option (PROVISIONAL): movers take their animals with them, and move into an empty home in the new place if there is one, so its home plot is theirs; they already carried their food, coin, seed and tools. Options: 'once_in_years' (a family moves at most once in 3 years), 'to_work' (hungry families head for a town or the city), or none (as region-settle-3).",
+     "rule": "take_animals_and_home",
+     "once_in_years": 3,
+     "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Take animals, seed, get land\" (movers bring their animals, seed and goods, and get a field and an empty home where there is one)"
     }
-  },
-  "detail": {
-    "status": "Detail by distance (C1.5): daily summary when far away, adopted by the user on 2 December 2026. The 10 km is Claude's number, for review.",
-    "rule": "daily_summary",
-    "rule_options": {
-      "full": "every settlement runs hour by hour, wherever the player is",
-      "daily_summary": "settlements further than full_detail_within_km from the player live each person's day in two blocks (work, then the rest of the waking day) by the same rules, with every stock counted"
+   },
+   "classify_new_households": {
+    "enabled": true,
+    "note": "Bug fix (25-year run): households set up after the start (weddings) had no wealth class, so they were missing from the poor-short figures and from every rule that depends on class (534 of 888 households in the City by year 25). A newly married couple now takes the class of the groom's family (Claude's choice, for review); movers arrive as poor, as before."
+   },
+   "hamlet_due": {
+    "farthings_per_month": 1,
+    "applies_without": "market",
+    "note": "Card 'Choose who pays to keep up hamlet buildings', recommended option (PROVISIONAL): in a place with no market (so no toll for its treasury), every household pays 1 farthing a month into the treasury, if it has it. The treasury then pays for community repairs as everywhere else.",
+    "adopted": "user, 2 December 2026, 8:57 PM Halifax: \"1 farthing a month per household\" (option A), adding: when an official orders a new settlement, the founding settlement's council votes whether to sponsor it, and if yes decides what it supplies, how often, and the start-up help (sponsorship: details on a card)"
+   },
+   "founding": {
+    "enabled": true,
+    "hungry_households": 5,
+    "founders": 5,
+    "founded_name_parts": "place_names",
+    "note": "Card 'Choose when new settlements are founded', recommended option (PROVISIONAL): once a year, when a place holds more people than its land feeds and 5 or more of its households are hungry (under 5 days of food), 5 households found a hamlet on the best lawful site within a day's walk (30 km). They take their goods, animals and seed.",
+    "founders_from": "best_fed",
+    "founders_min_food_days": 60,
+    "timing_note": "Claude's numbers, for review, after the first proposed run (2 December 2026): the founders are the 5 untied households with the most food, each with at least 60 days of it (enough to reach their first harvest with some to spare). In the first try the 5 hungriest households left with under 5 days of food in January, when there is no wild food, and all of them starved within a month. Now the hungry stay behind, where the adopted care (kin, steward, almshouse) reaches them, and the homes the founders leave are free for them. Founding stays at the year's start, because each settlement's seasons run on its own clock.",
+    "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Overflow founds a hamlet\". Which households go (the best fed, 60 days of food) and the year-one closure to newcomers are Claude's numbers, for review."
+   },
+   "relevel": {
+    "enabled": true,
+    "note": "Missing piece (25-year run): a settlement's size level is worked out again from its people at each year's start. A place that reaches town size becomes a carrier hub with a carrier of its own (it starts with an empty cart and purse). Levels never fall back under this rule (Claude's choice, for review)."
+   },
+   "sponsorship": {
+    "enabled": true,
+    "adopted": "user, 2 December 2026, 8:57 PM Halifax: when an official orders a new settlement, the founding settlement's council votes whether to sponsor it; if yes, it decides what it can supply, how often, and the start-up help.",
+    "ordered_by": "own_leader_and_player_asks",
+    "ordered_by_note": "Card 'Choose who can order a new settlement that a council may sponsor', recommended option, built while the user decides (PROVISIONAL).",
+    "vote": {
+     "yes_when": "generosity_over_caution_or_plenty",
+     "plenty_store_days": 120,
+     "plenty_treasury_months": 12
     },
-    "full_detail_within_km": 10
-  },
-  "land_draws": {
-    "note": "Materials people take from the land, and where each comes from within the settlement's reach (reach_km in region.json 'support', 'sites'). Stocks are drawn nearest cell first. A yearly allowance renews at the start of each year from the land within reach, scaled by last year's growth.",
-    "timber": {"stock": "timber_g"},
-    "wattle": {"stock": "timber_g"},
-    "bark": {"stock": "timber_g"},
-    "brush": {"stock": "deadwood_g"},
-    "stone": {"deposit": "stone"},
-    "thatch": {"yearly_g_per_m2": {"marsh": 600}},
-    "hay": {"yearly_g_per_m2": {"pasture": 300, "heath_moor": 40}}
-  },
-  "land_draws_note": "Claude's numbers, for review: reed for thatch about 600 g a square metre of fen a year; hay about 300 g a square metre of pasture a year (half a meadow's crop, the rest grazed) and 40 g on heath.",
-  "forage_areas": {
-    "note": "The settlement's gathering grounds take their wild food from the region's land within reach, each from its kinds of land: what is offered this month (region.json 'renewables', 'wild_food'), times the share people gather (wild_food_gathered_permille in 'support'). Unchanged areas (village, commons) keep none.",
-    "woods": ["woodland", "heath_moor"],
-    "reedbed": ["marsh", "water"],
-    "fields": ["arable", "pasture"]
-  },
-  "grazing_land": {
-    "note": "Common pasture is limited to the grazing within reach: pasture, and heath and moor at the share given.",
-    "pasture_permille": 1000,
-    "heath_moor_permille": 500
+    "startup": {
+     "food_days": 60,
+     "keep_food_days": 60,
+     "money_permille_of_treasury": 100
+    },
+    "monthly": {
+     "pence_per_household": 1,
+     "months": 36
+    },
+    "player_ask_every_days": 30,
+    "note": "Claude's numbers, for review: each councillor votes yes if their generosity is above their caution, or if the commons store holds 120 days of food for the place and the treasury 12 months of the monthly help; most votes win and the leader breaks a tie (a hamlet's headman decides alone). Start-up help: up to 60 days of food for the founders from the commons store, never leaving under 60 days for the place itself, and up to a tenth of the treasury in coin. Then 1 penny a month per household of the new place, into its treasury, for up to 3 years; the council votes again each month and stops when the vote fails or the treasury cannot pay. A player may ask the same council once in 30 days.",
+    "ordered_by_adopted": "user, 2 December 2026, 10:41 PM Halifax, in words: \"various; The Duke or an officer of his court can submit an order for a region to found a new settlement, this could mean each settlement contributing what it can. The largest settlement has founding permission authority.\" Not built yet: the duke and his court wait for outside authority (C4.4); how the largest settlement grants permission is on a card."
+   }
   }
+ },
+ "detail": {
+  "status": "Detail by distance (C1.5): daily summary when far away, adopted by the user on 2 December 2026. The 10 km is Claude's number, for review.",
+  "rule": "daily_summary",
+  "rule_options": {
+   "full": "every settlement runs hour by hour, wherever the player is",
+   "daily_summary": "settlements further than full_detail_within_km from the player live each person's day in two blocks (work, then the rest of the waking day) by the same rules, with every stock counted"
+  },
+  "full_detail_within_km": 10
+ },
+ "land_draws": {
+  "note": "Materials people take from the land, and where each comes from within the settlement's reach (reach_km in region.json 'support', 'sites'). Stocks are drawn nearest cell first. A yearly allowance renews at the start of each year from the land within reach, scaled by last year's growth.",
+  "timber": {
+   "stock": "timber_g"
+  },
+  "wattle": {
+   "stock": "timber_g"
+  },
+  "bark": {
+   "stock": "timber_g"
+  },
+  "brush": {
+   "stock": "deadwood_g"
+  },
+  "stone": {
+   "deposit": "stone"
+  },
+  "thatch": {
+   "yearly_g_per_m2": {
+    "marsh": 600
+   }
+  },
+  "hay": {
+   "yearly_g_per_m2": {
+    "pasture": 300,
+    "heath_moor": 40
+   }
+  }
+ },
+ "land_draws_note": "Claude's numbers, for review: reed for thatch about 600 g a square metre of fen a year; hay about 300 g a square metre of pasture a year (half a meadow's crop, the rest grazed) and 40 g on heath.",
+ "forage_areas": {
+  "note": "The settlement's gathering grounds take their wild food from the region's land within reach, each from its kinds of land: what is offered this month (region.json 'renewables', 'wild_food'), times the share people gather (wild_food_gathered_permille in 'support'). Unchanged areas (village, commons) keep none.",
+  "woods": [
+   "woodland",
+   "heath_moor"
+  ],
+  "reedbed": [
+   "marsh",
+   "water"
+  ],
+  "fields": [
+   "arable",
+   "pasture"
+  ]
+ },
+ "grazing_land": {
+  "note": "Common pasture is limited to the grazing within reach: pasture, and heath and moor at the share given.",
+  "pasture_permille": 1000,
+  "heath_moor_permille": 500
+ }
 }

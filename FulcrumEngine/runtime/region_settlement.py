@@ -110,6 +110,10 @@ def found(r, cast, index=None, *, profile='region-settle-3', rules=None):
         w['straw_thatch'] = dict(prof['straw_thatch'])
     if prof.get('wood_trade'):
         w['wood_trade'] = {**prof['wood_trade'], 'sold': {}, 'since_day': 0}
+    if prof.get('classify_new_households', {}).get('enabled'):
+        w['classify_new_households'] = True  # region-settle-4: a wedding's household takes the groom's family's class
+    if (prof.get('migration') or {}).get('destination', {}).get('work') and w.get('labour'):
+        w['labour']['unfilled'] = {}  # region-settle-4: day labour wanted but not found (migration's work test)
     g = data()['grazing_land']
     grazing = (cover.get('pasture', 0) * g['pasture_permille'] + cover.get('heath_moor', 0) * g['heath_moor_permille']) // 1000
     asked = w.get('pasture_m2', 0)
@@ -243,7 +247,9 @@ def _settlement_day(rs):
     """One day of a settlement, after its region's day."""
     cal = region.data()['calendar']
     doy = rs['region']['day'] % cal['year_days']
-    people.advance(rs['world'], DAY)
+    ahead = rs.pop('ahead_s', 0)  # rise-world-1: hours the player's settlement has already lived today
+    if ahead < DAY:
+        people.advance(rs['world'], DAY - ahead)
     _close_day(rs)
     if doy == 0:
         _new_year(rs)
@@ -261,7 +267,7 @@ def advance(rs, days):
 
 # ---------------------------------------------------------------- several settlements (R4)
 
-def found_all(r, places, *, rules=None, cast_of=None, simulate=None):
+def found_all(r, places, *, rules=None, cast_of=None, simulate=None, profile='region-settle-3'):
     """Several settlements in one region (stage R4). places: {settlement id: (cast, cell)}. Where two reaches
     overlap, each cell belongs to the nearer settlement (the lower id on a tie), so no land is counted twice.
     simulate: only these settlements are made and run here (the others still count when land is shared out)."""
@@ -278,7 +284,7 @@ def found_all(r, places, *, rules=None, cast_of=None, simulate=None):
         if simulate is not None and sid not in simulate:
             continue  # placed (its land is its own) but run in another process
         cast, cell = places[sid]
-        rs = found(r, cast, cell, rules=rules)
+        rs = found(r, cast, cell, rules=rules, profile=profile)
         rs['reach'] = [i for i in rs['reach'] if owner[i][1] == sid]
         rs['id'] = sid
         _new_year(rs)   # allowances and wild food again, from the land that is its own
@@ -323,6 +329,8 @@ def advance_all(rw, days, after_day=None):
             _settlement_day(rw['places'][sid])
         import region_migration
         region_migration.advance(rw)
+        import region_growth
+        region_growth.end_of_day(rw)
         if after_day:
             after_day(rw)
 

@@ -1,0 +1,142 @@
+{
+ "schema_version": 1,
+ "id": "fulcrum-rise-world-1",
+ "status": "PROVISIONAL, 2 December 2026. The Rise of... You rebuilt on the living duchy (stage R5). The start ('grant near Greywater Reach') was adopted by the user on 2 December 2026, 7:56 PM Halifax. Every other number here is Claude's, for review, unless marked adopted.",
+ "profiles": {
+  "rise-world-1": {
+   "label": "The Rise of... You on the First Duchy: your household founds its own place on a lawful grant near Greywater Reach, where Steward Elin, Oren and Mira live, while the whole duchy lives around you",
+   "duchy": "first-duchy",
+   "city_people": 2500,
+   "settlement_profiles": {
+    "settle": "region-settle-4",
+    "carrier": "carrier-2",
+    "economy": "trade-2"
+   },
+   "settlement_profiles_note": "The rules the user adopted on 2 December 2026 (movers, the city's food, outside prices, founding, the hamlet due and council sponsorship). The earlier ones (region-settle-3, carrier-1, trade-1) can still be chosen at setup.",
+   "rules": {
+    "labour": "labour-1",
+    "cooking": "cook-split-1",
+    "plots": "plots-2",
+    "feasts": "feast-1",
+    "freetext": "freetext-1",
+    "contests": "contest-1-grounded"
+   },
+   "rules_note": "All adopted: wages in money, cooked meals, home plots by circumstance, feast days, free text with option 1 for F1 to F4, and Grounded contests (user, 2 December 2026).",
+   "start": "grant_near_reach",
+   "start_options": {
+    "grant_near_reach": "Greywater Reach is a hamlet in the duchy; your household gets the best lawful empty site within a day's walk of it (or the lawful site you name) and founds its own place there",
+    "inside_reach": "your household arrives at Greywater Reach and lives there (not built yet)",
+    "any_site": "any lawful site you pick; Greywater Reach stands nearby (not built yet)"
+   },
+   "reach": {
+    "name": "Greywater Reach",
+    "generated_households": 18,
+    "authored_cast": "greywater_cast.json",
+    "authored_wealth": {
+     "steward-home": "comfortable",
+     "oren-home": "modest",
+     "mira-home": "poor",
+     "bram-home": "modest"
+    },
+    "authored_days_of_food": 45,
+    "note": "Claude's numbers: 18 generated households beside the four authored ones make about 80 people (the needs list asks for 60 to 150). The authored households keep their people, kin and friendships; each gets a field and stores like a generated household, and Elin is the hamlet's steward."
+   },
+   "grant": {
+    "within_km": 30,
+    "note": "a day's walk, as for migration (adopted 30 km)"
+   },
+   "founder_household": {
+    "stock": {
+     "barley": 150000,
+     "pulses": 20000,
+     "onions": 10000,
+     "axe": 1,
+     "spade": 1,
+     "sickle": 1,
+     "knife": 1,
+     "money": 240
+    },
+    "seed": {
+     "barley": 20000
+    },
+    "field_m2": 1000,
+    "wealth_class": "modest",
+    "company": {
+     "solo": [],
+     "sibling": [
+      {
+       "name": "Rowan",
+       "age": 24,
+       "sex": "m",
+       "job": "farmer"
+      }
+     ],
+     "family": [
+      {
+       "name": "Hale",
+       "age": 34,
+       "sex": "m",
+       "job": "farmer",
+       "kin": "spouse"
+      },
+      {
+       "name": "Wyn",
+       "age": 8,
+       "sex": "f",
+       "job": "child",
+       "kin": "child"
+      }
+     ]
+    },
+    "first_project": "hovel",
+    "note": "Claude's numbers: about 30 days of grain for two adults, a little seed, a tool each for felling, digging, reaping and cutting, and 60 pence. No home is built yet: the household camps, and a hovel is its first project. The founder is the player; the rest of the household follows its usual routine.",
+    "founder": {
+     "age": 26,
+     "sex": "f",
+     "job": "farmer",
+     "traits": {
+      "generosity": 50,
+      "diligence": 60,
+      "caution": 50,
+      "sociability": 50,
+      "pride": 50
+     }
+    },
+    "wild_food_per_person": {
+     "woods": {
+      "forage_g": 6000,
+      "regrow_g_per_day": 300
+     },
+     "reedbed": {
+      "forage_g": 1500,
+      "regrow_g_per_day": 80
+     },
+     "fields": {
+      "forage_g": 2000,
+      "regrow_g_per_day": 100
+     }
+    },
+    "wild_food_note": "Claude's numbers: wild food around the new site per person in the household, what it holds and how fast it grows back. The founder can change age, sex and traits at setup."
+   },
+   "interrupt_on": [
+    "death",
+    "death_warning",
+    "ruinous",
+    "starving",
+    "injured",
+    "theft",
+    "offer",
+    "moved_in",
+    "founded"
+   ],
+   "interrupt_note": "Waiting stops when the player's household is told of any of these (Claude's list, for review).",
+   "news": {
+    "carrier_brings_news": true,
+    "note": "When the carrier calls at the player's settlement it tells what it saw on its round this week: deaths, hunger, settlements founded, and prices. Players and characters act only on what they saw, were told or inferred (C1.3)."
+   },
+   "travel_food_days": 3,
+   "travel_food_note": "Claude's number: when the founder walks to another settlement they take 3 days of their own food from the household's stores, and bring home what is left.",
+   "start_adopted": "user, 2 December 2026, 7:56 PM Halifax: \"Grant near Greywater Reach\""
+  }
+ }
+}

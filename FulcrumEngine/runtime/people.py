@@ -593,6 +593,7 @@ def _trader(w):
                 continue
             percent = spec['buys_at_percent'] if material in spec['keep_g'] else economy.buys_at_percent(w, spec['buys_at_percent'])
             percent = _wood_price_percent(w, material, percent)
+            percent = min(percent, w.get('carrier_pays_percent', {}).get(material, percent))  # carrier-2
             pay = _price(w, material, surplus) * percent // 100
             pay = min(pay, w['stocks']['trader'].get('money', 0))
             if pay <= 0:
@@ -618,6 +619,7 @@ def _trader(w):
         for material in spec['keep_g']:
             surplus = min(w['stocks'][account].get(material, 0), wants.get(material, 0))
             percent = _wood_price_percent(w, material, spec['buys_at_percent'])
+            percent = min(percent, w.get('carrier_pays_percent', {}).get(material, percent))  # carrier-2
             pay = min(_price(w, material, surplus) * percent // 100, w['stocks']['trader'].get('money', 0)) if surplus > 0 else 0
             if pay > 0:
                 _move(w, account, 'trader', material, surplus, 'sold to the trader')

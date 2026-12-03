@@ -153,7 +153,7 @@ def _marriages(w):
     """Once a month, unmarried adults who are fond of each other may marry and set up a household."""
     P = _p()
     single = [p for p, v in w['people'].items() if v['alive'] and MARRY_AGES[0] <= v['age'] <= MARRY_AGES[1]
-              and not _spouse(w, p) and v['health'] == 'well' and p not in w['away']]
+              and not _spouse(w, p) and v['health'] == 'well' and p not in w['away'] and not v.get('player')]
     men = [p for p in single if w['people'][p]['sex'] == 'm']
     women = [p for p in single if w['people'][p]['sex'] == 'f']
     taken = set()
@@ -206,6 +206,8 @@ def _wed(w, man, bride):
                    and buildings.building(b['type'])['category'] == 'home'), None)
     w['households'][hid] = {'name': f'the {surname} household', 'home': 'village', 'members': [], 'auto': True,
                             'meal_policy': 'equal', 'founded_at': w['seconds']}
+    if w.get('classify_new_households'):  # region-settle-4: the groom's family's class (Claude's choice, for review)
+        w['households'][hid]['wealth_class'] = w['households'][old[man]].get('wealth_class', 'poor')
     w['stocks'][hid] = {}
     w['stocks']['seed:' + hid] = {}
     for person, origin in old.items():

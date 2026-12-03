@@ -2199,3 +2199,166 @@ stock):
   of meat pie spoiled in year 1 out of 633 kg. That is batch overshoot and partial
   batches; delivered pies are eaten first.
 - Saved size grows by about 60 KB a year (1,762 KB against 1,702 KB at one year).
+
+### The first duchy over 25 years (asked for by the user, 2 December 2026)
+
+The user asked for a duchy with a city and a spread of lesser settlements, run for 25
+years. `tools/duchy_years.py` runs it: the first duchy (120 x 120 km), the city site filled
+with 2,500 people by the settlement generator, both towns, the 3 large villages, the 5
+small villages and the 12 hamlets. Every adopted rule is on: `labour-1`, `cook-split-1`,
+`trade-1`, `plots-2`, `feast-1`, `region-settle-3` and `carrier-1`. With no player, every
+settlement runs in daily summary.
+
+**What the run showed** (6,827 people at the start; the full report with every year is the
+artifact "The First Duchy over 25 years", and the yearly files are in the project files
+under `duchy-25-years/`):
+
+- 9,219 people after 25 years: 6,705 births and 3,837 deaths, 145 of them from hunger.
+  107 of the hunger deaths were in Henmere in year 6, an ordinary year, after a wave of
+  hungry newcomers arrived.
+- Poor households were short of food on 2.5% of days in year 1 and 12.4% in year 25,
+  just over the 12% target.
+- Coin grew tenfold, from 1.5 million to 14.8 million farthings. Carriers sold 26.7
+  million worth of goods beyond the duchy and bought 6.7 million.
+- Community buildings in the hamlets fell to 0% (44 of 424 by year 25). Hamlets have no
+  treasury, while the larger treasuries grew to 1.46 million.
+- Hungry families bounced between settlements: about 17,000 moves in 25 years. Movers
+  arrived with one bare field and nothing else, went hungry again and moved on.
+- The city never drew migrants and never went hungry. Its food came from unlimited
+  outside trade and play-scale cabbage, not from its countryside.
+- Found by the run and fixed (bugs, in `region-settle-4`): households made by weddings had
+  no wealth class; settlement levels were never re-read (Henmere and Thornden reached
+  town size by headcount); and two moves to one place on the same day were each counted
+  as if the other had not happened.
+- Still open (balancing): the settlement farm stops working in year 3; play-scale yields
+  make land a weak limit; a year now takes about 9 to 20 minutes to run.
+- A speed fix for buying repair materials (`production.procure`) gives identical results
+  and is about 40% faster.
+
+### Fixes from the 25-year run (`region-settle-4`, `carrier-2`, `trade-2`, 2 December 2026, PROVISIONAL)
+
+These are the recommended options on the user's five cards of 2 December 2026, built as
+new opt-in profiles so they can be tried. **Adopted so far:** how hungry families move, "Take animals, seed, get land", and how the city gets its food, "Village grain, outside
+food limited", coin piling up, "Price falls as hubs sell more", and new settlements, "Overflow founds a
+hamlet" (user, 2 December 2026, 7:55 PM Halifax), and hamlet buildings, "1 farthing a month per
+household" (user, 8:57 PM Halifax). With that answer the user added a rule: when an official orders
+a new settlement, the founding settlement's council votes whether to sponsor it; if it votes yes, it
+decides what it can supply, how often, and the start-up help. Who may order a founding is on a card; the recommended
+option is built while the user decides: the crowded place's own leader orders it, and a player founding
+on a grant may ask a nearby council. The vote and the amounts are Claude's numbers, for review:
+
+- Each councillor votes yes if their generosity is above their caution, or if the commons store holds
+  120 days of food for the place and the treasury 12 months of the monthly help. Most votes win; the
+  leader breaks a tie; a hamlet's headman decides alone. Every vote is minuted with each councillor's vote.
+- Start-up help: up to 60 days of food for the founders from the commons store, never leaving under
+  60 days for the place itself, shared by need, and a tenth of the treasury in coin.
+- Then 1 penny a month per household of the new place, into its treasury, for up to 3 years. The
+  council votes again each month, and the help stops when the vote fails or the treasury cannot pay.
+- **Who may order a founding (user, 2 December 2026, 10:41 PM Halifax, in words):** "The Duke or an
+  officer of his court can submit an order for a region to found a new settlement, this could mean each
+  settlement contributing what it can. The largest settlement has founding permission authority." Not
+  built yet: the duke's court waits for outside authority (C4.4). **Permission (user, 2 December 2026,
+  10:46 PM Halifax, "Its council votes"):** the largest settlement's council votes on each founding
+  (yes if more generous than cautious, or it has plenty); if yes, the councils within a day's walk vote
+  on what to give. Until then the built version (the crowded place's own leader orders it, and a
+  player may ask) stands in.
+- In Rise the founder asks in person (`ask_help` at the council's settlement), at most once in 30 days.
+  In the test game, Greywater Reach's council voted no.
+
+Rise (`rise-world-1`) now uses these adopted profiles (`region-settle-4`, `carrier-2`, `trade-2`) by default. The adopted profiles
+(`region-settle-3`, `carrier-1`, `trade-1`) are unchanged, and a game on them gives the
+same results as before, byte for byte.
+
+| Card | Recommended option, as built | Profile | Claude's numbers |
+| --- | --- | --- | --- |
+| How hungry families move | Movers take their animals, seed and goods, and move into an empty home where there is one. A place counts work it cannot fill as room (4 people per unfilled worker over the last 30 days). Moves on the same day count together. | `region-settle-4` | 4 people per worker, 30 days |
+| How the city gets its food | Carriers buy village grain beyond 60 days' food (`trader_buys_grain`). Food from beyond the duchy is capped at one ordinary visit's worth per 100 people served. Carriers keep food for 4 visits. | `trade-2`, `carrier-2` | 100 people per visit, 4 visits |
+| Coin piling up | Buyers beyond the border pay 10% less for each 10 tonnes of a good a hub sold them that year, never below 20% | `carrier-2` | 10 t, 10%, floor 20% |
+| Hamlet buildings | Every household in a place without a market pays 1 farthing a month into the treasury | `region-settle-4` | 1 farthing a month |
+| New settlements | At the start of a year, a place over what its land feeds with 5 or more hungry households sends 5 households to found a hamlet on the best lawful site within a day's walk (30 km). They take their people, kin, goods, seed and animals. A road joins it to the nearest larger place, and the carriers redraw their rounds. | `region-settle-4` | 5 hungry households, 5 founders |
+
+Also in `region-settle-4` (bug fixes the user does not need to choose): new households take
+the groom's wealth class; settlement levels are re-read at the start of each year and
+never fall back; a player character is never married off by the simulation.
+
+A new settlement founded during play starts with what its founders carried and nothing
+else: no garden beds, home animals, hay or settlement farm appear from nowhere
+(`founded_during_play`). Every founding and move conserves people, goods and animals; the
+tests check it.
+
+**First try of the proposed run (found and fixed, 2 December 2026).** In year 2 the first
+two new hamlets were founded by the 5 hungriest households of the city, with under 5 days
+of food each, on 1 January, when there is no wild food. All 36 founders starved within a
+month, and 63 hungry newcomers joined the new hamlet before anything had been harvested.
+Two changes, both Claude's numbers for review:
+
+- The founders are the 5 untied households with the most food, each with at least 60
+  days of it. The hungry stay where the adopted care (kin, steward, almshouse) reaches them,
+  and the homes the founders leave are free for them. If fewer than 5 households have 60
+  days of food, no hamlet is founded that year and the reason is recorded.
+- A settlement founded during play takes no newcomers in its first 365 days. The player's
+  own grant in Rise counts as founded on day 0.
+
+Founding stays at the year's start, because each settlement's seasons run on its own clock.
+
+**Second try (found and fixed, 2 December 2026).** By year 2 the carriers had no coin left, and the
+city's poor were short of food on 18% of days, with 9 deaths from hunger. Two bugs stopped the adopted
+options from working as chosen:
+
+- Grain the carriers bought from villages for the city was sold beyond the border at the falling
+  price. Under `carrier-2` food is no longer sold abroad: village grain feeds the duchy.
+- A carrier kept buying goods at the usual price and selling them abroad at the fallen one, losing
+  coin on every load. Under `carrier-2` it offers a settlement no more for a good than outside buyers
+  now pay it for that good.
+
+The adopted profiles are unchanged: a 12-day duchy check gives the same result, byte for byte.
+
+**The rerun on the adopted rules (stopped after 2 of 25 years at the user's request).** Year 1:
+6,940 people, 141 deaths and none from hunger, poor short of food on 3.8% of days, coin +16% (+39% on the
+old rules). Year 2: 7,007 people, 173 deaths and none from hunger, poor short on 9.8% of days, coin -9%.
+The carriers keep coin and buy imports. No hamlet was founded in year 2, because no crowded place had 5
+households with 60 days of food. Families still move a lot (Henmere took 173 people and lost 157), which
+needs looking at. Henmere grew to town size and got its own carrier with an empty purse. The yearly files
+are in the project files under `duchy-25-years-proposed/`.
+
+### The Rise of... You on the living duchy (`rise-world-1`, R5, 2 December 2026, PROVISIONAL)
+
+The Rise campaign rebuilt on the region, settlement and carrier systems
+(`runtime/rise_world.py`, numbers in `data/rise_world.json`, API in
+`docs/engine/RISE_WORLD_API.md`). The start is the recommended option on the user's card of
+2 December 2026 ("Grant near Greywater Reach"), **adopted by the user on 2 December 2026,
+7:56 PM Halifax**.
+
+- **The world:** the first duchy with its city (2,500 people) and every settlement, all
+  living. Greywater Reach is added as a hamlet: Steward Elin, Oren, Mira and Bram keep their
+  people, kin and friendships, and 18 generated households live beside them (about 80
+  people). Elin is its steward.
+- **The start:** the player's household gets the best lawful empty site with water within a
+  day's walk (30 km, adopted) of the Reach, or a lawful site the player names. It camps with
+  about 30 days of grain for two adults, 20 kg of seed barley, a 1,000 m² field, an axe, a
+  spade, a sickle, a knife and 60 pence. Its first project is a hovel. The company can be
+  alone, with a brother (Rowan) or with a spouse and child (Hale and Wyn). These are
+  Claude's numbers, for review.
+- **Time:** the player's settlement runs hour by hour. At midnight the whole duchy closes the
+  day: every other settlement, the carriers, migration and growth. Settlements more than
+  10 km away run in daily summary (adopted). Waiting stops when the household hears of a
+  death, a warning of death, ruin, hunger, an injury, a theft, an offer, newcomers or a new
+  settlement (Claude's list).
+- **Travel:** the founder walks by road. The trip takes the road's walking time, and the
+  founder takes 3 days of food from home (Claude's number) and brings home what is left.
+  While away, the founder is a visitor at the other place, and their own household runs
+  without them.
+- **Knowledge (C1.3):** the player learns what their household saw or was told: notices in
+  their own settlement, public news where they are, and the carrier's news of its round when
+  it calls. Views show only what the founder can see.
+- **Free text:** `freetext-1` with option 1 for F1 to F4, and Grounded contests (adopted).
+- **Asking for help:** while visiting a settlement, the founder can ask its council to sponsor their
+  new place (see sponsorship above). The council votes; the engine decides.
+- **Commands are atomic and played once:** a request id is played only once, and a command
+  that fails changes nothing. A game replays exactly from its options and log. Saves are
+  gzipped JSON, about 26 MB without the city.
+
+**Known gaps** (to do, not rules): the Reach is placed on the best free site in the duchy, so
+the grant can be up to 30 km away (6 hours' walk in the test seed). Hearing is coarse:
+everyone in the same place hears speech. The receipt's digest does not yet include
+friendships. Saves with the city are large.

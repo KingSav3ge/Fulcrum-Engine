@@ -46,6 +46,51 @@
    },
    "heirless_money_to": "treasury",
    "heirless_note": "The coin of a household that dies out with no kin goes to the treasury, which spends it on wages and repairs, instead of sitting unused in the steward's food store."
+  },
+  "trade-2": {
+   "thrifty_buying": {
+    "enabled": true,
+    "note": "A household short of food buys the food that gives the most energy for its money first. Only the week of variety it wants (food groups it lacks) is bought by preference. Before this, buyers took the food with the shortest shelf life first, which at the trader meant cheese at nearly six times barley's price for the same energy."
+   },
+   "trader_buys": {
+    "enabled": false,
+    "buys_at_percent": 80,
+    "keep_g": {
+     "wool": 5000,
+     "yarn": 2000,
+     "cloth": 2000,
+     "hide": 10000,
+     "leather": 2000,
+     "tallow": 2000,
+     "plank": 50000
+    },
+    "buys_up_to_g": {
+     "wool": 3000,
+     "yarn": 1000,
+     "cloth": 1000,
+     "hide": 3000,
+     "leather": 1000,
+     "tallow": 2000,
+     "plank": 20000
+    },
+    "note": "Option B (not on by default): worked and animal goods the trader takes back to town, besides timber, wattle and thatch, at 80% of the published value with a capped demand each visit. Households keep enough for their own crafts first."
+   },
+   "trader_buys_grain": {
+    "enabled": true,
+    "keep_days": 60,
+    "buys_up_to_g": {
+     "barley": 6000,
+     "rye": 6000,
+     "wheat": 6000,
+     "oats": 4000,
+     "pulses": 3000
+    },
+    "note": "Option: the trader also buys grain a household holds beyond 60 days of its own food.",
+    "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Village grain, outside food limited\" (carriers buy village grain beyond 60 days of food for the city)"
+   },
+   "heirless_money_to": "treasury",
+   "heirless_note": "The coin of a household that dies out with no kin goes to the treasury, which spends it on wages and repairs, instead of sitting unused in the steward's food store.",
+   "label": "trade-1 with the trader (or carrier) also buying grain a household holds beyond 60 days of its own food, so village grain can reach the city (PROVISIONAL, 2 December 2026: the recommended option on the card 'Choose how the city gets its food'; not adopted)"
   }
  }
 }

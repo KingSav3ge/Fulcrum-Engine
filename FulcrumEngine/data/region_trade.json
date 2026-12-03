@@ -1,19 +1,92 @@
 {
-  "schema_version": 1,
-  "status": "R4 (2 December 2026): trade between a region's settlements. The rule (carriers on the roads, carrier-1) was adopted by the user on 2 December 2026; every number is Claude's, for review.",
-  "profiles": {
-    "carrier-1": {
-      "label": "carriers on the roads: each town's carrier goes round the settlements nearest to it by road every week, carrying goods and coin between them; outside goods come in through the towns and are paid for",
-      "hub_levels": ["town", "city"],
-      "visit_every_days": 7,
-      "start_visits_of_goods": 1,
-      "imports": ["salt", "iron", "lead", "dried_fish", "salt_pork", "cheese", "axe", "sickle", "spade", "billhook", "knife",
-                  "cabbage_seed", "onion_sets", "turnip_seed", "wheat", "rye", "oats", "pulses", "barley"],
-      "imports_note": "What the carrier can buy from beyond the region, at its hub, each week: up to one ordinary trader's visit's goods for each settlement it serves (materials.json 'trader', 'brings'), as far as its coin allows above its reserve, at the published price. Coin paid leaves the region.",
-      "exports_note": "Goods the carrier sells beyond the region at its hub, each week: everything that is not food and not on the imports list, and food beyond keep_food_visits of the circuit's ordinary food, at abroad_buys_at_percent of the published price. Coin received enters the region.",
-      "abroad_buys_at_percent": 80,
-      "keep_food_visits": 2,
-      "coin_reserve_visits": 1
-    }
+ "schema_version": 1,
+ "status": "R4 (2 December 2026): trade between a region's settlements. The rule (carriers on the roads, carrier-1) was adopted by the user on 2 December 2026; every number is Claude's, for review.",
+ "profiles": {
+  "carrier-1": {
+   "label": "carriers on the roads: each town's carrier goes round the settlements nearest to it by road every week, carrying goods and coin between them; outside goods come in through the towns and are paid for",
+   "hub_levels": [
+    "town",
+    "city"
+   ],
+   "visit_every_days": 7,
+   "start_visits_of_goods": 1,
+   "imports": [
+    "salt",
+    "iron",
+    "lead",
+    "dried_fish",
+    "salt_pork",
+    "cheese",
+    "axe",
+    "sickle",
+    "spade",
+    "billhook",
+    "knife",
+    "cabbage_seed",
+    "onion_sets",
+    "turnip_seed",
+    "wheat",
+    "rye",
+    "oats",
+    "pulses",
+    "barley"
+   ],
+   "imports_note": "What the carrier can buy from beyond the region, at its hub, each week: up to one ordinary trader's visit's goods for each settlement it serves (materials.json 'trader', 'brings'), as far as its coin allows above its reserve, at the published price. Coin paid leaves the region.",
+   "exports_note": "Goods the carrier sells beyond the region at its hub, each week: everything that is not food and not on the imports list, and food beyond keep_food_visits of the circuit's ordinary food, at abroad_buys_at_percent of the published price. Coin received enters the region.",
+   "abroad_buys_at_percent": 80,
+   "keep_food_visits": 2,
+   "coin_reserve_visits": 1
+  },
+  "carrier-2": {
+   "label": "carrier-1, with the recommended options on the cards of 2 December 2026 (PROVISIONAL, not adopted): outside buyers pay less the more a hub sells them in a year, and food from beyond the region is limited",
+   "hub_levels": [
+    "town",
+    "city"
+   ],
+   "visit_every_days": 7,
+   "start_visits_of_goods": 1,
+   "imports": [
+    "salt",
+    "iron",
+    "lead",
+    "dried_fish",
+    "salt_pork",
+    "cheese",
+    "axe",
+    "sickle",
+    "spade",
+    "billhook",
+    "knife",
+    "cabbage_seed",
+    "onion_sets",
+    "turnip_seed",
+    "wheat",
+    "rye",
+    "oats",
+    "pulses",
+    "barley"
+   ],
+   "imports_note": "What the carrier can buy from beyond the region, at its hub, each week: up to one ordinary trader's visit's goods for each settlement it serves (materials.json 'trader', 'brings'), as far as its coin allows above its reserve, at the published price. Coin paid leaves the region.",
+   "exports_note": "Goods the carrier sells beyond the region at its hub, each week: everything that is not food and not on the imports list, and food beyond keep_food_visits of the circuit's ordinary food, at abroad_buys_at_percent of the published price. Coin received enters the region.",
+   "abroad_buys_at_percent": 80,
+   "keep_food_visits": 4,
+   "coin_reserve_visits": 1,
+   "abroad_price_drop": {
+    "per_t": 10,
+    "percent": 10,
+    "floor_percent": 20,
+    "note": "Card 'Choose how to stop coin piling up', recommended option: buyers beyond the border pay 10% less for every whole 10 tonnes of a good a hub has sold them since the year began, never below 20% of their usual 80%.",
+    "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Price falls as hubs sell more\" (10% less per 10 t a hub sold abroad that year, never below 20%)"
+   },
+   "import_food_cap": {
+    "people_per_visit": 100,
+    "note": "Card 'Choose how the city gets its food', recommended option: food bought beyond the region each week is at most one ordinary trader's visit of food for every 100 people the carrier serves (non-food imports as before). Village grain reaches the carriers through economy profile trade-2.",
+    "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Village grain, outside food limited\" (food from beyond the duchy capped at one visit per 100 people served)"
+   },
+   "keep_food_note": "Claude's number, for review: the carrier keeps up to 4 visits' worth of the circuit's food (2 before) before selling the rest abroad, so grain bought in the villages can reach the city.",
+   "sell_food_abroad": false,
+   "pass_on_outside_price": true,
+   "carrier_buying_note": "Bug fixes found by the rerun (2 December 2026), so the adopted options work as chosen: (1) grain the carriers buy from villages is for the duchy's own people, so it is not sold beyond the border; before, it was sold abroad at the falling price and the carriers ran out of coin. (2) A carrier pays a settlement no more for a good than outside buyers now pay it for that good; before, it kept buying at the usual price and selling at the fallen one, losing coin on every load."
   }
+ }
 }
