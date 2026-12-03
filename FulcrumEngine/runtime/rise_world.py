@@ -46,14 +46,20 @@ PLAYER_SID, REACH_SID = 'home', 'reach'
 SCHEMA = 'fulcrum-rise-world-1'
 
 
+DEFAULT_PROFILE = 'rise-world-2'
+
+
 @lru_cache(maxsize=1)
 def data():
     d = json.loads((DATA / 'rise_world.json').read_text(encoding='utf-8'))
     assert d['schema_version'] == 1
+    for name, prof in list(d['profiles'].items()):  # a profile can be another with changes ('based_on')
+        if 'based_on' in prof:
+            d['profiles'][name] = {**d['profiles'][prof['based_on']], **prof}
     return d
 
 
-def spec(game_or_profile='rise-world-1'):
+def spec(game_or_profile=DEFAULT_PROFILE):
     name = game_or_profile['profile'] if isinstance(game_or_profile, dict) else game_or_profile
     return data()['profiles'][name]
 
@@ -152,7 +158,7 @@ def new_game(options=None):
     'sibling', 'family'), grant_cell (a cell index for the grant, else the best lawful site near the Reach),
     settlement_profiles ({'settle', 'carrier', 'economy'}), city_people."""
     options = dict(options or {})
-    sp = spec(options.get('profile', 'rise-world-1'))
+    sp = spec(options.get('profile', DEFAULT_PROFILE))
     seed = options.get('seed', 'rise-world-1')
     profiles = {**sp['settlement_profiles'], **options.get('settlement_profiles', {})}
     rules = {**sp['rules'], 'economy': profiles['economy']}
@@ -210,7 +216,7 @@ def new_game(options=None):
     import construction
     construction.start(w, sp['founder_household']['first_project'], 'founder-home',
                        'rise-world-1: a new household on its grant needs shelter first', for_household='founder-home')
-    game = {'schema': SCHEMA, 'profile': options.get('profile', 'rise-world-1'), 'options': options, 'rw': rw,
+    game = {'schema': SCHEMA, 'profile': options.get('profile', DEFAULT_PROFILE), 'options': options, 'rw': rw,
             'player': {'sid': PLAYER_SID, 'pid': 'founder', 'at': PLAYER_SID, 'routine': False},
             'log': [], 'receipts': {}, 'knowledge': {}, 'seen_notices': {}, 'day': 0}
     _learn(game, 'founder', {'kind': 'grant', 'how': 'told', 'text': f'You hold a grant of land: {grant_why}.'})
@@ -315,14 +321,59 @@ def _one_hour(game):
     rw = game['rw']
     rs = rw['places'][game['player']['sid']]
     w = rs['world']
-    P.advance(w, HOUR)
+    _live_hour(game, game['player']['sid'])
     rs['ahead_s'] = rs.get('ahead_s', 0) + HOUR
     if game['player']['at'] != game['player']['sid']:
         other = rw['places'][game['player']['at']]
-        P.advance(other['world'], HOUR)
+        _live_hour(game, game['player']['at'])
         other['ahead_s'] = other.get('ahead_s', 0) + HOUR
     if rs['ahead_s'] >= DAY:
         _close_day(game)
+
+
+def _hub_of(game, sid):
+    trade = game['rw'].get('trade')
+    if not trade:
+        return None
+    return next((h for h, members in trade['circuits'].items() if sid in members), None)
+
+
+def carrier_visit_today(w):
+    t = materials.data()['trader']
+    return (w['seconds'] // DAY) % t['every_days'] == t['every_days'] - 1
+
+
+def _live_hour(game, sid):
+    """One hour of a place lived hour by hour. Under a profile with carrier_calls_at_player, the region's carrier
+    calls at its arrival hour on its visit day, as it does at every other place at its day's close."""
+    rw = game['rw']
+    w = rw['places'][sid]['world']
+    hub = _hub_of(game, sid) if spec(game).get('carrier_calls_at_player') else None
+    t = materials.data()['trader']
+    calls = (hub and w['conditions'].get('trader') and (w['seconds'] // HOUR) % 24 == t['arrives_hour']
+             and carrier_visit_today(w))
+    if not calls:
+        P.advance(w, HOUR)
+        return
+    c = rw['trade']['carriers'][hub]
+    w['carrier_in'] = c['stock']
+    pays = region_trade._outside_pays(rw, c, region_trade.data()['profiles'][rw['trade']['profile']])
+    if pays:
+        w['carrier_pays_percent'] = pays
+    for m, q in c['stock'].items():
+        region_trade._add(c['ledger']['to_settlements'], m, q)
+    c['stock'] = {}
+    P.advance(w, HOUR)
+    w.pop('carrier_pays_percent', None)
+    back = w.pop('carrier_out', None)
+    if back is None:
+        back = w.pop('carrier_in')
+    else:
+        c['stats']['visits'] += 1
+    for m, q in back.items():
+        region_trade._add(c['stock'], m, q)
+        region_trade._add(c['ledger']['from_settlements'], m, q)
+    w['carrier_called'] = True  # region_trade.advance: the carrier has been here today already
 
 
 def _close_day(game):
@@ -369,18 +420,93 @@ def wait(game, hours=0, days=0, until=None, max_days=30):
 
 # ---------------------------------------------------------------- acts
 
+def carrier_context(game):
+    """What the founder knows of the carrier serving where they are: whether it is here now and when it calls."""
+    import everyday
+    pl = game['player']
+    hub = _hub_of(game, pl['at'])
+    if hub is None:
+        return None
+    w = _world_at(game)
+    t = materials.data()['trader']
+    stays = everyday.data()['carrier']['stays_until_hour']
+    hour = (w['seconds'] // HOUR) % 24
+    rw = game['rw']
+    c = rw['trade']['carriers'][hub]
+    here = (bool(spec(game).get('carrier_calls_at_player')) and w['conditions'].get('trader')
+            and carrier_visit_today(w) and t['arrives_hour'] <= hour < stays)
+    day = w['seconds'] // DAY
+    next_day = day + (t['every_days'] - 1 - day % t['every_days']) % t['every_days']
+    if next_day == day and hour >= stays:
+        next_day += t['every_days']
+    when = (f'The carrier is here until {stays}:00.' if here else
+            f'The carrier is not here now. It calls every {t["every_days"]} days from {t["arrives_hour"]}:00 to {stays}:00; '
+            f'next on day {next_day}' + (' (today)' if next_day == day else '') + '.')
+    return {'here': here, 'when': when, 'stock': c['stock'], 'ledger': c['ledger'],
+            'pays_percent': region_trade._outside_pays(rw, c, region_trade.data()['profiles'][rw['trade']['profile']])}
+
+
+def _everyday_text(w, a):
+    """What the founder saw of their own everyday action, in plain words."""
+    verb = a['verb']
+    f = (a.get('facts') or [{}])[0]
+    if a['status'] in ('rejected', 'unclear'):
+        return f'You could not {verb.replace("_", " ")}: {a.get("reason") or "it was not clear what you meant"}'
+    h = f.get('hours', 0)
+    hours = f'{h} hour' + ('' if h == 1 else 's')
+    tail = f' You stopped: {f["stopped_because"]}.' if f.get('stopped_because') else ''
+    if a['status'] == 'interrupted':
+        tail += ' You stopped when you heard news.'
+    if f.get('fact') == 'gathered':
+        return f'You gathered {materials.display(f["material"], f["grams"])} of {f["material"]} in {hours}.{tail}'
+    if f.get('fact') == 'built':
+        left = ('The building is finished.' if f['project_status'] == 'done'
+                else f'About {f["labour_left_hours"]} hours of building work remain.')
+        return f'You worked {hours} on the {f["type"]}. {left}{tail}'
+    if f.get('fact') == 'farmed':
+        return f'You worked {hours} in the fields ({verb}).{tail}'
+    if f.get('fact') == 'fetched_water':
+        return f'You fetched water for {hours}; water is drawn as it is needed, so none is stored.{tail}'
+    if f.get('fact') == 'rested':
+        return f'You rested for {hours}.{tail}'
+    if f.get('fact') == 'meal':
+        if f.get('cooked_by') == a.get('actor'):
+            return f'You cooked {str(f.get("dish") or "a meal").replace("_", " ")} and your household ate.'
+        return 'You ate with your household' + (f' ({str(f["dish"]).replace("_", " ")}).' if f.get('dish') else '.')
+    if f.get('fact') == 'ate':
+        return f'You ate from the food you carried ({f["kcal"]} kcal).'
+    if f.get('fact') in ('bought', 'sold'):
+        return (f'You {f["fact"]} {materials.display(f["material"], f["quantity"])} of {f["material"].replace("_", " ")} '
+                f'for {P._display_money(w, f["coins"])}.')
+    return f'You tried to {verb.replace("_", " ")}: {a["status"]}.{tail}'
+
+
 def act(game, text, request_id, interpretation=None, confirmed=False):
-    """Free text from the player (freetext-1): the interpreter's reading (or the rule-based parser's) is
-    reviewed against what the founder can see and own, then the engine plays it."""
+    """Free text from the player (freetext-1, or freetext-2 with the everyday verbs): the interpreter's reading
+    (or the rule-based parser's) is reviewed against what the founder can see and own, then the engine plays
+    it. Everyday actions take time: the whole duchy lives while the founder works."""
+    import everyday
     w = _world_at(game)
     pid = _pid_at(game)
     interp = interpretation or freetext.parse(w, pid, text)
     interp['actor'] = pid
-    rec = freetext.resolve(w, interp, request_id, confirmed=confirmed)
+    ctx = {'home': game['player']['at'] == game['player']['sid'], 'carrier_fn': lambda: carrier_context(game)}
+
+    def advance():
+        before = len(game['knowledge'].get(game['player']['pid'], []))
+        _one_hour(game)
+        _absorb_notices(game)
+        return bool(_interrupted(game, before))
+    rec = freetext.resolve(w, interp, request_id, confirmed=confirmed, ctx=ctx, advance=advance)
+    _hold(game)
+    daily = everyday.enabled(w)
     for a in rec.get('attempts', []):
-        _learn(game, game['player']['pid'], {'kind': 'attempt', 'how': 'saw', 'where': game['player']['at'],
-                                             'text': f'You tried to {a["verb"]}' + (f' {_name_of(w, a["target"])}' if a.get('target') else '')
-                                             + f': {a["status"]}.'})
+        if daily and a['verb'] in everyday.verbs():
+            text = _everyday_text(w, {**a, 'actor': pid})
+        else:
+            text = (f'You tried to {a["verb"]}' + (f' {_name_of(w, a["target"])}' if a.get('target') else '')
+                    + f': {a["status"]}.')
+        _learn(game, game['player']['pid'], {'kind': 'attempt', 'how': 'saw', 'where': game['player']['at'], 'text': text})
     for s in rec.get('said', []):
         _learn(game, game['player']['pid'], {'kind': 'said', 'how': 'saw', 'where': game['player']['at'],
                                              'text': f'You said: "{s["words"]}"'})

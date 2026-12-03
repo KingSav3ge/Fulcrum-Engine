@@ -90,6 +90,9 @@ def plan(w, household, present, hour):
     cook = None
     if w['stocks'][household].get(fuel['material'], 0) >= fuel['g_per_meal']:
         cook = choose_cook(w, present, hour)
+        wanted = w['households'][household].pop('cook_next', None)  # a player said they would cook (everyday.py)
+        if wanted in present and wanted in (choose_cook(w, [wanted], hour),):
+            cook = wanted
     if cook:
         return {}, cook
     basic = prof.get('basic_value_percent', {})

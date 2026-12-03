@@ -272,3 +272,82 @@ other options are built too, so switching needs no code:
 A cast that selects `freetext-1` without naming a contests profile now uses the
 provisional U2 choice, Grounded (`provisional_profile` in `data/contests.json`).
 The what-happened record lists the choices in force under `rules`, for replay.
+
+## Everyday verbs (`freetext-2`, PROVISIONAL, 3 December 2026)
+
+The coordinator's check of 3.5.9.6 found that "I gather firewood at the edge of the woods" was
+accepted and nothing happened. `freetext-2` is `freetext-1` with everyday verbs added. Each verb
+is played by a household action the engine already has; none is a new mechanic. Code:
+`runtime/everyday.py`, numbers: `data/everyday.json`, tests: `tests/test_everyday.py`. Rise uses it
+through the new profile `rise-world-2` (`RISE_WORLD_API.md`); `freetext-1` and `rise-world-1` keep
+their meaning for older saves.
+
+| Verb | Existing action that plays it |
+| --- | --- |
+| gather (firewood, timber, wattle, thatch, earth, stone, wild food) | the gathering jobs in `data/materials.json` (tools, yields, the land's limits, tool wear) and foraging an area's wild food |
+| fetch water | water is already drawn from the well when cooking uses it; fetching spends the time (E2) |
+| build / work on a project | `construction.work_hour`, which gets materials first as every builder does |
+| sow, tend, harvest; work the fields | `people._farm`, limited to that one job (or all of them, in the routine's order) |
+| cook | the household meal, with the founder as the cook (`cooking.plan`) |
+| eat | the household's next meal at home; a visitor's meal from what they carried |
+| buy, sell | the carrier of `carrier-2`, at the published price and the trader's buying terms |
+| rest | time passes, no work |
+
+**Never a silent no-op.** Under `freetext-2`, review gives a question for a clause it cannot read
+("I did not understand "juggle". What do you want to do?"), for an empty turn, and for a missing
+detail ("How much (in kg) salt do you want to buy?", "What do you want to gather?"), and a reason
+for anything it cannot play now ("You need a billhook to gather wattle", "Nothing is ripe yet; your
+crop should be ripe in about 29 days", "The carrier is not here now. It calls every 7 days from
+10:00 to 16:00; next on day 6"). The verbs `freetext-1` recorded with no effect (move, take, give,
+make, promise) now get the reason "The world cannot play this yet".
+
+**Time.** Everyday actions take hours, and the world lives through them. The parser reads "for 3
+hours", "until noon", "until 4 pm", "all day" and "until it is done". Work stops at bedtime and is
+not started at night without asking. The founder stops early if the household hears news that
+would stop waiting.
+
+**Carrier at the player's place.** Under `rise-world-1` the player's place, which lives hour by
+hour, was skipped by its region carrier, and the old self-supplying trader (goods and coin from
+nowhere) called there instead. Under `rise-world-2` the carrier calls at its arrival hour on its
+visit day, once, and the founder can buy and sell with it while it is there (E4).
+
+### Rule choices for the user (E1 to E4)
+
+Built as option 1 each, provisionally, so the verbs can be played; each is one line in
+`data/everyday.json`. The numbers are Claude's.
+
+**E1. How long an everyday action lasts when the player does not say**
+1. **Half a day, 4 hours** (built). *Recommended:* a turn moves the story on, and "all day" or
+   "for an hour" still works.
+2. Until the end of the working day (18:00).
+3. One hour at a time.
+
+**E2. Fetching water**
+1. **As now** (built): the engine draws water when cooking uses it, so fetching spends an hour and
+   nothing is stored. *Recommended for now:* it changes nothing for the rest of the world.
+2. Water becomes a household stock: one trip takes 30 minutes and carries 20 litres, cooking uses
+   stored water first, and households fetch when it runs low. A new rule for every household; not
+   built.
+3. The engine answers "Your household draws water as it needs it" and no time passes.
+
+**E3. Eating**
+1. **With the household at its next mealtime** (built); a visitor eats now from what they carried.
+   *Recommended:* it keeps the adopted two meals a day.
+2. An extra meal at once from the household's stores (more food used that day).
+
+**E4. When the founder can deal with the carrier**
+1. **On its visit day from its arrival at 10:00 until 16:00** (built; 16:00 is Claude's number).
+   *Recommended:* time to walk over and bargain, and it leaves before dark.
+2. Only in the hour it arrives (10:00 to 11:00).
+3. All of its visit day, until bedtime.
+
+### What playing the verbs showed (3 December 2026)
+
+- The founder's household starts with no billhook, so the hovel stops for want of wattle
+  ("the materials could not be got: short of 120 kg of wattle") until the founder buys one from
+  the carrier (2d 1f). Worth knowing for the start; the start's stock is Claude's number.
+- While the founder holds still or does an everyday action, the daily hunger check skips them
+  (people.py skips every character marked as the player), so the founder never goes hungry unless
+  they follow the household routine. This was already so in 3.5.9.6. To fix, not a rule.
+- Harvesting the 1,000 m² field is 100 hours of work for one person under the current crop
+  numbers, so "harvest until it is done" stops at bedtime and needs several days.

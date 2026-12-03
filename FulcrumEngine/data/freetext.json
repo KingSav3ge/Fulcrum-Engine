@@ -3,6 +3,11 @@
   "id": "fulcrum-freetext-1",
   "status": "PROPOSAL. Every figure here was set by Claude on 2 December 2026 for the user to review (design: docs/engine/FREE_TEXT_ENGINE_DESIGN.md, need C6.3). Nothing runs unless a cast opts in with rules: {\"freetext\": \"freetext-1\", \"contests\": \"<profile>\"}.",
   "interpretation_schema": "fulcrum-interpretation-1",
+  "profiles": {
+    "note": "freetext-1 (2 December 2026) as adopted. freetext-2 (3 December 2026, PROVISIONAL) is freetext-1 plus the everyday verbs of data/everyday.json; under it an action the engine cannot read or play always gets a question or a reason, never nothing.",
+    "freetext-1": {"everyday": false},
+    "freetext-2": {"everyday": true}
+  },
   "clarify_below_confidence": 60,
   "choices": {
     "note": "Rule choices F1 to F4 (FREE_TEXT_ENGINE_DESIGN.md), ADOPTED by the user on 2 December 2026 as option 1 each. The other options stay built; the reaction numbers are still Claude's, for review.",

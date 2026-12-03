@@ -260,6 +260,8 @@ def advance(rw, days, after_day=None):
             rs = rw['places'][sid]
             w = rs['world']
             hub = carried_by.get(sid)
+            if w.pop('carrier_called', None):  # rise-world-2: the carrier called at its hour on this place's own clock
+                hub = None
             if hub:
                 c = rw['trade']['carriers'][hub]
                 w['carrier_in'] = c['stock']

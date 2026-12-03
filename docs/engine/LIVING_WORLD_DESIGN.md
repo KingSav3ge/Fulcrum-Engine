@@ -2352,6 +2352,12 @@ The Rise campaign rebuilt on the region, settlement and carrier systems
   their own settlement, public news where they are, and the carrier's news of its round when
   it calls. Views show only what the founder can see.
 - **Free text:** `freetext-1` with option 1 for F1 to F4, and Grounded contests (adopted).
+- **Everyday play (`rise-world-2`, 3 December 2026, PROVISIONAL):** free text also reads everyday
+  verbs (gather, fetch water, build, sow, tend, harvest, cook, eat, buy, sell, rest), each played by
+  an existing household action while the world's clock runs (`freetext-2`, `runtime/everyday.py`),
+  and the carrier really calls at the player's place. An action the engine cannot read or play gets a
+  question or a reason, never nothing. Choices E1 to E4 (how long an action lasts, water, eating, when
+  the carrier is there) are built as option 1 and wait for the user: FREE_TEXT_ENGINE_DESIGN.md.
 - **Asking for help:** while visiting a settlement, the founder can ask its council to sponsor their
   new place (see sponsorship above). The council votes; the engine decides.
 - **Commands are atomic and played once:** a request id is played only once, and a command
