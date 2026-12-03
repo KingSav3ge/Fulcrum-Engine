@@ -35,7 +35,7 @@ def _profile(rw):
 
 
 def _record(rw, kind, reason, **extra):
-    rec = rw.setdefault('growth', {'records': []})['records']
+    rec = rw.setdefault('growth', {}).setdefault('records', [])
     rec.append({'day': rw['region']['day'], 'kind': kind, 'reason': reason, **extra})
     del rec[:-500]
 
@@ -149,7 +149,52 @@ def _founding(rw, prof):
                 continue
         else:
             founders = hungry[:spec['founders']]
+        if not permitted(rw, sid, len(founders)):
+            continue
         found_from(rw, sid, founders, prof)
+
+
+def _largest(rw):
+    return max(sorted(rw['places']), key=lambda s: _alive(rw['places'][s]['world']))
+
+
+def _vote(w, why, plenty, about):
+    """A council's vote: each member yes if more generous than cautious, or if the place has plenty; most votes
+    win and the leader breaks a tie (a hamlet's headman decides alone). Minuted. Returns (passed, votes)."""
+    g = w.get('governance') or {}
+    members = g.get('council') or ([g['leader']] if g.get('leader') else [])
+    members = [m for m in members if w['people'].get(m, {}).get('alive')]
+    if not members:
+        return False, {}
+    votes = {m: bool(w['people'][m]['traits']['generosity'] > w['people'][m]['traits']['caution'] or plenty)
+             for m in members}
+    yes = sum(votes.values())
+    passed = yes > len(votes) - yes or (yes * 2 == len(votes) and votes.get(g.get('leader'), False))
+    names = ', '.join(f'{w["people"][m]["name"]} {"yes" if x else "no"}' for m, x in sorted(votes.items()))
+    P._record(w, g.get('leader'), f'the council voted on {about}: {"yes" if passed else "no"} ({names})',
+              f'{why}; each votes yes if more generous than cautious, or if the place has plenty '
+              f'({"it does" if plenty else "it does not"})', kind='council_decided')
+    return passed, votes
+
+
+def permitted(rw, origin, households):
+    """The largest settlement's council votes on a founding (user, 2 December 2026: "Its council votes")."""
+    spec = _sponsor_spec(rw)
+    if not spec or (spec.get('permission') or {}).get('by') != 'largest_settlement_council':
+        return True
+    big = _largest(rw)
+    w = rw['places'][big]['world']
+    v = spec['vote']
+    plenty = _store_days(w) >= v['plenty_store_days']
+    passed, votes = _vote(w, 'founding permission (user rule): the largest settlement grants it', plenty,
+                          f'letting {households} households of {_name(rw["region"], origin)} found a new settlement')
+    rw.setdefault('growth', {}).setdefault('permissions', []).append(
+        {'day': rw['region']['day'], 'by': big, 'origin': origin, 'passed': passed, 'votes': votes})
+    del rw['growth']['permissions'][:-200]
+    if not passed:
+        _record(rw, 'founding refused', f'{_name(rw["region"], origin)}: the council of {_name(rw["region"], big)} '
+                f'voted against it', settlement=origin)
+    return passed
 
 
 def _site_near(rw, sid, people_count):
@@ -297,7 +342,16 @@ def found_from(rw, sid, hids, prof=None):
     if 'trade' in rw:
         import region_trade
         region_trade.redraw(rw)
-    if _sponsor_spec(rw):  # the founding place's leader ordered it, so its council votes on helping
+    spec = _sponsor_spec(rw)
+    if spec and (spec.get('permission') or {}).get('givers_within_km'):
+        # every council within a day's walk votes on what to give, nearest first (user: "each settlement
+        # contributing what it can")
+        km = spec['permission']['givers_within_km']
+        givers = sorted((M._km(rw, new_id, o), o) for o in rw['places'] if o != new_id and M._km(rw, new_id, o) <= km)
+        share = max(1, len(givers))
+        for _, o in givers:
+            sponsor(rw, o, new_id, f'the council of {_name(r, _largest(rw))} allowed the founding', share=share)
+    elif spec:  # the founding place's leader ordered it, so its council votes on helping
         sponsor(rw, sid, new_id, f'its {ws.get("governance", {}).get("title", "leader")} ordered the founding')
     P.validate(ws)
     P.validate(wn)
@@ -325,42 +379,26 @@ def _households(w):
     return [h for h, v in w['households'].items() if v['auto'] and P.living(w, h)]
 
 
-def council_vote(rw, sponsor, new_sid, spec, why):
+def council_vote(rw, sponsor, new_sid, spec, why, share=1):
     """The sponsoring settlement's council votes whether to help a new settlement. Returns (yes, votes)."""
     w = rw['places'][sponsor]['world']
     wn = rw['places'][new_sid]['world']
-    g = w.get('governance') or {}
-    members = g.get('council') or ([g['leader']] if g.get('leader') else [])
-    members = [m for m in members if w['people'].get(m, {}).get('alive')]
-    if not members:
-        return False, {}
     v = spec['vote']
-    monthly = spec['monthly']['pence_per_household'] * _penny(w) * max(1, len(_households(wn)))
+    monthly = -(-spec['monthly']['pence_per_household'] * _penny(w) * max(1, len(_households(wn))) // share)
     plenty = (_store_days(w) >= v['plenty_store_days']
               and w['stocks'].get('treasury', {}).get('money', 0) >= monthly * v['plenty_treasury_months'])
-    votes = {}
-    for m in members:
-        t = w['people'][m]['traits']
-        votes[m] = bool(t['generosity'] > t['caution'] or plenty)
-    yes = sum(votes.values())
-    no = len(votes) - yes
-    passed = yes > no or (yes == no and votes.get(g.get('leader'), False))
-    names = ', '.join(f'{w["people"][m]["name"]} {"yes" if x else "no"}' for m, x in sorted(votes.items()))
-    P._record(w, g.get('leader'), f'the council voted on helping {_name(rw["region"], new_sid)}: '
-              f'{"yes" if passed else "no"} ({names})',
-              f'sponsorship (user rule): {why}; each votes yes if more generous than cautious, or if the store holds '
-              f'{v["plenty_store_days"]} days and the treasury {v["plenty_treasury_months"]} months of the help '
-              f'({"it does" if plenty else "it does not"})', kind='council_decided')
-    return passed, votes
+    return _vote(w, f'sponsorship (user rule): {why}', plenty, f'helping {_name(rw["region"], new_sid)}')
 
 
-def sponsor(rw, sponsor_sid, new_sid, why, spec=None):
-    """Vote, and if it passes give the start-up help and begin the monthly help. Returns what was given or None."""
+def sponsor(rw, sponsor_sid, new_sid, why, spec=None, share=1):
+    """Vote, and if it passes give the start-up help and begin the monthly help. Returns what was given or None.
+    share: how many councils are asked to give together (the monthly help is split among them, and the start-up
+    food stops once the founders have been given the full amount)."""
     import region_migration as M
     spec = spec or _sponsor_spec(rw)
     if not spec:
         return None
-    passed, votes = council_vote(rw, sponsor_sid, new_sid, spec, why)
+    passed, votes = council_vote(rw, sponsor_sid, new_sid, spec, why, share)
     sp = rw.setdefault('growth', {}).setdefault('sponsors', {})
     rec = {'sponsor': sponsor_sid, 'new': new_sid, 'day': rw['region']['day'], 'votes': votes, 'passed': passed}
     rw['growth'].setdefault('sponsor_votes', []).append(rec)
@@ -373,7 +411,8 @@ def sponsor(rw, sponsor_sid, new_sid, why, spec=None):
     need = sum(P.daily_need(wn, h) for h in homes)
     own = sum(P.daily_need(ws, h) for h in _households(ws))
     spare = max(0, P.food_kcal(ws, 'commons-store') - own * st['keep_food_days'])
-    want = min(spare, need * st['food_days'])
+    so_far = rw['growth'].setdefault('startup_kcal', {}).get(new_sid, 0)
+    want = min(spare, max(0, need * st['food_days'] - so_far))
     given = {}
     for m in sorted(materials.foods(ws['stocks'].get('commons-store', {}))):
         if want <= 0:
@@ -382,6 +421,7 @@ def sponsor(rw, sponsor_sid, new_sid, why, spec=None):
         if g:
             given[m] = g
             want -= materials.kcal(m, g)
+    rw['growth']['startup_kcal'][new_sid] = so_far + sum(materials.kcal(m, q) for m, q in given.items())
     for m, q in given.items():  # shared among the new households by need
         left = q
         for n, h in enumerate(homes):
@@ -393,7 +433,8 @@ def sponsor(rw, sponsor_sid, new_sid, why, spec=None):
     if coins:
         M._carry(rw, ws, wn, 'treasury', 'treasury', {'money': coins}, why)
         given['money'] = coins
-    sp[new_sid] = {'sponsor': sponsor_sid, 'since_day': rw['region']['day'], 'months_left': spec['monthly']['months']}
+    sp[f'{sponsor_sid}>{new_sid}'] = {'sponsor': sponsor_sid, 'new': new_sid, 'share': share,
+                                     'since_day': rw['region']['day'], 'months_left': spec['monthly']['months']}
     P._record(wn, None, f'help from {_name(rw["region"], sponsor_sid)}',
               f'sponsorship (user rule): its council voted to help; start-up help '
               + ', '.join(f'{m} {q // 1000 if m != "money" else q}{" kg" if m != "money" else ""}' for m, q in sorted(given.items())),
@@ -403,12 +444,14 @@ def sponsor(rw, sponsor_sid, new_sid, why, spec=None):
 
 def _monthly_help(rw, spec):
     import region_migration as M
-    for new_sid, s in sorted(rw.get('growth', {}).get('sponsors', {}).items()):
+    for key, s in sorted(rw.get('growth', {}).get('sponsors', {}).items()):
+        new_sid = s.get('new', key)  # saves from 3.5.9.6 keyed the help by the new settlement alone
         if s['months_left'] <= 0 or new_sid not in rw['places'] or s['sponsor'] not in rw['places']:
             continue
         ws, wn = rw['places'][s['sponsor']]['world'], rw['places'][new_sid]['world']
-        passed, _ = council_vote(rw, s['sponsor'], new_sid, spec, 'the monthly help')
-        coins = spec['monthly']['pence_per_household'] * _penny(ws) * len(_households(wn))
+        share = s.get('share', 1)
+        passed, _ = council_vote(rw, s['sponsor'], new_sid, spec, 'the monthly help', share)
+        coins = -(-spec['monthly']['pence_per_household'] * _penny(ws) * len(_households(wn)) // share)
         if not passed or ws['stocks'].get('treasury', {}).get('money', 0) < coins:
             s['months_left'] = 0
             s['stopped'] = 'the vote failed' if not passed else 'the treasury could not pay'
@@ -427,7 +470,8 @@ def ask(rw, sponsor_sid, new_sid, asked_by):
     last = g.setdefault('asked', {}).get(f'{sponsor_sid}>{new_sid}')
     if last is not None and rw['region']['day'] - last < spec['player_ask_every_days']:
         return {'asked': False, 'reason': f'the council heard you {rw["region"]["day"] - last} days ago'}
-    if new_sid in g.get('sponsors', {}) and g['sponsors'][new_sid]['months_left'] > 0:
+    if any(x['months_left'] > 0 and x['sponsor'] == sponsor_sid and x.get('new', k) == new_sid
+           for k, x in g.get('sponsors', {}).items()):
         return {'asked': False, 'reason': 'they already help you'}
     g['asked'][f'{sponsor_sid}>{new_sid}'] = rw['region']['day']
     given = sponsor(rw, sponsor_sid, new_sid, f'{asked_by} asked for help')

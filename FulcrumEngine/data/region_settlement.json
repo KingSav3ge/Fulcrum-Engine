@@ -261,7 +261,13 @@
     },
     "player_ask_every_days": 30,
     "note": "Claude's numbers, for review: each councillor votes yes if their generosity is above their caution, or if the commons store holds 120 days of food for the place and the treasury 12 months of the monthly help; most votes win and the leader breaks a tie (a hamlet's headman decides alone). Start-up help: up to 60 days of food for the founders from the commons store, never leaving under 60 days for the place itself, and up to a tenth of the treasury in coin. Then 1 penny a month per household of the new place, into its treasury, for up to 3 years; the council votes again each month and stops when the vote fails or the treasury cannot pay. A player may ask the same council once in 30 days.",
-    "ordered_by_adopted": "user, 2 December 2026, 10:41 PM Halifax, in words: \"various; The Duke or an officer of his court can submit an order for a region to found a new settlement, this could mean each settlement contributing what it can. The largest settlement has founding permission authority.\" Not built yet: the duke and his court wait for outside authority (C4.4); how the largest settlement grants permission is on a card."
+    "ordered_by_adopted": "user, 2 December 2026, 10:41 PM Halifax, in words: \"various; The Duke or an officer of his court can submit an order for a region to found a new settlement, this could mean each settlement contributing what it can. The largest settlement has founding permission authority.\" Not built yet: the duke and his court wait for outside authority (C4.4); how the largest settlement grants permission is on a card.",
+    "permission": {
+     "by": "largest_settlement_council",
+     "adopted": "user, 2 December 2026, 10:46 PM Halifax: \"Its council votes\" (the largest settlement's council votes on each founding; then the councils within a day's walk vote on what to give)",
+     "givers_within_km": 30,
+     "note": "Claude's numbers, for review: the givers are every settlement within a day's walk (30 km) of the new site, nearest first. The start-up food is shared out until the founders hold 60 days in all; each giver that votes yes also gives a tenth of its treasury; the monthly help (1 penny a month per household of the new place) is split among the givers."
+    }
    }
   }
  },

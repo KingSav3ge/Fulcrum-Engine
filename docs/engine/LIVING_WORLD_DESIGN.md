@@ -2260,7 +2260,10 @@ on a grant may ask a nearby council. The vote and the amounts are Claude's numbe
   built yet: the duke's court waits for outside authority (C4.4). **Permission (user, 2 December 2026,
   10:46 PM Halifax, "Its council votes"):** the largest settlement's council votes on each founding
   (yes if more generous than cautious, or it has plenty); if yes, the councils within a day's walk vote
-  on what to give. Until then the built version (the crowded place's own leader orders it, and a
+  on what to give. **Built (3 December 2026).** Claude's numbers, for review: the givers are every
+  settlement within 30 km of the new site, nearest first; the start-up food is shared out until the
+  founders have been given 60 days in all; each giver that votes yes also gives a tenth of its treasury;
+  the monthly help (1 penny a month per household of the new place) is split among the givers. Until then the built version (the crowded place's own leader orders it, and a
   player may ask) stands in.
 - In Rise the founder asks in person (`ask_help` at the council's settlement), at most once in 30 days.
   In the test game, Greywater Reach's council voted no.

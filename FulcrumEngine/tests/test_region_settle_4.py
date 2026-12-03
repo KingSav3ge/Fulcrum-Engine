@@ -158,12 +158,13 @@ class Settle4Test(unittest.TestCase):
             w['stocks'][h]['barley'] = w['stocks'][h].get('barley', 0) + 200_000
         w['ledger'] = w.get('ledger', {})
         calls = []
-        orig = G.found_from
+        orig, orig_permitted = G.found_from, G.permitted
         G.found_from = lambda rw_, sid, hids, prof_=None: calls.append((sid, list(hids)))
+        G.permitted = lambda rw_, sid, n: True  # the largest settlement's vote is tested on its own
         try:
             G._founding(rw, prof)
         finally:
-            G.found_from = orig
+            G.found_from, G.permitted = orig, orig_permitted
         self.assertEqual(len(calls), 1)
         self.assertFalse(set(calls[0][1]) & set(hungry))
         self.assertEqual(len(calls[0][1]), spec['founders'])
@@ -198,7 +199,7 @@ class Settle4Test(unittest.TestCase):
         self.assertGreater(given.get('money', 0), 0)
         after = {m: _totals(ws).get(m, 0) + _totals(wb).get(m, 0) for m in before}
         self.assertEqual(before, after)  # nothing made or lost, only moved
-        self.assertIn('b', rw['growth']['sponsors'])
+        self.assertIn('a>b', rw['growth']['sponsors'])
         coin_a = ws['stocks']['treasury']['money']
         G._monthly_help(rw, spec)
         self.assertLess(ws['stocks']['treasury']['money'], coin_a)
@@ -208,7 +209,7 @@ class Settle4Test(unittest.TestCase):
             if q:
                 people._consume(ws, 'commons-store', m, q)
         G._monthly_help(rw, spec)
-        self.assertEqual(rw['growth']['sponsors']['b']['months_left'], 0)
+        self.assertEqual(rw['growth']['sponsors']['a>b']['months_left'], 0)
         people.validate(ws)
         people.validate(wb)
 
@@ -227,6 +228,40 @@ class Settle4Test(unittest.TestCase):
         self.assertTrue(first['asked'])
         self.assertFalse(first['helped'])
         self.assertFalse(G.ask(rw, 'a', 'b', 'the founder')['asked'])
+
+    def test_the_largest_settlements_council_grants_permission(self):
+        import governance
+        rw = copy.deepcopy(self.rw)
+        big = G._largest(rw)
+        w = rw['places'][big]['world']
+        governance.election(w, 'test')
+        g = w['governance']
+        for m in (g['council'] or [g['leader']]):
+            w['people'][m]['traits'].update(generosity=10, caution=90)
+        self.assertFalse(G.permitted(rw, 'b', 5))
+        for m in (g['council'] or [g['leader']]):
+            w['people'][m]['traits'].update(generosity=90, caution=10)
+        self.assertTrue(G.permitted(rw, 'b', 5))
+        self.assertEqual([p['passed'] for p in rw['growth']['permissions']], [False, True])
+
+    def test_two_givers_share_the_start_up_food(self):
+        import governance
+        rw = copy.deepcopy(self.rw)
+        spec = G._sponsor_spec(rw)
+        for sid in ('a', 'b'):
+            w = rw['places'][sid]['world']
+            governance.election(w, 'test')
+            g = w['governance']
+            for m in (g['council'] or [g['leader']]):
+                w['people'][m]['traits'].update(generosity=90, caution=10)
+            people._produce(w, 'commons-store', 'barley', 50_000_000)
+        wb = rw['places']['b']['world']
+        need = sum(people.daily_need(wb, h) for h in G._households(wb))
+        G.sponsor(rw, 'a', 'b', 'test', share=2)
+        self.assertLessEqual(rw['growth']['startup_kcal']['b'], need * spec['startup']['food_days'] + 4000)
+        before = rw['growth']['startup_kcal']['b']
+        self.assertIsNotNone(G.sponsor(rw, 'a', 'b', 'test again', share=2))
+        self.assertEqual(rw['growth']['startup_kcal']['b'], before)  # the founders already have their 60 days
 
     def test_relevel_raises_levels_and_redraws_carriers(self):
         rw = copy.deepcopy(self.rw)
