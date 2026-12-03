@@ -6,8 +6,9 @@ action the engine already has, hour by hour, while the world's clock runs:
     gather       a gathering job from data/materials.json 'gathering' (brush, timber, wattle,
                  thatch, earth, stone) or foraging an area's wild food; tools and the land's
                  limits apply as for everyone (people.land_take, production.wear)
-    fetch_water  E2 'as_now': water is drawn when it is used (as cooking already does); the time
-                 is spent and nothing is stored
+    fetch_water  under water-1 (adopted 3 December 2026) water is carried home and stored, 40 litres an
+                 hour, and cooking uses it first; without it, water is drawn when it is used and
+                 nothing is stored
     build        an hour on one of the household's open building projects (construction.work_hour)
     sow, tend, harvest, farm
                  field work (people._farm, limited to that job; 'farm' does whichever is due)
@@ -39,6 +40,8 @@ from functools import lru_cache
 from pathlib import Path
 
 import materials
+
+import cooking
 
 HOUR, DAY = 3600, 86400
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'everyday.json'
@@ -498,6 +501,8 @@ def play(w, actor, a, plan, ctx, advance, request_id):
         elif verb == 'fetch_water':
             p['location'] = 'stream'
             got = True
+            if cooking.water_rule(w):  # water-1 (user, 3 December 2026): carried home and stored
+                total += cooking.fetch_water(w, actor, HOUR)
         elif verb == 'gather':
             got = _gather_hour(w, actor, a)
             total += got
@@ -525,7 +530,7 @@ def play(w, actor, a, plan, ctx, advance, request_id):
     if verb == 'gather':
         fact.update(material=materials.data()['gathering'][data()['gather']['kinds'][a['what']]['job']]['output'], grams=total)
     if verb == 'fetch_water':
-        fact['stored'] = 0  # E2 'as_now': water is drawn when it is used
+        fact['stored'] = total  # millilitres; 0 without water-1 (water is then drawn when it is used)
     if verb == 'build':
         pr = w['projects'][plan['project']]
         fact.update(project=plan['project'], type=pr['type'], labour_left_hours=max(0, pr['labour_left']) // HOUR,
@@ -598,7 +603,7 @@ def _summary(w, a, fact):
     if verb == 'build':
         return f'worked {h} on the {fact["type"]}'
     if verb == 'fetch_water':
-        return f'fetched water for {h}'
+        return f'fetched water for {h}' + (f' and stored {materials.display("water", fact["stored"])}' if fact['stored'] else '')
     if verb == 'rest':
         return f'rested for {h}'
     return f'worked {h} in the fields ({verb})'

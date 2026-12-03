@@ -86,7 +86,7 @@ class EverydayTest(unittest.TestCase):
         a = r['result']['attempts'][0]
         self.assertEqual((a['verb'], a['what'], a['status']), ('gather', 'brush', 'done'))
         f = a['facts'][0]
-        self.assertEqual(f['hours'], everyday.data()['hours']['half_day_hours'])
+        self.assertEqual(f['hours'], 1)  # E1 (user, 3 December 2026): one hour at a time
         self.assertGreater(f['grams'], 0)
         self.assertEqual(w['seconds'] - t0, f['hours'] * 3600)
         # cooking burnt some brush at the 7 o'clock meal? no: the meal was before; the gain is all there
@@ -110,15 +110,36 @@ class EverydayTest(unittest.TestCase):
         self.assertFalse(r['committed'])
         self.assertIn('billhook', r['result']['reason'])
 
-    def test_fetch_water_spends_the_time_and_stores_nothing(self):
+    def test_fetch_water_stores_water_and_cooking_uses_it(self):
         g = self.g()
         morning(g)
-        t0 = self.home(g)['seconds']
-        r = self.act(g, 'I fetch water from the stream')
+        w = self.home(g)
+        t0, before = w['seconds'], w['stocks']['founder-home'].get('water', 0)
+        r = self.act(g, 'I fetch water from the stream for 2 hours')
         f = r['result']['attempts'][0]['facts'][0]
-        self.assertEqual((f['fact'], f['stored'], f['hours']), ('fetched_water', 0, 1))
-        self.assertEqual(self.home(g)['seconds'] - t0, 3600)
-        self.assertEqual(self.home(g)['stocks']['founder-home'].get('water', 0), 0)
+        self.assertEqual((f['fact'], f['stored'], f['hours']), ('fetched_water', 80000, 2))  # 2 trips of 20 l an hour
+        self.assertEqual(w['seconds'] - t0, 2 * 3600)
+        stored = w['stocks']['founder-home']['water']
+        self.assertGreaterEqual(stored, before + 80000 - 5000)
+        self.act(g, 'I cook supper')
+        self.assertLess(w['stocks']['founder-home']['water'], stored)  # the pot took stored water
+
+    def test_households_fetch_water_when_low(self):
+        g = self.g()
+        R.command(g, 'two-days', 'wait', days=2)
+        reach = g['rw']['places'][R.REACH_SID]['world']
+        self.assertTrue(any(d.get('kind') == 'fetched_water' for d in reach['decisions']))
+        self.assertTrue(any(reach['stocks'][h].get('water', 0) > 0 for h in reach['households']))
+
+    def test_without_water_1_nothing_is_stored(self):
+        import cooking
+        g = self.g()
+        morning(g)
+        w = self.home(g)
+        del w['rules']['water']
+        self.assertIsNone(cooking.water_rule(w))
+        r = self.act(g, 'I fetch water')
+        self.assertEqual(r['result']['attempts'][0]['facts'][0]['stored'], 0)
 
     def test_rest_until_morning_crosses_the_night(self):
         g = self.g()

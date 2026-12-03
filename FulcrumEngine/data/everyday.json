@@ -122,8 +122,8 @@
     "hungry_pace_percent": 75
   },
   "hours": {
-    "note": "Claude's numbers. E1 is the user's choice: how long an everyday action lasts when the player does not say.",
-    "E1_default_length": "half_day",
+    "note": "E1 ADOPTED by the user on 3 December 2026: \"One hour at a time\". The other numbers here are Claude's, for review.",
+    "E1_default_length": "one_hour",
     "E1_options": [
       "half_day",
       "working_day",
@@ -149,21 +149,22 @@
     }
   },
   "water": {
-    "note": "E2 is the user's choice. 'as_now': water is drawn when it is used (as cooking already does); fetching it takes the time and nothing is stored. Other options are described in the design document and not built.",
-    "E2_water": "as_now",
+    "note": "E2 ADOPTED by the user on 3 December 2026: \"Water becomes a stored supply\" (rule water-1, data/cooking.json 'water'). Under it fetching carries water home and stores it, and cooking uses it first. 'as_now' remains for worlds without water-1.",
+    "E2_water": "stored",
     "E2_options": [
+      "stored",
       "as_now"
     ]
   },
   "eat": {
-    "note": "E3 is the user's choice. 'next_meal': at home, the founder eats with the household at its next mealtime (time passes until then); away from home, a visitor eats from what they carried, now. 'now': an extra meal at once from the household's stores (not built).",
+    "note": "E3 ADOPTED by the user on 3 December 2026: \"Eat at the next mealtime\": at home, the founder eats with the household at its next mealtime (time passes until then); away from home, a visitor eats from what they carried, now.",
     "E3_eat": "next_meal",
     "E3_options": [
       "next_meal"
     ]
   },
   "carrier": {
-    "note": "E4 is the user's choice: when the founder can deal with the carrier. 'visit_day_hours': on the carrier's visit day, from its arrival hour (data/materials.json trader.arrives_hour) until stays_until_hour. Claude's number: it stays until 4 PM.",
+    "note": "E4 ADOPTED by the user on 3 December 2026: \"Visit day, 10 AM to 4 PM\": on the carrier's visit day, from its arrival hour (data/materials.json trader.arrives_hour) until stays_until_hour. The 4 PM is Claude's number, on the card the user chose.",
     "E4_when": "visit_day_hours",
     "E4_options": [
       "visit_day_hours"
@@ -376,8 +377,57 @@
       "twelve": 12,
       "twenty": 20
     },
-    "speech_words": ["say", "says", "said", "tell", "tells", "told", "reply", "replies", "answer", "answers", "call", "calls", "call out", "shout", "shouts", "yell", "whisper", "whispers", "mutter", "murmur", "ask", "asks", "greet", "greets", "sing", "sings", "cry", "cries", "speak", "speaks", "talk", "talks", "add", "agree", "explain", "announce"],
-    "home_words": ["home", "house", "shelter", "hut", "roof", "walls", "it", "on", "building", "work", "place"],
+    "speech_words": [
+      "say",
+      "says",
+      "said",
+      "tell",
+      "tells",
+      "told",
+      "reply",
+      "replies",
+      "answer",
+      "answers",
+      "call",
+      "calls",
+      "call out",
+      "shout",
+      "shouts",
+      "yell",
+      "whisper",
+      "whispers",
+      "mutter",
+      "murmur",
+      "ask",
+      "asks",
+      "greet",
+      "greets",
+      "sing",
+      "sings",
+      "cry",
+      "cries",
+      "speak",
+      "speaks",
+      "talk",
+      "talks",
+      "add",
+      "agree",
+      "explain",
+      "announce"
+    ],
+    "home_words": [
+      "home",
+      "house",
+      "shelter",
+      "hut",
+      "roof",
+      "walls",
+      "it",
+      "on",
+      "building",
+      "work",
+      "place"
+    ],
     "all_words": [
       "all",
       "everything",

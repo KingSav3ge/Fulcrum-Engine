@@ -10,7 +10,7 @@ dictionary itself.
 
 | Profile | What it is |
 | --- | --- |
-| `rise-world-2` (default from 3 December 2026) | `rise-world-1` with everyday play: free text also reads the everyday verbs (`freetext-2`, below), and the region's carrier really calls at the player's place and at the place the founder is visiting, so the household can buy and sell with it |
+| `rise-world-2` (default from 3 December 2026) | `rise-world-1` with everyday play: free text also reads the everyday verbs (`freetext-2`, below), every household stores the water it fetches (`water-1`), and the region's carrier really calls at the player's place and at the place the founder is visiting, so the household can buy and sell with it |
 | `rise-world-1` | as released in 3.5.9.6; keeps its meaning for saves and logs made then (free text is `freetext-1`, and the player's place is served by the old self-supplying trader) |
 
 A saved game keeps its own profile. To replay a log made under 3.5.9.6, pass `profile: 'rise-world-1'` in
@@ -81,7 +81,7 @@ something in `interrupt_on`.
 | Verb | Say, for example | Interpretation fields | What the engine does |
 | --- | --- | --- | --- |
 | `gather` | "I gather firewood", "I chop timber for 3 hours", "I go foraging in the reeds" | `what`: `brush`, `timber`, `wattle`, `thatch`, `earth`, `stone` or `forage`; `area` for forage (`woods`, `reedbed`, `fields`) | the gathering job for that material, with its tools and the land's limits; the gain goes to the household |
-| `fetch_water` | "I fetch water" | none | spends the time; water is drawn when it is used, so nothing is stored (choice E2) |
+| `fetch_water` | "I fetch water" | none | carries water home and stores it: 40 litres an hour (two trips of 20 litres); cooking uses stored water first (water-1, adopted) |
 | `build` | "I work on the hovel until it is done" | `project`: a project id or building type (default: the household's open project) | an hour of building at a time, getting materials first as everyone does |
 | `sow`, `tend`, `harvest` | "I sow the field", "I weed the barley", "I reap" | none | that field job on the household's fields |
 | `farm` | "I work the fields" | none | whatever field work is due: harvest, then tending, then sowing |
@@ -93,7 +93,7 @@ something in `interrupt_on`.
 
 Time: every everyday action may carry `hours` (whole hours) or `until` (an hour of the day, 0 to 23, or
 `'done'`). The parser reads "for 3 hours", "until noon", "until 4 pm", "all day", "until it is done".
-Without either, an action lasts half a day, 4 hours (choice E1), fetching water 1 hour and resting 2 hours.
+Without either, an action lasts one hour (adopted, E1), and resting 2 hours.
 Work stops at bedtime (22:00); asked for at night, work gets the question "It is dark. Wait until
 morning first?". Buying and selling take 1 hour.
 
@@ -106,7 +106,7 @@ Each played everyday action is one entry in `attempts`:
 
 `status` is `done`, `finished` (the building or the field job is complete), `stopped` (with
 `facts[0]['stopped_because']`), `interrupted` (news came), `rejected` (with `reason`), or `could_not`.
-Facts: `gathered` (material, grams, hours), `fetched_water` (hours, stored 0), `built` (project, type,
+Facts: `gathered` (material, grams, hours), `fetched_water` (hours, stored millilitres), `built` (project, type,
 labour_left_hours, project_status), `farmed` (hours), `meal` (cooked_by, dish), `ate` (kcal), `bought` and
 `sold` (material, quantity, coins), `rested` (hours). The founder also learns a plain sentence for each in
 `what_happened` (kind `attempt`).
@@ -114,8 +114,9 @@ labour_left_hours, project_status), `farmed` (hours), `meal` (cooked_by, dish), 
 `carrier_context(game)` says whether the carrier is at the founder's place now (`here`) and when it calls
 (`when`, a sentence for the player).
 
-Choices E1 to E4 (how long an action lasts, fetching water, eating, when the carrier can be dealt with) are
-the user's; the built options are in `data/everyday.json` and described in FREE_TEXT_ENGINE_DESIGN.md.
+Adopted 3 December 2026: one hour at a time (E1), stored water (E2, `water-1`), and the carrier from 10:00
+to 16:00 on its visit day (E4), and "I eat" at the next mealtime (E3).
+`household(game)['stock']` shows the stored water.
 
 ## Views (only what the founder can know)
 

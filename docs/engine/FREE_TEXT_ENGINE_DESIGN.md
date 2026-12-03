@@ -351,3 +351,17 @@ Built as option 1 each, provisionally, so the verbs can be played; each is one l
   they follow the household routine. This was already so in 3.5.9.6. To fix, not a rule.
 - Harvesting the 1,000 m² field is 100 hours of work for one person under the current crop
   numbers, so "harvest until it is done" stops at bedtime and needs several days.
+
+### Adopted (user, 3 December 2026)
+
+- **E1: one hour at a time.** An everyday action the player gives no length for lasts one hour.
+- **E2: water becomes a stored supply** (rule `water-1`, `data/cooking.json` 'water', used by
+  `rise-world-2`). A trip takes 30 minutes and carries 20 litres, so an hour of fetching stores 40
+  litres; cooking takes stored water first. Claude's numbers, for review: a household with under 10
+  litres stored sends someone to fetch for an hour between 8:00 and 12:00, as it does for firewood;
+  if the store still runs short, the rest is drawn at the pot as before and counted
+  (`water_drawn_short_ml`). There is no drinking or washing water yet, only cooking water.
+- **E4: the carrier from 10:00 to 16:00 on its visit day.** The 4 PM is Claude's number, on the
+  card the user chose.
+- **E3: eat at the next mealtime.** At home the founder eats with the household at its next
+  mealtime; away from home they eat from what they carried, at once.

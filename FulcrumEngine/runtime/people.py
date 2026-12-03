@@ -286,6 +286,8 @@ def _work(w, person, hour, routine, summary=False):
         return
     if cooking.fuel_hour(w, person, hour):
         return
+    if cooking.water_hour(w, person, hour):
+        return
     if community.hour(w, person, hour):
         return
     if plots.chore_hour(w, person, hour):
@@ -1245,6 +1247,10 @@ def _work_block(w, person, hour, routine, hours):
     if hours > 1 and w['people'][person].get('fuel_hours', 0) > 0:
         with _span(1):
             if cooking.fuel_hour(w, person, hour):
+                hours -= 1
+    if hours > 1 and w['people'][person].get('water_hours', 0) > 0:
+        with _span(1):
+            if cooking.water_hour(w, person, hour):
                 hours -= 1
     with _span(hours):
         _work(w, person, hour, routine, summary=True)

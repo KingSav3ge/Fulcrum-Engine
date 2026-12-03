@@ -2356,8 +2356,10 @@ The Rise campaign rebuilt on the region, settlement and carrier systems
   verbs (gather, fetch water, build, sow, tend, harvest, cook, eat, buy, sell, rest), each played by
   an existing household action while the world's clock runs (`freetext-2`, `runtime/everyday.py`),
   and the carrier really calls at the player's place. An action the engine cannot read or play gets a
-  question or a reason, never nothing. Choices E1 to E4 (how long an action lasts, water, eating, when
-  the carrier is there) are built as option 1 and wait for the user: FREE_TEXT_ENGINE_DESIGN.md.
+  question or a reason, never nothing. **Adopted by the user, 3 December 2026:** an action with no
+  length lasts one hour (E1); water becomes a stored supply, 30 minutes and 20 litres a trip, cooking
+  uses it first (E2, rule `water-1`); the founder can deal with the carrier from 10 AM to 4 PM on its
+  visit day (E4); "I eat" means the household's next mealtime (E3). Details: FREE_TEXT_ENGINE_DESIGN.md.
 - **Asking for help:** while visiting a settlement, the founder can ask its council to sponsor their
   new place (see sponsorship above). The council votes; the engine decides.
 - **Commands are atomic and played once:** a request id is played only once, and a command

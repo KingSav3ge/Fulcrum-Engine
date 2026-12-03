@@ -147,9 +147,10 @@
     "plots": "plots-2",
     "feasts": "feast-1",
     "freetext": "freetext-2",
-    "contests": "contest-1-grounded"
+    "contests": "contest-1-grounded",
+    "water": "water-1"
    },
-   "rules_note": "As rise-world-1, with freetext-2 (freetext-1 plus the everyday verbs of data/everyday.json; Claude's, for review).",
+   "rules_note": "As rise-world-1, with freetext-2 (freetext-1 plus the everyday verbs of data/everyday.json) and stored water (water-1, adopted by the user 3 December 2026).",
    "carrier_calls_at_player": true,
    "carrier_note": "Under rise-world-1 the place the player lives in hour by hour was skipped by its region carrier, and the old self-supplying trader called there instead. Here the carrier calls at its arrival hour on its visit day as at every other place, and the founder can deal with it until data/everyday.json carrier.stays_until_hour."
   }

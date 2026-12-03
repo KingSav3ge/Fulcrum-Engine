@@ -72,6 +72,20 @@
   "note": "Brushwood for one cooked meal; a household short of fuel sends someone to gather it (1 hour gives 20 kg). Under a cooking profile, a household that starts with no fuel is given a woodpile of 10 cooked meals' worth.",
   "starting_meals": 10
  },
+ "water": {
+  "note": "Stored water (rule water-1, adopted by the user 3 December 2026: \"Water becomes a stored supply\"). Opt-in: a world selects rules {\"water\": \"water-1\"}; without it water is drawn from the well when cooking uses it, as before. Under water-1 a trip to the water takes 30 minutes and carries 20 litres (the numbers on the card), so an hour of fetching brings 40 litres home, and cooking uses the household's stored water first. Claude's numbers, for review: a household with under 10 litres stored sends someone to fetch for an hour, between 8:00 and 12:00, like fuel; if the store still runs short, the rest is drawn at the pot as before, and the shortfall is counted (water_drawn_short_ml).",
+  "profiles": {
+   "water-1": {
+    "trip_minutes": 30,
+    "litres_per_trip": 20,
+    "fetch_when_below_ml": 10000,
+    "fetch_hours": [
+     8,
+     12
+    ]
+   }
+  }
+ },
  "cook": {
   "seconds_per_meal": 3600,
   "min_age": 10,
