@@ -151,7 +151,7 @@ def run_year(rw, out_dir, t_start):
     tot['poor_short_percent'] = round(100 * sum(tally[s, 'poor_short'] for s in rows) / max(1, sum(tally[s, 'poor_days'] for s in rows)), 1)
     tot['year_kind'] = r['history'][-1]['year_kind'] if r.get('history') else None
     tot['leader'] = region_roads.leader([{'id': sid, 'name': x['name'], 'people': x['alive']} for sid, x in rows.items()])[1]
-    tot['carriers'] = {hub: {k: c['stats'][k] - carriers0[hub].get(k, 0) for k in c['stats']} | {'coin_now': c['stock'].get('money', 0)}
+    tot['carriers'] = {hub: {k: c['stats'][k] - carriers0.get(hub, {}).get(k, 0) for k in c['stats']} | {'coin_now': c['stock'].get('money', 0)}
                        for hub, c in rw['trade']['carriers'].items()}
     tot['moves'] = len(rw.get('migration', {}).get('moves', []))
     tot['founded'] = list(rw.get('growth', {}).get('founded', []))
