@@ -2332,7 +2332,17 @@ The duchy starved: 6,827 people became 5,896, and 3,054 died of hunger (145 on t
 - One founding (year 3, five single people); afterwards no crowded place had 5 households with 60 days of food.
 - Families still move 300 to 880 times a year. Hamlet buildings at 0%: 16 of 444 (44 on the old rules).
 
-Options for the causes are on cards for the user. The yearly files and a summary are in the project files
+**The user's answers (3 December 2026, 8:47 AM Halifax), built as profile `carrier-3`:**
+
+- Coin draining away, "Both": outside buyers pay 10% less per 50 tonnes a hub sold them that year, never
+  below 50% (was per 10 t, floor 20%); and carriers buy outside goods only with coin they earned abroad
+  that year, plus one ordinary visit's purse.
+- Food in bad years, "Both": the cap on food from beyond the duchy doubles in a poor year and lifts in a
+  bad one (outside food at full outside prices); and food a carrier has held unsold for 4 visits sells 10%
+  cheaper at each visit after, down to 50% (Claude's numbers from the card, for review).
+
+`carrier-2` keeps its meaning. Rise (`rise-world-1`) now uses `carrier-3`. A 25-year run on `carrier-3`
+follows. The yearly files and a summary are in the project files
 under `duchy-25-years-proposed/`.
 
 ### The Rise of... You on the living duchy (`rise-world-1`, R5, 2 December 2026, PROVISIONAL)

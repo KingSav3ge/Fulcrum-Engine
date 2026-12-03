@@ -158,21 +158,35 @@ def _abroad(rw, hub, spec):
     t = materials.data()['trader']
     reserve = t['purse_coins'] * c['scale'] * spec['coin_reserve_visits']
     bought = 0
+    year = rw['region']['day'] // 365
+    earned = spec.get('spend_only_earned')
+    if earned:  # carrier-3 (user, 3 December 2026): spend abroad only what was earned abroad this year
+        if c.get('trade_year') != year:
+            c['trade_year'], c['earned_abroad'], c['spent_abroad'] = year, 0, 0
+        c['earned_abroad'] += sold
+        allowance = c['earned_abroad'] - c['spent_abroad'] + t['purse_coins'] * c['scale'] * earned['purse_visits']
     cap = spec.get('import_food_cap')
     if cap:  # carrier-2 (card, recommended option): food from beyond the region is limited by the people served
         served = sum(sum(1 for p in rw['places'][s]['world']['people'].values() if p['alive'])
                      for s in rw['trade']['circuits'][hub])
         food_visits = -(-served // cap['people_per_visit'])
+        kind = rw['region'].get('weather', {}).get('year_kind')
+        if kind in cap.get('by_year_kind', {}):  # carrier-3: the cap doubles in a poor year and lifts in a bad one
+            factor = cap['by_year_kind'][kind]
+            food_visits = None if factor is None else food_visits * factor
     for m, want in sorted(_brings(c['scale']).items()):
         if m not in imports:
             continue
         if cap and 'food' in materials.data()['materials'][m]:
-            want = min(want, _brings(1).get(m, 0) * food_visits)
+            if food_visits is not None:  # no cap: a full ordinary visit's food for the whole round, as carrier-1
+                want = min(want, _brings(1).get(m, 0) * food_visits)
         q = want - stock.get(m, 0)
         if q <= 0:
             continue
         cost = money.price(m, q, w['currency'])
         spare = stock.get('money', 0) - reserve
+        if earned:
+            spare = min(spare, allowance - bought)
         if cost > spare:
             if spare <= 0:
                 continue
@@ -185,6 +199,17 @@ def _abroad(rw, hub, spec):
         _add(stock, m, q)
         _add(led['imported'], m, q)
         bought += cost
+    if earned:
+        c['spent_abroad'] += bought
+    disc = spec.get('unsold_food_discount')
+    if disc:  # carrier-3: food that has not sold for some visits gets cheaper
+        ages, sold_since = c.setdefault('unsold_visits', {}), c.setdefault('sold_since', {})
+        for m in sorted(stock):
+            if m == 'money' or 'food' not in materials.data()['materials'][m] or stock[m] <= 0:
+                ages.pop(m, None)
+                continue
+            ages[m] = 0 if sold_since.get(m, 0) > 0 else ages.get(m, 0) + 1
+        c['sold_since'] = {}
     c['stats']['coin_in_from_abroad'] += sold
     c['stats']['coin_out_abroad'] += bought
     _record(rw, 'carrier traded beyond the region', f'at {_name(rw["region"], hub)}: sold goods abroad for '
@@ -220,6 +245,18 @@ def _outside_pays(rw, c, spec):
         pct = max(drop['floor_percent'], 100 - (g // step) * drop['percent'])
         if pct < 100:
             out[m] = spec['abroad_buys_at_percent'] * pct // 100
+    return out
+
+
+def _unsold_percent(c, spec):
+    """carrier-3: the percent of the published price the carrier asks for food that has not sold for a while."""
+    disc = spec.get('unsold_food_discount')
+    if not disc:
+        return {}
+    out = {}
+    for m, age in c.get('unsold_visits', {}).items():
+        if age > disc['after_visits']:
+            out[m] = max(disc['floor_percent'], 100 - disc['percent_per_visit'] * (age - disc['after_visits']))
     return out
 
 
@@ -266,11 +303,16 @@ def advance(rw, days, after_day=None):
                 pays = _outside_pays(rw, c, spec)
                 if pays:
                     w['carrier_pays_percent'] = pays
+                sells = _unsold_percent(c, spec)
+                if sells:
+                    w['carrier_sells_percent'] = sells
+                brought = dict(w['carrier_in'])
                 for m, q in c['stock'].items():
                     _add(c['ledger']['to_settlements'], m, q)
                 c['stock'] = {}
             RS._settlement_day(rs)
             w.pop('carrier_pays_percent', None)
+            w.pop('carrier_sells_percent', None)
             if hub:
                 c = rw['trade']['carriers'][hub]
                 back = w.pop('carrier_out', None)
@@ -281,6 +323,10 @@ def advance(rw, days, after_day=None):
                 for m, q in back.items():
                     _add(c['stock'], m, q)
                     _add(c['ledger']['from_settlements'], m, q)
+                if spec.get('unsold_food_discount'):
+                    for m, q in brought.items():
+                        if m != 'money' and q > back.get(m, 0):
+                            c.setdefault('sold_since', {})[m] = c.get('sold_since', {}).get(m, 0) + q - back.get(m, 0)
         import region_migration
         region_migration.advance(rw)
         import region_growth

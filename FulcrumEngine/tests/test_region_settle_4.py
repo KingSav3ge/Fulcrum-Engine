@@ -301,6 +301,20 @@ class Carrier2Test(unittest.TestCase):
         self.assertFalse(spec['sell_food_abroad'])
         self.assertEqual(T._outside_pays(rw, {'sold_year': 1, 'sold_g': {'timber': 10 ** 9}}, T.data()['profiles']['carrier-1']), {})
 
+    def test_carrier_3_cuts_prices_on_food_that_does_not_sell(self):
+        spec = T.data()['profiles']['carrier-3']
+        c = {'unsold_visits': {'wheat': 4, 'barley': 6, 'pulses': 20}}
+        self.assertEqual(T._unsold_percent(c, spec), {'barley': 80, 'pulses': 50})
+        self.assertEqual(T._unsold_percent(c, T.data()['profiles']['carrier-2']), {})
+
+    def test_carrier_3_gentler_drop_and_bad_year_cap(self):
+        spec = T.data()['profiles']['carrier-3']
+        self.assertEqual(spec['abroad_price_drop']['per_t'], 50)
+        self.assertEqual(spec['abroad_price_drop']['floor_percent'], 50)
+        self.assertEqual(spec['import_food_cap']['by_year_kind']['poor_dry'], 2)
+        self.assertIsNone(spec['import_food_cap']['by_year_kind']['bad_wet'])
+        self.assertEqual(T._dropping_pay(1000, 10 ** 6, 10 ** 9, spec['abroad_price_drop']), 500)
+
     def test_carrier_1_is_unchanged(self):
         spec = T.data()['profiles']['carrier-1']
         self.assertNotIn('abroad_price_drop', spec)

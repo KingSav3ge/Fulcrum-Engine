@@ -170,6 +170,7 @@ def main():
     a.add_argument('--focus', default='none')
     a.add_argument('--out', default='duchy_years_out')
     a.add_argument('--resume', action='store_true')
+    a.add_argument('--carrier', default=None, help='a carrier profile instead of the set chosen (for example carrier-3)')
     a.add_argument('--proposed', action='store_true',
                    help="the cards' recommended options and the fixes (region-settle-4, carrier-2, trade-2) instead of "
                         "the adopted rules (region-settle-3, carrier-1, trade-1)")
@@ -181,7 +182,10 @@ def main():
     if args.resume and state.exists():
         rw = pickle.loads(state.read_bytes())
     else:
-        rw = setup(args.city, args.focus, profiles=PROPOSED if args.proposed else ADOPTED)
+        profiles = dict(PROPOSED if args.proposed else ADOPTED)
+        if args.carrier:
+            profiles['carrier'] = args.carrier
+        rw = setup(args.city, args.focus, profiles=profiles)
     while rw['years_run']['done'] < args.years:
         out = run_year(rw, out_dir, t_start)
         t = out['total']

@@ -9,10 +9,10 @@
    "city_people": 2500,
    "settlement_profiles": {
     "settle": "region-settle-4",
-    "carrier": "carrier-2",
+    "carrier": "carrier-3",
     "economy": "trade-2"
    },
-   "settlement_profiles_note": "The rules the user adopted on 2 December 2026 (movers, the city's food, outside prices, founding, the hamlet due and council sponsorship). The earlier ones (region-settle-3, carrier-1, trade-1) can still be chosen at setup.",
+   "settlement_profiles_note": "The rules the user adopted on 2 December 2026 (movers, the city's food, outside prices, founding, the hamlet due and council sponsorship). The earlier ones (region-settle-3, carrier-1, trade-1) can still be chosen at setup. Carriers follow carrier-3 (the user's answers of 3 December 2026 after the 25-year run).",
    "rules": {
     "labour": "labour-1",
     "cooking": "cook-split-1",

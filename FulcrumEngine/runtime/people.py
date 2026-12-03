@@ -505,11 +505,12 @@ def _buy_food(w, household, seller, want_kcal, *, prefer_groups=None, why='bough
             break
         grams = min(w['stocks'][seller][material], materials.grams_for_kcal(material, want_kcal - bought))
         afford = w['stocks'][household].get('money', 0)
-        cost = _price(w, material, grams)
+        pct = w.get('carrier_sells_percent', {}).get(material, 100) if seller == 'trader' else 100  # carrier-3
+        cost = _price(w, material, grams) * pct // 100
         if cost > afford:
             import money
-            grams = min(grams, money.quantity_for(material, afford, w['currency']))
-            cost = _price(w, material, grams)
+            grams = min(grams, money.quantity_for(material, afford * 100 // pct, w['currency']))
+            cost = _price(w, material, grams) * pct // 100
         if grams <= 0 or cost > afford:
             continue
         _move(w, seller, household, material, grams, why)
