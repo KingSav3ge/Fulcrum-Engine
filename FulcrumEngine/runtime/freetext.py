@@ -121,6 +121,13 @@ def parse(w, actor, text):
                     actions.append(a)
                     continue
         if not found:
+            if daily and speech and any(re.search(r'(?<![a-z])' + re.escape(v) + r'(?![a-z])', low)
+                                        for v in everyday.data()['parser']['speech_words']):
+                if not speech[0]['to']:  # 'I say "..." to Hale': the words are for Hale
+                    to = next((q for n, q in names.items() if re.search(r'\b' + re.escape(n) + r'\b', low)), None)
+                    for s in speech:
+                        s['to'] = s['to'] or to
+                continue  # the words around quoted speech ('I say ... to Hale') are the speech itself
             if daily and re.search(r'[a-z]{2,}', low) and low.strip(' ,.!?') not in ('i', 'and', 'then'):
                 unrecognised.append(clause.strip(' ,.'))
             continue

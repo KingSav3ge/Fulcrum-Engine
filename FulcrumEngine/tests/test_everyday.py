@@ -299,6 +299,16 @@ class EverydayParserTest(unittest.TestCase):
         a = self.parse('I punch Jory')['actions']
         self.assertEqual(a[0]['verb'], 'strike')
 
+    def test_speech_with_its_framing_is_speech(self):
+        interp = self.parse('I say "We will build before the frost" to Jory')
+        self.assertEqual(interp['unrecognised'], [])
+        self.assertEqual(interp['actions'], [])
+        self.assertEqual(interp['speech'], [{'words': 'We will build before the frost', 'to': 'j'}])
+        rv = freetext.review(self.W, interp)
+        self.assertEqual(rv['status'], 'ready')
+        self.assertEqual(self.parse('I whisper "Run"')['unrecognised'], [])
+        self.assertEqual(self.parse('I say to Jory')['unrecognised'], ['I say to Jory'])  # no words: ask
+
     def test_freetext_1_keeps_its_meaning(self):
         w = copy.deepcopy(self.W)
         w['rules']['freetext'] = 'freetext-1'

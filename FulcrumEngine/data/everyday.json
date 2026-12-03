@@ -376,6 +376,7 @@
       "twelve": 12,
       "twenty": 20
     },
+    "speech_words": ["say", "says", "said", "tell", "tells", "told", "reply", "replies", "answer", "answers", "call", "calls", "call out", "shout", "shouts", "yell", "whisper", "whispers", "mutter", "murmur", "ask", "asks", "greet", "greets", "sing", "sings", "cry", "cries", "speak", "speaks", "talk", "talks", "add", "agree", "explain", "announce"],
     "home_words": ["home", "house", "shelter", "hut", "roof", "walls", "it", "on", "building", "work", "place"],
     "all_words": [
       "all",
