@@ -2341,8 +2341,15 @@ The duchy starved: 6,827 people became 5,896, and 3,054 died of hunger (145 on t
   bad one (outside food at full outside prices); and food a carrier has held unsold for 4 visits sells 10%
   cheaper at each visit after, down to 50% (Claude's numbers from the card, for review).
 
-`carrier-2` keeps its meaning. Rise (`rise-world-1`) now uses `carrier-3`. A 25-year run on `carrier-3`
-follows. The yearly files and a summary are in the project files
+`carrier-2` keeps its meaning. Rise (`rise-world-1`) now uses `carrier-3`.
+
+**25 years on `carrier-3` (3 December 2026).** 6,827 people became 8,843; 359 died of hunger (3,054 on
+`carrier-2`, 145 on the original rules). The worst year was 7 (bad and wet): 201 hunger deaths, against 986.
+Poor households were short on at most 17.5% of days (the year after a bad year) and on 5% to 10% in
+ordinary years. Coin never fell more than 6.2% in a year, but grew fourfold (tenfold on the original rules),
+and the carriers ended holding about 1.4 million farthings. Five hamlets were founded, all named "New City",
+because the duchy has no place names yet. Families still move about 800 times a year. Hamlet buildings at
+0%: 8 of 472. Files: project files, `duchy-25-years-carrier-3/`. The yearly files and a summary are in the project files
 under `duchy-25-years-proposed/`.
 
 ### The Rise of... You on the living duchy (`rise-world-1`, R5, 2 December 2026, PROVISIONAL)
