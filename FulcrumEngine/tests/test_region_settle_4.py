@@ -179,6 +179,55 @@ class Settle4Test(unittest.TestCase):
         rw['region']['day'] += 365
         self.assertEqual(M._destinations(rw, 'a', s), ['b'])
 
+    def test_a_council_votes_and_sponsors_a_new_settlement(self):
+        rw = copy.deepcopy(self.rw)
+        spec = G._sponsor_spec(rw)
+        self.assertIsNotNone(spec)
+        ws, wb = rw['places']['a']['world'], rw['places']['b']['world']
+        before = {m: _totals(ws).get(m, 0) + _totals(wb).get(m, 0) for m in set(_totals(ws)) | set(_totals(wb))}
+        import governance
+        governance.election(ws, 'test')
+        g = ws['governance']
+        for m in (g['council'] or [g['leader']]):
+            ws['people'][m]['traits'].update(generosity=80, caution=20)
+        people._produce(ws, 'commons-store', 'barley', 2_000_000)
+        people._produce(ws, 'treasury', 'money', 10_000)
+        before = {m: _totals(ws).get(m, 0) + _totals(wb).get(m, 0) for m in set(_totals(ws)) | set(_totals(wb))}
+        given = G.sponsor(rw, 'a', 'b', 'test')
+        self.assertTrue(given)
+        self.assertGreater(given.get('money', 0), 0)
+        after = {m: _totals(ws).get(m, 0) + _totals(wb).get(m, 0) for m in before}
+        self.assertEqual(before, after)  # nothing made or lost, only moved
+        self.assertIn('b', rw['growth']['sponsors'])
+        coin_a = ws['stocks']['treasury']['money']
+        G._monthly_help(rw, spec)
+        self.assertLess(ws['stocks']['treasury']['money'], coin_a)
+        for m in (g['council'] or [g['leader']]):  # a cautious council stops the help
+            ws['people'][m]['traits'].update(generosity=10, caution=90)
+        for m, q in list(ws['stocks']['commons-store'].items()):
+            if q:
+                people._consume(ws, 'commons-store', m, q)
+        G._monthly_help(rw, spec)
+        self.assertEqual(rw['growth']['sponsors']['b']['months_left'], 0)
+        people.validate(ws)
+        people.validate(wb)
+
+    def test_a_cautious_council_says_no_and_asking_again_soon_is_refused(self):
+        rw = copy.deepcopy(self.rw)
+        ws = rw['places']['a']['world']
+        import governance
+        governance.election(ws, 'test')
+        g = ws['governance']
+        for m in (g['council'] or [g['leader']]):
+            ws['people'][m]['traits'].update(generosity=10, caution=90)
+        for m, q in list(ws['stocks']['commons-store'].items()):
+            if q:
+                people._consume(ws, 'commons-store', m, q)
+        first = G.ask(rw, 'a', 'b', 'the founder')
+        self.assertTrue(first['asked'])
+        self.assertFalse(first['helped'])
+        self.assertFalse(G.ask(rw, 'a', 'b', 'the founder')['asked'])
+
     def test_relevel_raises_levels_and_redraws_carriers(self):
         rw = copy.deepcopy(self.rw)
         import region_support as S

@@ -86,6 +86,16 @@ class RiseWorldTest(unittest.TestCase):
         self.assertEqual(R._digest(back), R._digest(g))
         self.assertTrue(R.command(back, 'w3', 'wait', hours=1)['committed'])
 
+    def test_asking_greywater_for_help(self):
+        g = self.g()
+        self.assertFalse(R.command(g, 'k0', 'ask_help')['result']['asked'])  # ask in person
+        R.command(g, 'g1', 'go', to=R.REACH_SID)
+        r = R.command(g, 'k1', 'ask_help')
+        self.assertTrue(r['committed'])
+        self.assertTrue(r['result']['asked'])
+        self.assertTrue(any('council of' in f['text'] for f in R.what_happened(g, 0)))
+        self.assertFalse(R.command(g, 'k2', 'ask_help')['result']['asked'])  # not again so soon
+
     def test_views(self):
         g = self.g()
         m = R.map_view(g)

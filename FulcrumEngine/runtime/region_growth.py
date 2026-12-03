@@ -53,6 +53,8 @@ def end_of_day(rw):
     doy = rw['region']['day'] % cal['year_days']
     if prof.get('hamlet_due') and doy in cal['month_start_day']:
         _hamlet_due(rw, prof['hamlet_due'])
+    if (prof.get('sponsorship') or {}).get('enabled') and doy in cal['month_start_day'] and rw['region']['day']:
+        _monthly_help(rw, prof['sponsorship'])
     if doy == 0 and rw['region']['day']:
         if prof.get('founding', {}).get('enabled'):
             _founding(rw, prof)
@@ -295,6 +297,138 @@ def found_from(rw, sid, hids, prof=None):
     if 'trade' in rw:
         import region_trade
         region_trade.redraw(rw)
+    if _sponsor_spec(rw):  # the founding place's leader ordered it, so its council votes on helping
+        sponsor(rw, sid, new_id, f'its {ws.get("governance", {}).get("title", "leader")} ordered the founding')
     P.validate(ws)
     P.validate(wn)
     return new_id
+
+
+# ---------------------------------------------------------------- sponsorship (user rule, 2 December 2026)
+
+def _sponsor_spec(rw):
+    s = _profile(rw).get('sponsorship') or {}
+    return s if s.get('enabled') else None
+
+
+def _penny(w):
+    import money
+    return dict((d[0], d[2]) for d in money.currency(w['currency'])['denominations'])['penny']
+
+
+def _store_days(w):
+    need = sum(P.daily_need(w, h) for h in w['households'] if P.living(w, h))
+    return P.food_kcal(w, 'commons-store') // max(1, need)
+
+
+def _households(w):
+    return [h for h, v in w['households'].items() if v['auto'] and P.living(w, h)]
+
+
+def council_vote(rw, sponsor, new_sid, spec, why):
+    """The sponsoring settlement's council votes whether to help a new settlement. Returns (yes, votes)."""
+    w = rw['places'][sponsor]['world']
+    wn = rw['places'][new_sid]['world']
+    g = w.get('governance') or {}
+    members = g.get('council') or ([g['leader']] if g.get('leader') else [])
+    members = [m for m in members if w['people'].get(m, {}).get('alive')]
+    if not members:
+        return False, {}
+    v = spec['vote']
+    monthly = spec['monthly']['pence_per_household'] * _penny(w) * max(1, len(_households(wn)))
+    plenty = (_store_days(w) >= v['plenty_store_days']
+              and w['stocks'].get('treasury', {}).get('money', 0) >= monthly * v['plenty_treasury_months'])
+    votes = {}
+    for m in members:
+        t = w['people'][m]['traits']
+        votes[m] = bool(t['generosity'] > t['caution'] or plenty)
+    yes = sum(votes.values())
+    no = len(votes) - yes
+    passed = yes > no or (yes == no and votes.get(g.get('leader'), False))
+    names = ', '.join(f'{w["people"][m]["name"]} {"yes" if x else "no"}' for m, x in sorted(votes.items()))
+    P._record(w, g.get('leader'), f'the council voted on helping {_name(rw["region"], new_sid)}: '
+              f'{"yes" if passed else "no"} ({names})',
+              f'sponsorship (user rule): {why}; each votes yes if more generous than cautious, or if the store holds '
+              f'{v["plenty_store_days"]} days and the treasury {v["plenty_treasury_months"]} months of the help '
+              f'({"it does" if plenty else "it does not"})', kind='council_decided')
+    return passed, votes
+
+
+def sponsor(rw, sponsor_sid, new_sid, why, spec=None):
+    """Vote, and if it passes give the start-up help and begin the monthly help. Returns what was given or None."""
+    import region_migration as M
+    spec = spec or _sponsor_spec(rw)
+    if not spec:
+        return None
+    passed, votes = council_vote(rw, sponsor_sid, new_sid, spec, why)
+    sp = rw.setdefault('growth', {}).setdefault('sponsors', {})
+    rec = {'sponsor': sponsor_sid, 'new': new_sid, 'day': rw['region']['day'], 'votes': votes, 'passed': passed}
+    rw['growth'].setdefault('sponsor_votes', []).append(rec)
+    del rw['growth']['sponsor_votes'][:-200]
+    if not passed:
+        return None
+    ws, wn = rw['places'][sponsor_sid]['world'], rw['places'][new_sid]['world']
+    st = spec['startup']
+    homes = _households(wn)
+    need = sum(P.daily_need(wn, h) for h in homes)
+    own = sum(P.daily_need(ws, h) for h in _households(ws))
+    spare = max(0, P.food_kcal(ws, 'commons-store') - own * st['keep_food_days'])
+    want = min(spare, need * st['food_days'])
+    given = {}
+    for m in sorted(materials.foods(ws['stocks'].get('commons-store', {}))):
+        if want <= 0:
+            break
+        g = min(ws['stocks']['commons-store'][m], materials.grams_for_kcal(m, want))
+        if g:
+            given[m] = g
+            want -= materials.kcal(m, g)
+    for m, q in given.items():  # shared among the new households by need
+        left = q
+        for n, h in enumerate(homes):
+            part = left if n == len(homes) - 1 else q * P.daily_need(wn, h) // max(1, need)
+            if part:
+                M._carry(rw, ws, wn, 'commons-store', h, {m: part}, why)
+                left -= part
+    coins = ws['stocks'].get('treasury', {}).get('money', 0) * st['money_permille_of_treasury'] // 1000
+    if coins:
+        M._carry(rw, ws, wn, 'treasury', 'treasury', {'money': coins}, why)
+        given['money'] = coins
+    sp[new_sid] = {'sponsor': sponsor_sid, 'since_day': rw['region']['day'], 'months_left': spec['monthly']['months']}
+    P._record(wn, None, f'help from {_name(rw["region"], sponsor_sid)}',
+              f'sponsorship (user rule): its council voted to help; start-up help '
+              + ', '.join(f'{m} {q // 1000 if m != "money" else q}{" kg" if m != "money" else ""}' for m, q in sorted(given.items())),
+              kind='sponsored')
+    return given
+
+
+def _monthly_help(rw, spec):
+    import region_migration as M
+    for new_sid, s in sorted(rw.get('growth', {}).get('sponsors', {}).items()):
+        if s['months_left'] <= 0 or new_sid not in rw['places'] or s['sponsor'] not in rw['places']:
+            continue
+        ws, wn = rw['places'][s['sponsor']]['world'], rw['places'][new_sid]['world']
+        passed, _ = council_vote(rw, s['sponsor'], new_sid, spec, 'the monthly help')
+        coins = spec['monthly']['pence_per_household'] * _penny(ws) * len(_households(wn))
+        if not passed or ws['stocks'].get('treasury', {}).get('money', 0) < coins:
+            s['months_left'] = 0
+            s['stopped'] = 'the vote failed' if not passed else 'the treasury could not pay'
+            continue
+        if coins:
+            M._carry(rw, ws, wn, 'treasury', 'treasury', {'money': coins}, 'monthly help for a new settlement')
+        s['months_left'] -= 1
+
+
+def ask(rw, sponsor_sid, new_sid, asked_by):
+    """A player asks a council to sponsor their new settlement. Played by the engine; at most once in a while."""
+    spec = _sponsor_spec(rw)
+    if not spec or spec.get('ordered_by') != 'own_leader_and_player_asks':
+        return {'asked': False, 'reason': 'councils do not sponsor settlements under these rules'}
+    g = rw.setdefault('growth', {})
+    last = g.setdefault('asked', {}).get(f'{sponsor_sid}>{new_sid}')
+    if last is not None and rw['region']['day'] - last < spec['player_ask_every_days']:
+        return {'asked': False, 'reason': f'the council heard you {rw["region"]["day"] - last} days ago'}
+    if new_sid in g.get('sponsors', {}) and g['sponsors'][new_sid]['months_left'] > 0:
+        return {'asked': False, 'reason': 'they already help you'}
+    g['asked'][f'{sponsor_sid}>{new_sid}'] = rw['region']['day']
+    given = sponsor(rw, sponsor_sid, new_sid, f'{asked_by} asked for help')
+    return {'asked': True, 'helped': given is not None, 'given': given or {}}

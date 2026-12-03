@@ -506,7 +506,25 @@ def _road_hours(r, a, b):
 
 # ---------------------------------------------------------------- commands, receipts, replay (C1.2)
 
-VERBS = {'wait', 'act', 'go', 'routine'}
+def ask_help(game):
+    """The founder asks the council of the settlement they are visiting to sponsor their new settlement
+    (sponsorship, user rule of 2 December 2026). The council votes; the engine decides."""
+    import region_growth
+    pl = game['player']
+    if pl['at'] == pl['sid']:
+        return {'asked': False, 'reason': 'go to the settlement whose council you want to ask'}
+    out = region_growth.ask(game['rw'], pl['at'], pl['sid'], 'the founder')
+    name = next(s['name'] for s in game['rw']['region']['settlements'] if s['id'] == pl['at'])
+    if out['asked']:
+        text = (f'You asked the council of {name} for help. They voted yes and gave: '
+                + ', '.join(P._display_money(game['rw']['places'][pl['at']]['world'], q) if m == 'money'
+                            else f'{q / 1000:.1f} kg of {m}' for m, q in sorted(out['given'].items())) if out['helped']
+                else f'You asked the council of {name} for help. They voted no.')
+        _learn(game, pl['pid'], {'kind': 'offer', 'how': 'saw', 'where': pl['at'], 'text': text})
+    return out
+
+
+VERBS = {'wait', 'act', 'go', 'routine', 'ask_help'}
 
 
 def _digest(game):
@@ -535,6 +553,8 @@ def command(game, request_id, verb, **args):
             result = act(game, args['text'], request_id, args.get('interpretation'), args.get('confirmed', False))
         elif verb == 'go':
             result = go(game, args['to'])
+        elif verb == 'ask_help':
+            result = ask_help(game)
         else:
             game['player']['routine'] = bool(args.get('follow', True))
             _hold(game)

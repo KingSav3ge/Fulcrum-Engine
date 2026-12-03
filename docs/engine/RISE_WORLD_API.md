@@ -18,7 +18,7 @@ dictionary itself.
 | `founder_age`, `founder_sex`, `founder_traits` | the founder as the player made them | from the data file |
 | `company` | `solo`, `sibling` or `family` | `solo` |
 | `grant_cell` | a cell index for the grant; refused with `ValueError` if the site is not lawful | the best lawful site within 30 km of Greywater Reach |
-| `settlement_profiles` | `{'settle', 'carrier', 'economy'}` | the adopted ones |
+| `settlement_profiles` | `{'settle', 'carrier', 'economy'}` | `region-settle-4`, `carrier-2`, `trade-2` (adopted 2 December 2026) |
 | `city_people` | people in the city; 0 leaves the city site empty | 2,500 |
 
 Settlement ids: the player's place is `rise_world.PLAYER_SID`, Greywater Reach is `rise_world.REACH_SID`,
@@ -33,6 +33,7 @@ and the duchy's own ids come from `map_view`.
 | `wait` | `hours`, `days`, or `until='event'` with `max_days` (at most 30) | time passes; stops early when the household hears of something in `interrupt_on` |
 | `act` | `text`, optional `interpretation` (an interpreter's reading), `confirmed` | free text, read by the interpreter or the rule-based parser and played by the engine (`freetext-1`) |
 | `go` | `to` (a settlement id, or the player's own) | the founder walks by road; the trip takes the road's walking time |
+| `ask_help` | none | while visiting a settlement, ask its council to sponsor the founder's place; the council votes (result: `asked`, `helped`, `given`); refused at home or within 30 days of the last ask |
 | `routine` | `follow` (true or false) | whether the founder follows the household routine while time passes, or holds still |
 
 A receipt has `request_id`, `verb`, `args`, `committed`, `result`, `day` and `digest`.

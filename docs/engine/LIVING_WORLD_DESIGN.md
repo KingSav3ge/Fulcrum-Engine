@@ -2243,8 +2243,21 @@ food limited", coin piling up, "Price falls as hubs sell more", and new settleme
 hamlet" (user, 2 December 2026, 7:55 PM Halifax), and hamlet buildings, "1 farthing a month per
 household" (user, 8:57 PM Halifax). With that answer the user added a rule: when an official orders
 a new settlement, the founding settlement's council votes whether to sponsor it; if it votes yes, it
-decides what it can supply, how often, and the start-up help. Its details (who may order a founding,
-how the vote goes, how much is given) are on a card and not yet built. The adopted profiles
+decides what it can supply, how often, and the start-up help. Who may order a founding is on a card; the recommended
+option is built while the user decides: the crowded place's own leader orders it, and a player founding
+on a grant may ask a nearby council. The vote and the amounts are Claude's numbers, for review:
+
+- Each councillor votes yes if their generosity is above their caution, or if the commons store holds
+  120 days of food for the place and the treasury 12 months of the monthly help. Most votes win; the
+  leader breaks a tie; a hamlet's headman decides alone. Every vote is minuted with each councillor's vote.
+- Start-up help: up to 60 days of food for the founders from the commons store, never leaving under
+  60 days for the place itself, shared by need, and a tenth of the treasury in coin.
+- Then 1 penny a month per household of the new place, into its treasury, for up to 3 years. The
+  council votes again each month, and the help stops when the vote fails or the treasury cannot pay.
+- In Rise the founder asks in person (`ask_help` at the council's settlement), at most once in 30 days.
+  In the test game, Greywater Reach's council voted no.
+
+Rise (`rise-world-1`) now uses these adopted profiles (`region-settle-4`, `carrier-2`, `trade-2`) by default. The adopted profiles
 (`region-settle-3`, `carrier-1`, `trade-1`) are unchanged, and a game on them gives the
 same results as before, byte for byte.
 
@@ -2314,6 +2327,8 @@ The Rise campaign rebuilt on the region, settlement and carrier systems
   their own settlement, public news where they are, and the carrier's news of its round when
   it calls. Views show only what the founder can see.
 - **Free text:** `freetext-1` with option 1 for F1 to F4, and Grounded contests (adopted).
+- **Asking for help:** while visiting a settlement, the founder can ask its council to sponsor their
+  new place (see sponsorship above). The council votes; the engine decides.
 - **Commands are atomic and played once:** a request id is played only once, and a command
   that fails changes nothing. A game replays exactly from its options and log. Saves are
   gzipped JSON, about 26 MB without the city.
