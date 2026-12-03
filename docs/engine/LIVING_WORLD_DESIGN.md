@@ -2257,8 +2257,10 @@ on a grant may ask a nearby council. The vote and the amounts are Claude's numbe
 - **Who may order a founding (user, 2 December 2026, 10:41 PM Halifax, in words):** "The Duke or an
   officer of his court can submit an order for a region to found a new settlement, this could mean each
   settlement contributing what it can. The largest settlement has founding permission authority." Not
-  built yet: the duke's court waits for outside authority (C4.4), and how the largest settlement grants
-  permission is on a card. Until then the built version (the crowded place's own leader orders it, and a
+  built yet: the duke's court waits for outside authority (C4.4). **Permission (user, 2 December 2026,
+  10:46 PM Halifax, "Its council votes"):** the largest settlement's council votes on each founding
+  (yes if more generous than cautious, or it has plenty); if yes, the councils within a day's walk vote
+  on what to give. Until then the built version (the crowded place's own leader orders it, and a
   player may ask) stands in.
 - In Rise the founder asks in person (`ask_help` at the council's settlement), at most once in 30 days.
   In the test game, Greywater Reach's council voted no.
