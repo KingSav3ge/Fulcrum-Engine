@@ -137,6 +137,8 @@ def _abroad(rw, hub, spec):
         is_food = 'food' in materials.data()['materials'][m]
         if m in imports and not is_food:
             continue
+        if is_food and spec.get('sell_food_abroad') is False:
+            continue  # carrier-2: grain bought in the duchy feeds the duchy
         q = stock[m] - (food_keep.get(m, 0) if is_food else 0)
         if q <= 0:
             continue
@@ -206,6 +208,21 @@ def _dropping_pay(pay, q, sold_before, drop):
     return total
 
 
+def _outside_pays(rw, c, spec):
+    """carrier-2: the percent of the published price outside buyers pay this carrier now, for each good whose
+    outside price has fallen this year; the carrier offers settlements no more than that."""
+    drop = spec.get('abroad_price_drop')
+    if not drop or not spec.get('pass_on_outside_price') or c.get('sold_year') != rw['region']['day'] // 365:
+        return {}
+    step = drop['per_t'] * 1_000_000
+    out = {}
+    for m, g in c.get('sold_g', {}).items():
+        pct = max(drop['floor_percent'], 100 - (g // step) * drop['percent'])
+        if pct < 100:
+            out[m] = spec['abroad_buys_at_percent'] * pct // 100
+    return out
+
+
 def redraw(rw):
     """Draw the circuits again after levels change or a settlement is founded (region-settle-4). A settlement
     that has become a hub gets a carrier with an empty cart and purse; every carrier keeps what it holds."""
@@ -246,10 +263,14 @@ def advance(rw, days, after_day=None):
             if hub:
                 c = rw['trade']['carriers'][hub]
                 w['carrier_in'] = c['stock']
+                pays = _outside_pays(rw, c, spec)
+                if pays:
+                    w['carrier_pays_percent'] = pays
                 for m, q in c['stock'].items():
                     _add(c['ledger']['to_settlements'], m, q)
                 c['stock'] = {}
             RS._settlement_day(rs)
+            w.pop('carrier_pays_percent', None)
             if hub:
                 c = rw['trade']['carriers'][hub]
                 back = w.pop('carrier_out', None)

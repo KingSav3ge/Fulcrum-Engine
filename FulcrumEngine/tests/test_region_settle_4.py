@@ -256,6 +256,16 @@ class Carrier2Test(unittest.TestCase):
         self.assertEqual(T._dropping_pay(1000, 10 * t, 5 * t, drop), 950)  # half at full price, half at 90%
         self.assertEqual(T._dropping_pay(1000, t, 500 * t, drop), 200)     # never below the floor
 
+    def test_carrier_offers_no_more_than_outside_buyers_pay(self):
+        spec = T.data()['profiles']['carrier-2']
+        rw = {'region': {'day': 400}}
+        c = {'sold_year': 1, 'sold_g': {'timber': 25_000_000, 'charcoal': 1_000}}
+        self.assertEqual(T._outside_pays(rw, c, spec), {'timber': 80 * 80 // 100})  # 2 whole steps of 10 t: 80%
+        c['sold_year'] = 0  # last year's sales no longer count
+        self.assertEqual(T._outside_pays(rw, c, spec), {})
+        self.assertFalse(spec['sell_food_abroad'])
+        self.assertEqual(T._outside_pays(rw, {'sold_year': 1, 'sold_g': {'timber': 10 ** 9}}, T.data()['profiles']['carrier-1']), {})
+
     def test_carrier_1_is_unchanged(self):
         spec = T.data()['profiles']['carrier-1']
         self.assertNotIn('abroad_price_drop', spec)

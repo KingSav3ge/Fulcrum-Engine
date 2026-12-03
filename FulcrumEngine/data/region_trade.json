@@ -83,7 +83,10 @@
     "note": "Card 'Choose how the city gets its food', recommended option: food bought beyond the region each week is at most one ordinary trader's visit of food for every 100 people the carrier serves (non-food imports as before). Village grain reaches the carriers through economy profile trade-2.",
     "adopted": "user, 2 December 2026, 7:55 PM Halifax: \"Village grain, outside food limited\" (food from beyond the duchy capped at one visit per 100 people served)"
    },
-   "keep_food_note": "Claude's number, for review: the carrier keeps up to 4 visits' worth of the circuit's food (2 before) before selling the rest abroad, so grain bought in the villages can reach the city."
+   "keep_food_note": "Claude's number, for review: the carrier keeps up to 4 visits' worth of the circuit's food (2 before) before selling the rest abroad, so grain bought in the villages can reach the city.",
+   "sell_food_abroad": false,
+   "pass_on_outside_price": true,
+   "carrier_buying_note": "Bug fixes found by the rerun (2 December 2026), so the adopted options work as chosen: (1) grain the carriers buy from villages is for the duchy's own people, so it is not sold beyond the border; before, it was sold abroad at the falling price and the carriers ran out of coin. (2) A carrier pays a settlement no more for a good than outside buyers now pay it for that good; before, it kept buying at the usual price and selling at the fallen one, losing coin on every load."
   }
  }
 }

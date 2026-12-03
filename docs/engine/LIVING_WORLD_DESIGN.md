@@ -2293,6 +2293,18 @@ Two changes, both Claude's numbers for review:
 
 Founding stays at the year's start, because each settlement's seasons run on its own clock.
 
+**Second try (found and fixed, 2 December 2026).** By year 2 the carriers had no coin left, and the
+city's poor were short of food on 18% of days, with 9 deaths from hunger. Two bugs stopped the adopted
+options from working as chosen:
+
+- Grain the carriers bought from villages for the city was sold beyond the border at the falling
+  price. Under `carrier-2` food is no longer sold abroad: village grain feeds the duchy.
+- A carrier kept buying goods at the usual price and selling them abroad at the fallen one, losing
+  coin on every load. Under `carrier-2` it offers a settlement no more for a good than outside buyers
+  now pay it for that good.
+
+The adopted profiles are unchanged: a 12-day duchy check gives the same result, byte for byte.
+
 A 25-year run on these profiles is in progress (`duchy_years.py --proposed`); its results
 will be added here.
 
