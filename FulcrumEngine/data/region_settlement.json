@@ -222,7 +222,8 @@
    "hamlet_due": {
     "farthings_per_month": 1,
     "applies_without": "market",
-    "note": "Card 'Choose who pays to keep up hamlet buildings', recommended option (PROVISIONAL): in a place with no market (so no toll for its treasury), every household pays 1 farthing a month into the treasury, if it has it. The treasury then pays for community repairs as everywhere else."
+    "note": "Card 'Choose who pays to keep up hamlet buildings', recommended option (PROVISIONAL): in a place with no market (so no toll for its treasury), every household pays 1 farthing a month into the treasury, if it has it. The treasury then pays for community repairs as everywhere else.",
+    "adopted": "user, 2 December 2026, 8:57 PM Halifax: \"1 farthing a month per household\" (option A), adding: when an official orders a new settlement, the founding settlement's council votes whether to sponsor it, and if yes decides what it supplies, how often, and the start-up help (sponsorship: details on a card)"
    },
    "founding": {
     "enabled": true,
