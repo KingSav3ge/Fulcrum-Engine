@@ -271,6 +271,38 @@ def founding_cast(ws, hids, seed, name):
     return cast, ids, beasts
 
 
+def _place_name_parts(r):
+    """The name parts of the duchy the region was built for, else the region data's."""
+    if r.get('duchy'):
+        import duchy
+        parts = duchy.plan(r['duchy']['id']).get('place_names')
+        if parts:
+            return parts
+    return region.data().get('place_names') or {}
+
+
+def _new_place_name(r, sid, new_id):
+    """A name for a settlement founded during play: built from the duchy's place-name parts, never one already in
+    use. Bug fix (4 December 2026): every founding used to be called "New City" because the parts were looked up in
+    the wrong file under the wrong key."""
+    parts = _place_name_parts(r)
+    taken = {s['name'] for s in r['settlements'] if s.get('name')}
+    first, last = parts.get('first') or [], parts.get('last') or parts.get('second') or []
+    if first and last:
+        rng = random.Random(f'fulcrum-place-name:{new_id}:{r["day"]}')
+        choices = [a + b for a in first for b in last]
+        rng.shuffle(choices)
+        for name in choices:
+            if name not in taken:
+                return name
+    origin = _name(r, sid)
+    base = f'New {origin[4:] if origin.startswith("the ") else origin}'
+    name, n = base, 2
+    while name in taken:
+        name, n = f'{base} {n}', n + 1
+    return name
+
+
 def found_from(rw, sid, hids, prof=None):
     """Some households of settlement `sid` found a new hamlet nearby. Returns the new settlement's id or None."""
     import region_migration as M
@@ -284,12 +316,7 @@ def found_from(rw, sid, hids, prof=None):
         return None
     fed, cell = best
     new_id = f'f{len(rw.setdefault("growth", {"records": []}).setdefault("founded", [])) + 1}'
-    parts = region.data().get('place_names') or {}
-    origin = _name(r, sid)
-    name = f'New {origin[4:] if origin.startswith("the ") else origin}' if not parts else None
-    if name is None:
-        rng = random.Random(f'fulcrum-place-name:{new_id}:{r["day"]}')
-        name = rng.choice(parts.get('first', ['New'])) + rng.choice(parts.get('second', ['ton']))
+    name = _new_place_name(r, sid, new_id)
     cast, ids, beasts = founding_cast(ws, hids, f'{sid}:{r["day"]}:{new_id}', name)
     who = ('these households had the food to make a start' if (prof or _profile(rw)).get('founding', {}).get('founders_from') == 'best_fed'
            else 'these households were among its hungriest')
