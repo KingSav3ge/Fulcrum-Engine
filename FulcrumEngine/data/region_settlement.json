@@ -405,6 +405,10 @@
      "givers_within_km": 30,
      "note": "Claude's numbers, for review: the givers are every settlement within a day's walk (30 km) of the new site, nearest first. The start-up food is shared out until the founders hold 60 days in all; each giver that votes yes also gives a tenth of its treasury; the monthly help (1 penny a month per household of the new place) is split among the givers."
     }
+   },
+   "relief_work": {
+    "below_food_days": 5,
+    "note": "Proposed 4 December 2026 (not adopted; Claude's numbers, for review). While a household with an able adult holds under 5 days of food and the treasury can pay, the settlement's leader hires one adult from it each day at a labourer's wage (the published value of 6 kg of barley), as many as the treasury can pay for. They repair community buildings if any need it, otherwise they work on the roads and ditches. Found by the 25-year run: the adopted care (kin, then steward, then almshouse) is only for households with nobody able to work, and paid community work happens only when buildings need repair, so able-bodied poor families with no coin went hungry, and died, in towns whose treasuries held thousands of farthings (Henmere: 67 hunger deaths in the ordinary year 6 with 20,334 farthings in its treasury)."
    }
   }
  },

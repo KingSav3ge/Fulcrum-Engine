@@ -106,3 +106,35 @@ class Carrier4Test(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReliefWorkTest(unittest.TestCase):
+    def test_hungry_able_households_are_hired_and_paid(self):
+        import community
+        import people
+        rw = copy.deepcopy(Carrier4Test.rw) if hasattr(Carrier4Test, 'rw') else None
+        if rw is None:
+            Carrier4Test.setUpClass()
+            rw = copy.deepcopy(Carrier4Test.rw)
+        w = rw['places']['a']['world']
+        self.assertEqual(w['relief_work']['below_food_days'], 5)
+        leader = w['governance'].get('leader') or next(
+            q for q, v in sorted(w['people'].items()) if v['alive'] and v['need'] in ('adult', 'adult_heavy'))
+        hid = next(h for h in sorted(w['households']) if w['households'][h]['auto'] and people.living(w, h)
+                   and community._candidate(w, h) and leader not in people.living(w, h))
+        for m in list(w['stocks'][hid]):  # empty the larder: they are hungry
+            if materials.data()['materials'].get(m, {}).get('food'):
+                people._consume(w, hid, m, w['stocks'][hid][m])
+        people._produce(w, 'treasury', 'money', 1000)
+        coin = sum(s.get('money', 0) for s in w['stocks'].values())
+        community._relief(w, leader)
+        worker = community._candidate(w, hid)
+        self.assertEqual(w['community_today'].get(worker), 'relief')
+        before = w['stocks'][hid].get('money', 0)
+        w['community_hours'][worker] = 8 * 3600
+        community.pay_labourers(w)
+        self.assertGreater(w['stocks'][hid].get('money', 0), before)
+        self.assertEqual(sum(s.get('money', 0) for s in w['stocks'].values()), coin)
+
+    def test_earlier_profiles_have_no_relief_work(self):
+        self.assertNotIn('relief_work', RS.data()['profiles']['region-settle-4'])

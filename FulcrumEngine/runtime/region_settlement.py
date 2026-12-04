@@ -110,6 +110,8 @@ def found(r, cast, index=None, *, profile='region-settle-3', rules=None):
         w['straw_thatch'] = dict(prof['straw_thatch'])
     if prof.get('wood_trade'):
         w['wood_trade'] = {**prof['wood_trade'], 'sold': {}, 'since_day': 0}
+    if prof.get('relief_work'):
+        w['relief_work'] = {k: v for k, v in prof['relief_work'].items() if k != 'note'}  # region-settle-5 (proposed)
     if prof.get('classify_new_households', {}).get('enabled'):
         w['classify_new_households'] = True  # region-settle-4: a wedding's household takes the groom's family's class
     if (prof.get('migration') or {}).get('destination', {}).get('work') and w.get('labour'):
