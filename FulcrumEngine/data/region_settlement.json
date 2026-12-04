@@ -328,7 +328,9 @@
      },
      "count_same_day_note": "Bug fix (25-year run, 2 December 2026): movers leaving on the same day are counted against each destination together, so dozens of families can no longer pick one village on one morning (Henmere took 180 people a year in years 4 and 5, then lost 97 to hunger in year 6).",
      "new_settlement_closed_days": 365,
-     "new_settlement_note": "Claude's number, for review: a settlement founded during play takes no newcomers in its first 365 days. Its land could feed many, but nothing has been harvested yet; in the first try 63 hungry newcomers joined a new hamlet in its first year."
+     "new_settlement_note": "Claude's number, for review: a settlement founded during play takes no newcomers in its first 365 days. Its land could feed many, but nothing has been harvested yet; in the first try 63 hungry newcomers joined a new hamlet in its first year.",
+     "max_newcomers_percent_per_year": 10,
+     "max_newcomers_note": "Proposed 4 December 2026 (Claude's number, for review). A place takes newcomers (hungry households and young adults) only while those who arrived in the last 365 days number under 10% of its people; a place with nobody newly arrived can always take one household. Found by the 25-year run: in the bad year 4 the small village of Shelwell (27 people) took 32 hungry newcomers, then 21 more, and 35 people died of hunger there in year 5. Its land could feed them in principle, but the newcomers arrived with nothing and the village could not carry them to the next harvest."
     },
     "young_portion": {
      "food_days": 30,

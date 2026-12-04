@@ -87,10 +87,31 @@ def _destinations(rw, sid, s, incoming=None):
         room = rw['migration']['feeds'][other] + _work_room(w, d)
         if d.get('new_settlement_closed_days') and _founded_within(rw, other, d['new_settlement_closed_days']):
             continue  # region-settle-4: a new settlement has harvested nothing yet
+        cap = d.get('max_newcomers_percent_per_year')
+        if cap is not None and not _can_absorb(rw, other, w, coming, cap):
+            continue  # region-settle-5 (proposed): a place can carry only so many newcomers in a year
         if (km <= s['day_walk_km'] and _short_permille(w) <= d['max_short_permille']
                 and _alive(w) + coming < room):
             out.append((km, other))
     return [o for _, o in sorted(out)]
+
+
+def _arrivals(rw, sid):
+    """People who moved into sid over the last 365 days (region-settle-5 keeps this count)."""
+    day = rw['region']['day']
+    log = rw['migration'].setdefault('arrivals', {}).setdefault(sid, [])
+    log[:] = [(d, n) for d, n in log if day - d < 365]
+    return sum(n for _, n in log)
+
+
+def _arrived(rw, sid, n):
+    if (spec(rw) or {}).get('destination', {}).get('max_newcomers_percent_per_year') is not None:
+        rw['migration'].setdefault('arrivals', {}).setdefault(sid, []).append((rw['region']['day'], n))
+
+
+def _can_absorb(rw, sid, w, coming, cap):
+    recent = _arrivals(rw, sid) + coming
+    return recent == 0 or recent * 100 < _alive(w) * cap
 
 
 def _founded_within(rw, sid, days):
@@ -253,6 +274,7 @@ def _move_household(rw, sid, to, hid, why):
               why, kind='moved_in', household=new)
     if (s := spec(rw)) and s.get('newcomers'):
         rw['migration'].setdefault('arrived', {}).setdefault(to, {})[new] = rw['region']['day']
+    _arrived(rw, to, len(members))
     rw['migration']['moves'].append({'day': rw['region']['day'], 'kind': 'hungry household', 'from': sid, 'to': to,
                                      'people': len(members), 'why': why})
     del rw['migration']['moves'][:-500]
@@ -310,6 +332,7 @@ def _move_young(rw, sid, to, pid, s):
     _carry(rw, ws, wd, origin, host, goods, why)
     _leave(ws, pid, to, why)
     P._record(wd, new, f'arrived from {sid} and joined {wd["households"][host]["name"]}', why, kind='moved_in')
+    _arrived(rw, to, 1)
     rw['migration']['moves'].append({'day': rw['region']['day'], 'kind': 'young adult', 'from': sid, 'to': to,
                                      'people': 1, 'why': why})
     del rw['migration']['moves'][:-500]

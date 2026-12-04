@@ -88,6 +88,21 @@ class Carrier4Test(unittest.TestCase):
         import region_migration as M
         self.assertEqual(M.spec(self.rw)['newcomers']['grace_days'], 365)
 
+    def test_a_place_takes_only_so_many_newcomers_a_year(self):
+        import region_migration as M
+        rw = copy.deepcopy(self.rw)
+        w = rw['places']['b']['world']
+        alive = M._alive(w)
+        self.assertTrue(M._can_absorb(rw, 'b', w, 0, 10))
+        M._arrived(rw, 'b', alive // 10 + 1)
+        self.assertFalse(M._can_absorb(rw, 'b', w, 0, 10))
+        rw['region']['day'] += 365
+        self.assertTrue(M._can_absorb(rw, 'b', w, 0, 10))  # a year on, the count starts again
+        s = M.spec(rw)
+        rw['migration']['feeds']['b'] = 10 ** 6
+        M._arrived(rw, 'b', alive)
+        self.assertNotIn('b', M._destinations(rw, 'a', s, {}))
+
 
 if __name__ == '__main__':
     unittest.main()
