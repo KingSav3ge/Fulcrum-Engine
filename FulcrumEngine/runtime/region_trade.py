@@ -131,6 +131,15 @@ def _abroad(rw, hub, spec):
     imports = set(spec['imports'])
     food_keep = {m: q * spec['keep_food_visits'] for m, q in _brings(c['scale']).items()}
     sold = 0
+    t = materials.data()['trader']
+    year = rw['region']['day'] // 365
+    balance = spec.get('balance_abroad')
+    stay_home = set((spec.get('stay_home') or {}).get('materials', []))
+    if balance:  # carrier-4 (proposed): outside buyers take no more than the hub spends abroad, plus a margin
+        if c.get('balance_year') != year:
+            c['balance_year'], c['balance_sold'], c['balance_spent'] = year, 0, 0
+        room = (c['balance_spent'] * (100 + balance['margin_percent']) // 100
+                + t['purse_coins'] * c['scale'] * balance['purse_visits'] - c['balance_sold'])
     for m in sorted(stock):
         if m == 'money':
             continue
@@ -139,10 +148,20 @@ def _abroad(rw, hub, spec):
             continue
         if is_food and spec.get('sell_food_abroad') is False:
             continue  # carrier-2: grain bought in the duchy feeds the duchy
+        if m in stay_home:
+            continue  # carrier-4b (proposed): cheap, bulky goods are not carried beyond the duchy
         q = stock[m] - (food_keep.get(m, 0) if is_food else 0)
         if q <= 0:
             continue
         pay = money.price(m, q, w['currency']) * spec['abroad_buys_at_percent'] // 100
+        if balance:
+            if room <= 0:
+                continue
+            if pay > room:
+                q = q * room // max(1, pay)
+                pay = money.price(m, q, w['currency']) * spec['abroad_buys_at_percent'] // 100
+                if q <= 0 or pay <= 0:
+                    continue
         drop = spec.get('abroad_price_drop')
         if drop:  # carrier-2 (card, recommended option): the outside market fills up over the year
             year = rw['region']['day'] // 365
@@ -155,10 +174,10 @@ def _abroad(rw, hub, spec):
         _add(stock, 'money', pay)
         _add(led['imported'], 'money', pay)
         sold += pay
-    t = materials.data()['trader']
+        if balance:
+            room -= pay
     reserve = t['purse_coins'] * c['scale'] * spec['coin_reserve_visits']
     bought = 0
-    year = rw['region']['day'] // 365
     earned = spec.get('spend_only_earned')
     if earned:  # carrier-3 (user, 3 December 2026): spend abroad only what was earned abroad this year
         if c.get('trade_year') != year:
@@ -201,6 +220,9 @@ def _abroad(rw, hub, spec):
         bought += cost
     if earned:
         c['spent_abroad'] += bought
+    if balance:
+        c['balance_sold'] += sold
+        c['balance_spent'] += bought
     disc = spec.get('unsold_food_discount')
     if disc:  # carrier-3: food that has not sold for some visits gets cheaper
         ages, sold_since = c.setdefault('unsold_visits', {}), c.setdefault('sold_since', {})
@@ -260,6 +282,25 @@ def _unsold_percent(c, spec):
     return out
 
 
+def _cart_room(rw, c, spec, sid):
+    """carrier-4 (proposed): {good: grams} the carrier will still buy at this settlement, for goods other than food
+    that a settlement's trader buys: up to cart_keep_visits ordinary visits' worth of the circuit's demand held in
+    the cart. None when the profile has no such limit."""
+    keep = spec.get('cart_keep_visits')
+    if not keep:
+        return None
+    t = materials.data()['trader']
+    w = rw['places'][sid]['world']
+    import economy
+    _, wants = economy.trader_terms(w, t['keep_g'], t['buys_up_to_g'], c['scale'])
+    out = {}
+    for m, q in wants.items():
+        if 'food' in materials.data()['materials'][m]:
+            continue
+        out[m] = max(0, q * keep['visits'] - c['stock'].get(m, 0))
+    return out
+
+
 def redraw(rw):
     """Draw the circuits again after levels change or a settlement is founded (region-settle-4). A settlement
     that has become a hub gets a carrier with an empty cart and purse; every carrier keeps what it holds."""
@@ -308,6 +349,9 @@ def advance(rw, days, after_day=None):
                 sells = _unsold_percent(c, spec)
                 if sells:
                     w['carrier_sells_percent'] = sells
+                limit = _cart_room(rw, c, spec, sid)
+                if limit is not None:
+                    w['carrier_buys_up_to'] = limit
                 brought = dict(w['carrier_in'])
                 for m, q in c['stock'].items():
                     _add(c['ledger']['to_settlements'], m, q)
@@ -315,6 +359,7 @@ def advance(rw, days, after_day=None):
             RS._settlement_day(rs)
             w.pop('carrier_pays_percent', None)
             w.pop('carrier_sells_percent', None)
+            w.pop('carrier_buys_up_to', None)
             if hub:
                 c = rw['trade']['carriers'][hub]
                 back = w.pop('carrier_out', None)

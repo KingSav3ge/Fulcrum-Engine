@@ -154,6 +154,15 @@ def run_year(rw, out_dir, t_start):
     tot['carriers'] = {hub: {k: c['stats'][k] - carriers0.get(hub, {}).get(k, 0) for k in c['stats']} | {'coin_now': c['stock'].get('money', 0)}
                        for hub, c in rw['trade']['carriers'].items()}
     tot['moves'] = len(rw.get('migration', {}).get('moves', []))
+    # people alive who have moved more than once (a mover's id gains its old settlement's id each move)
+    tot['alive_moved_twice_or_more'] = sum(1 for rs in rw['places'].values() for pid, p in rs['world']['people'].items()
+                                           if p['alive'] and pid.count('.') >= 2)
+    exported = collections.Counter()
+    for hub, c in rw['trade']['carriers'].items():
+        for m, q in c['ledger']['exported'].items():
+            if m != 'money':
+                exported[m] += q
+    tot['carriers_exported_t_to_date'] = {m: q // 1_000_000 for m, q in sorted(exported.items()) if q >= 1_000_000}
     tot['founded'] = list(rw.get('growth', {}).get('founded', []))
     tot['levels'] = {s['id']: s['level'] for s in r['settlements'] if s['id'] in rw['places']}
     tot['seconds'] = round(time.time() - t0)
@@ -170,6 +179,7 @@ def main():
     a.add_argument('--focus', default='none')
     a.add_argument('--out', default='duchy_years_out')
     a.add_argument('--resume', action='store_true')
+    a.add_argument('--settle', default=None, help='a settlement profile instead of the set chosen (for example region-settle-5)')
     a.add_argument('--carrier', default=None, help='a carrier profile instead of the set chosen (for example carrier-3)')
     a.add_argument('--proposed', action='store_true',
                    help="the cards' recommended options and the fixes (region-settle-4, carrier-2, trade-2) instead of "
@@ -185,6 +195,8 @@ def main():
         profiles = dict(PROPOSED if args.proposed else ADOPTED)
         if args.carrier:
             profiles['carrier'] = args.carrier
+        if args.settle:
+            profiles['settle'] = args.settle
         rw = setup(args.city, args.focus, profiles=profiles)
     while rw['years_run']['done'] < args.years:
         out = run_year(rw, out_dir, t_start)

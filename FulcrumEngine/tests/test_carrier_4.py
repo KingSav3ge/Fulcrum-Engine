@@ -1,0 +1,83 @@
+"""carrier-4 and carrier-4b (PROPOSED, 4 December 2026, not adopted): trade beyond the duchy kept nearly balanced,
+or cheap bulky goods kept at home, and carriers that stop buying goods their cart is already full of."""
+import _engine_path  # noqa: F401
+import copy
+import unittest
+
+import materials
+import region
+import region_settlement as RS
+import region_trade as T
+import settlement_gen
+
+
+class Carrier4Test(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        r = region.generate('c4', 'hundred', kind='vale')
+        n = r['side_cells']
+        cells = (2 * n + 2, (n - 3) * n + n - 3)
+        casts = [settlement_gen.generate('c4-a', 14), settlement_gen.generate('c4-b', 10)]
+        for c in casts:
+            c['rules'] = {'labour': 'labour-1', 'cooking': 'cook-split-1', 'economy': 'trade-2', 'plots': 'plots-2'}
+        r['settlements'] = [{'id': 'a', 'name': 'Ash', 'level': 'town', 'cell': cells[0], 'people': 50,
+                             'x': cells[0] % n, 'y': cells[0] // n},
+                            {'id': 'b', 'name': 'Bur', 'level': 'small village', 'cell': cells[1], 'people': 40,
+                             'x': cells[1] % n, 'y': cells[1] // n}]
+        cls.rw = RS.found_all(r, {'a': (casts[0], cells[0]), 'b': (casts[1], cells[1])}, profile='region-settle-5')
+
+    def _carrier(self, profile, **stock):
+        rw = copy.deepcopy(self.rw)
+        T.start(rw, profile)
+        c = rw['trade']['carriers']['a']
+        c['stock'] = {'money': 0, **stock}
+        c['ledger']['opening'] = dict(c['stock'])
+        return rw, c
+
+    def test_outside_buyers_take_no_more_than_purse_until_the_carrier_spends(self):
+        rw, c = self._carrier('carrier-4', timber=1_000_000_000)
+        spec = T.data()['profiles']['carrier-4']
+        purse = materials.data()['trader']['purse_coins'] * c['scale'] * spec['balance_abroad']['purse_visits']
+        T._abroad(rw, 'a', spec)
+        self.assertLessEqual(c['stats']['coin_in_from_abroad'], purse)
+        self.assertGreater(c['stats']['coin_in_from_abroad'], 0)
+        self.assertGreater(c['stock'].get('timber', 0), 0)  # the rest stays in the cart
+        T.validate(rw)
+
+    def test_balance_room_grows_with_spending(self):
+        rw, c = self._carrier('carrier-4', timber=1_000_000_000)
+        spec = T.data()['profiles']['carrier-4']
+        c['balance_year'], c['balance_sold'], c['balance_spent'] = 0, 0, 100_000
+        T._abroad(rw, 'a', spec)
+        purse = materials.data()['trader']['purse_coins'] * c['scale']
+        self.assertLessEqual(c['stats']['coin_in_from_abroad'], 105_000 + purse)
+        self.assertGreater(c['stats']['coin_in_from_abroad'], purse)
+
+    def test_carrier_3_has_no_balance(self):
+        rw, c = self._carrier('carrier-3', timber=1_000_000_000)
+        T._abroad(rw, 'a', T.data()['profiles']['carrier-3'])
+        self.assertEqual(c['stock'].get('timber', 0), 0)
+
+    def test_4b_keeps_thatch_and_wattle_home(self):
+        rw, c = self._carrier('carrier-4b', timber=1_000_000, thatch=1_000_000, wattle=1_000_000)
+        T._abroad(rw, 'a', T.data()['profiles']['carrier-4b'])
+        self.assertEqual(c['stock'].get('timber', 0), 0)
+        self.assertEqual(c['stock']['thatch'], 1_000_000)
+        self.assertEqual(c['stock']['wattle'], 1_000_000)
+
+    def test_a_full_cart_buys_no_more(self):
+        rw, c = self._carrier('carrier-4', timber=10 ** 10)
+        spec = T.data()['profiles']['carrier-4']
+        room = T._cart_room(rw, c, spec, 'b')
+        self.assertEqual(room['timber'], 0)
+        self.assertGreater(room['thatch'], 0)
+        self.assertNotIn('barley', room)
+        self.assertIsNone(T._cart_room(rw, c, T.data()['profiles']['carrier-3'], 'b'))
+
+    def test_newcomers_stay_a_year_under_region_settle_5(self):
+        import region_migration as M
+        self.assertEqual(M.spec(self.rw)['newcomers']['grace_days'], 365)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -582,6 +582,9 @@ def _trader(w):
     grain = economy.grain_terms(w, scale)
     if grain:
         wants.update(grain[1])
+    for material, room in w.get('carrier_buys_up_to', {}).items():  # carrier-4 (proposed): the cart is full
+        if material in wants:
+            wants[material] = min(wants[material], room)
     for household in sorted((h for h in w['households'] if w['households'][h]['auto'] and living(w, h)),
                             key=lambda h: food_days_x10(w, h)):
         head = living(w, household)[0]
