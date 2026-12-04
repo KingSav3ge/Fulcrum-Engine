@@ -1,0 +1,37 @@
+{
+ "schema_version": 1,
+ "status": "PROPOSED, 4 December 2026: the pass/fail bar the 25-year First Duchy run must meet before every release. The bar is the user's to choose; 'chosen' stays null until the user picks one, and tools/duchy_bar.py then reports the recommended bar (B) as well as all others.",
+ "chosen": null,
+ "recommended": "B",
+ "bars": {
+  "A": {
+   "label": "Survives: no year with more than 2% of people dying of hunger, and at least as many people at the end as at the start (the assessment's example)",
+   "max_hunger_deaths_permille_any_year": 20,
+   "max_hunger_deaths_permille_ordinary_year": null,
+   "min_people_end_vs_start_percent": 100,
+   "max_poor_short_percent_any_year": null,
+   "max_coin_fall_percent_any_year": null,
+   "max_coin_growth_percent_whole_run": null
+  },
+  "B": {
+   "label": "Hard but not fatal: no year over 1% hunger deaths and no ordinary or good year over 0.25%; at least as many people at the end; poor households short of food on under 15% of days in every year; coin never falls more than 10% in a year and does not more than double over the run",
+   "max_hunger_deaths_permille_any_year": 10,
+   "max_hunger_deaths_permille_ordinary_year": 2.5,
+   "min_people_end_vs_start_percent": 100,
+   "max_poor_short_percent_any_year": 15,
+   "max_coin_fall_percent_any_year": 10,
+   "max_coin_growth_percent_whole_run": 100
+  },
+  "C": {
+   "label": "Strict: no year over 0.5% hunger deaths and no ordinary or good year over 0.1%; at least as many people at the end; poor short under 12% of days in every year (the steady-state target held every year, not on average); coin never falls more than 10% in a year and grows no more than 50% over the run",
+   "max_hunger_deaths_permille_any_year": 5,
+   "max_hunger_deaths_permille_ordinary_year": 1,
+   "min_people_end_vs_start_percent": 100,
+   "max_poor_short_percent_any_year": 12,
+   "max_coin_fall_percent_any_year": 10,
+   "max_coin_growth_percent_whole_run": 50
+  }
+ },
+ "ordinary_year_kinds": ["ordinary", "good"],
+ "note": "Every number here is Claude's, for the user's choice. Hunger deaths are counted per thousand people alive at the end of the year. Coin is the coin held in the settlements (households, treasuries and stores), not the carriers' purses."
+}
