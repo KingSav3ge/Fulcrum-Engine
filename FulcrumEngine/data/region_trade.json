@@ -232,7 +232,14 @@
    "balance_abroad": {
     "margin_percent": 5,
     "purse_visits": 0,
-    "note": "Claude's numbers, for review. Outside buyers at a hub take, over each year, goods worth no more than what that hub's carrier spent beyond the duchy that year, plus 5%. The mirror of carrier-3's 'spend abroad only what was earned'. Anything they will not take stays in the cart. (A first try that also allowed one ordinary visit's purse a year still let coin grow 23% in the first year, because a whole circuit's purse is large.)"
+    "note": "Claude's numbers, for review. Outside buyers at a hub take, over each year, goods worth no more than what that hub's carrier spent beyond the duchy that year, plus 5%. The mirror of carrier-3's 'spend abroad only what was earned'. Anything they will not take stays in the cart. (A first try that also allowed one ordinary visit's purse a year still let coin grow 23% in the first year, because a whole circuit's purse is large.)",
+    "lifted_in_year_kinds": [
+     "poor_wet",
+     "poor_dry",
+     "bad_wet",
+     "bad_dry"
+    ],
+    "lifted_note": "Claude's proposal, for review (4 December 2026). In a poor or a bad year the limit is lifted: outside buyers take whatever the carriers bring, and carriers buy from settlements without the cart limit, as on carrier-3. The first 25-year try without this showed why: in the bad year 4, poor households were short of food on 24.5% of days (11.8% on carrier-3), because the poor live through bad years by selling gathered timber, thatch and wattle, and capped exports took that income away. This matches the user's rule for food from beyond the duchy, whose cap also lifts in poor and bad years."
    },
    "cart_keep_visits": {
     "visits": 4,

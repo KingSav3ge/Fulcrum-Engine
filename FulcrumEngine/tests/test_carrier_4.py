@@ -36,6 +36,7 @@ class Carrier4Test(unittest.TestCase):
 
     def test_outside_buyers_take_nothing_until_the_carrier_spends(self):
         rw, c = self._carrier('carrier-4', timber=1_000_000_000)
+        rw['region'].setdefault('weather', {})['year_kind'] = 'ordinary'
         spec = T.data()['profiles']['carrier-4']
         purse = materials.data()['trader']['purse_coins'] * c['scale'] * spec['balance_abroad']['purse_visits']
         T._abroad(rw, 'a', spec)
@@ -46,11 +47,20 @@ class Carrier4Test(unittest.TestCase):
     def test_balance_room_grows_with_spending(self):
         rw, c = self._carrier('carrier-4', timber=1_000_000_000)
         spec = T.data()['profiles']['carrier-4']
+        rw['region'].setdefault('weather', {})['year_kind'] = 'ordinary'
         c['balance_year'], c['balance_sold'], c['balance_spent'] = 0, 0, 10_000
         T._abroad(rw, 'a', spec)
         purse = materials.data()['trader']['purse_coins'] * c['scale'] * spec['balance_abroad']['purse_visits']
         self.assertLessEqual(c['stats']['coin_in_from_abroad'], 10_500 + purse)
         self.assertGreater(c['stats']['coin_in_from_abroad'], 10_000)
+
+    def test_the_limit_lifts_in_poor_and_bad_years(self):
+        rw, c = self._carrier('carrier-4', timber=1_000_000_000)
+        spec = T.data()['profiles']['carrier-4']
+        rw['region'].setdefault('weather', {})['year_kind'] = 'bad_wet'
+        T._abroad(rw, 'a', spec)
+        self.assertEqual(c['stock'].get('timber', 0), 0)
+        self.assertIsNone(T._cart_room(rw, c, spec, 'b'))
 
     def test_carrier_3_has_no_balance(self):
         rw, c = self._carrier('carrier-3', timber=1_000_000_000)
@@ -66,6 +76,7 @@ class Carrier4Test(unittest.TestCase):
 
     def test_a_full_cart_buys_no_more(self):
         rw, c = self._carrier('carrier-4', timber=10 ** 10)
+        rw['region'].setdefault('weather', {})['year_kind'] = 'good'
         spec = T.data()['profiles']['carrier-4']
         room = T._cart_room(rw, c, spec, 'b')
         self.assertEqual(room['timber'], 0)

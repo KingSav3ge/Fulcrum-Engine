@@ -134,6 +134,8 @@ def _abroad(rw, hub, spec):
     t = materials.data()['trader']
     year = rw['region']['day'] // 365
     balance = spec.get('balance_abroad')
+    if balance and _balance_lifted(rw, balance):
+        balance = None  # carrier-4 (proposed): in a poor or bad year outside buyers take what they are offered
     stay_home = set((spec.get('stay_home') or {}).get('materials', []))
     if balance:  # carrier-4 (proposed): outside buyers take no more than the hub spends abroad, plus a margin
         if c.get('balance_year') != year:
@@ -287,12 +289,16 @@ def _unsold_percent(c, spec):
     return out
 
 
+def _balance_lifted(rw, balance):
+    return rw['region'].get('weather', {}).get('year_kind') in balance.get('lifted_in_year_kinds', [])
+
+
 def _cart_room(rw, c, spec, sid):
     """carrier-4 (proposed): {good: grams} the carrier will still buy at this settlement, for goods other than food
     that a settlement's trader buys: up to cart_keep_visits ordinary visits' worth of the circuit's demand held in
     the cart. None when the profile has no such limit."""
     keep = spec.get('cart_keep_visits')
-    if not keep:
+    if not keep or (spec.get('balance_abroad') and _balance_lifted(rw, spec['balance_abroad'])):
         return None
     t = materials.data()['trader']
     w = rw['places'][sid]['world']
