@@ -34,24 +34,23 @@ class Carrier4Test(unittest.TestCase):
         c['ledger']['opening'] = dict(c['stock'])
         return rw, c
 
-    def test_outside_buyers_take_no_more_than_purse_until_the_carrier_spends(self):
+    def test_outside_buyers_take_nothing_until_the_carrier_spends(self):
         rw, c = self._carrier('carrier-4', timber=1_000_000_000)
         spec = T.data()['profiles']['carrier-4']
         purse = materials.data()['trader']['purse_coins'] * c['scale'] * spec['balance_abroad']['purse_visits']
         T._abroad(rw, 'a', spec)
         self.assertLessEqual(c['stats']['coin_in_from_abroad'], purse)
-        self.assertGreater(c['stats']['coin_in_from_abroad'], 0)
         self.assertGreater(c['stock'].get('timber', 0), 0)  # the rest stays in the cart
         T.validate(rw)
 
     def test_balance_room_grows_with_spending(self):
         rw, c = self._carrier('carrier-4', timber=1_000_000_000)
         spec = T.data()['profiles']['carrier-4']
-        c['balance_year'], c['balance_sold'], c['balance_spent'] = 0, 0, 100_000
+        c['balance_year'], c['balance_sold'], c['balance_spent'] = 0, 0, 10_000
         T._abroad(rw, 'a', spec)
-        purse = materials.data()['trader']['purse_coins'] * c['scale']
-        self.assertLessEqual(c['stats']['coin_in_from_abroad'], 105_000 + purse)
-        self.assertGreater(c['stats']['coin_in_from_abroad'], purse)
+        purse = materials.data()['trader']['purse_coins'] * c['scale'] * spec['balance_abroad']['purse_visits']
+        self.assertLessEqual(c['stats']['coin_in_from_abroad'], 10_500 + purse)
+        self.assertGreater(c['stats']['coin_in_from_abroad'], 10_000)
 
     def test_carrier_3_has_no_balance(self):
         rw, c = self._carrier('carrier-3', timber=1_000_000_000)

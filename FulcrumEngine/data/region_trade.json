@@ -231,8 +231,8 @@
    },
    "balance_abroad": {
     "margin_percent": 5,
-    "purse_visits": 1,
-    "note": "Claude's numbers, for review. Outside buyers at a hub take, over each year, goods worth no more than what that hub's carrier spent beyond the duchy that year, plus 5%, plus one ordinary visit's purse. The mirror of carrier-3's 'spend abroad only what was earned'. Anything they will not take stays in the cart."
+    "purse_visits": 0,
+    "note": "Claude's numbers, for review. Outside buyers at a hub take, over each year, goods worth no more than what that hub's carrier spent beyond the duchy that year, plus 5%. The mirror of carrier-3's 'spend abroad only what was earned'. Anything they will not take stays in the cart. (A first try that also allowed one ordinary visit's purse a year still let coin grow 23% in the first year, because a whole circuit's purse is large.)"
    },
    "cart_keep_visits": {
     "visits": 4,

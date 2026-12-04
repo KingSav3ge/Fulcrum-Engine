@@ -153,21 +153,26 @@ def _abroad(rw, hub, spec):
         q = stock[m] - (food_keep.get(m, 0) if is_food else 0)
         if q <= 0:
             continue
-        pay = money.price(m, q, w['currency']) * spec['abroad_buys_at_percent'] // 100
-        if balance:
-            if room <= 0:
-                continue
-            if pay > room:
-                q = q * room // max(1, pay)
-                pay = money.price(m, q, w['currency']) * spec['abroad_buys_at_percent'] // 100
-                if q <= 0 or pay <= 0:
-                    continue
         drop = spec.get('abroad_price_drop')
         if drop:  # carrier-2 (card, recommended option): the outside market fills up over the year
-            year = rw['region']['day'] // 365
             if c.get('sold_year') != year:
                 c['sold_year'], c['sold_g'] = year, {}
-            pay = _dropping_pay(pay, q, c['sold_g'].get(m, 0), drop)
+
+        def paid(g, m=m, drop=drop):
+            p = money.price(m, g, w['currency']) * spec['abroad_buys_at_percent'] // 100
+            return _dropping_pay(p, g, c['sold_g'].get(m, 0), drop) if drop and g else p
+        pay = paid(q)
+        if balance and pay > room:
+            if room <= 0:
+                continue
+            lo, hi = 0, q  # the most they will take: the largest amount whose price fits what is left of the room
+            while lo < hi:
+                mid = (lo + hi + 1) // 2
+                lo, hi = (mid, hi) if paid(mid) <= room else (lo, mid - 1)
+            q, pay = lo, paid(lo)
+            if q <= 0 or pay <= 0:
+                continue
+        if drop:
             c['sold_g'][m] = c['sold_g'].get(m, 0) + q
         _add(stock, m, -q)
         _add(led['exported'], m, q)
