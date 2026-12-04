@@ -90,6 +90,9 @@ def plan(w, household, present, hour):
     cook = None
     if w['stocks'][household].get(fuel['material'], 0) >= fuel['g_per_meal']:
         cook = choose_cook(w, present, hour)
+        wanted = w['households'][household].pop('cook_next', None)  # a player said they would cook (everyday.py)
+        if wanted in present and wanted in (choose_cook(w, [wanted], hour),):
+            cook = wanted
     if cook:
         return {}, cook
     basic = prof.get('basic_value_percent', {})
@@ -122,9 +125,7 @@ def cook(w, household, consumed, cook_person, hour):
     water = staples_g * dish['water_ml_per_kg'] // 1000
     fuel = d['fuel']
     P._consume(w, household, fuel['material'], fuel['g_per_meal'])
-    if water:
-        P._produce(w, household, 'water', water)  # drawn from the well
-        P._consume(w, household, 'water', water)
+    draw_water(w, household, water)
     made = sum(pot.values()) + water  # 1 ml of water weighs 1 g
     P._produce(w, household, dish['id'], made)
     P._consume(w, household, dish['id'], made)
@@ -149,9 +150,7 @@ def _basic(w, household, pot):
         return None
     dish = prof['basic_dish']
     water = sum(basic.values()) * dish['water_ml_per_kg'] // 1000
-    if water:
-        P._produce(w, household, 'water', water)  # drawn from the well
-        P._consume(w, household, 'water', water)
+    draw_water(w, household, water)
     made = sum(basic.values()) + water
     P._produce(w, household, dish['id'], made)
     P._consume(w, household, dish['id'], made)
@@ -162,6 +161,73 @@ def _basic(w, household, pot):
               f'{name}: no fuel or nobody able to cook; {", ".join(materials.display(m, g) for m, g in sorted(basic.items()))} '
               f'soaked in {water} ml of water, at part value', household=household, dish=dish['id'], grams=made, kind='ate')
     return dish['id']
+
+
+# ---------------------------------------------------------------- water (water-1)
+
+def water_rule(w):
+    """The world's stored-water profile (water-1), or None: water is then drawn when it is used, as before."""
+    name = w.get('rules', {}).get('water')
+    return data()['water']['profiles'][name] if name else None
+
+
+def water_per_hour_ml(rule):
+    return 60 // rule['trip_minutes'] * rule['litres_per_trip'] * 1000
+
+
+def draw_water(w, household, ml):
+    """Water for the pot: from the household's store first under water-1, the rest drawn from the well."""
+    P = _p()
+    if ml <= 0:
+        return
+    if water_rule(w):
+        take = min(ml, w['stocks'][household].get('water', 0))
+        if take:
+            P._consume(w, household, 'water', take)
+        ml -= take
+        if ml:
+            w['water_drawn_short_ml'] = w.get('water_drawn_short_ml', 0) + ml
+    if ml:
+        P._produce(w, household, 'water', ml)  # drawn from the well
+        P._consume(w, household, 'water', ml)
+
+
+def fetch_water(w, person, seconds):
+    """Water carried home by `person` in `seconds` (water-1). Returns millilitres."""
+    ml = water_per_hour_ml(water_rule(w)) * seconds // 3600
+    if ml:
+        _p()._produce(w, w['people'][person]['household'], 'water', ml)
+    w['people'][person]['location'] = 'stream'
+    return ml
+
+
+def water_hour(w, person, hour):
+    """Spend a planned hour fetching water (water-1). Returns True if the hour was spent."""
+    rule = water_rule(w)
+    p = w['people'][person]
+    if not rule or p.get('water_hours', 0) <= 0 or p['health'] != 'well' or not _p()._in_hours(hour, rule['fetch_hours']):
+        return False
+    p['water_hours'] -= HOUR
+    fetch_water(w, person, HOUR)
+    return True
+
+
+def _morning_water(w):
+    rule = water_rule(w)
+    if not rule:
+        return
+    P = _p()
+    for household, h in w['households'].items():
+        if not h['auto'] or w['stocks'][household].get('water', 0) >= rule['fetch_when_below_ml']:
+            continue
+        able = [p for p in P.living(w, household) if p not in w['away'] and w['people'][p]['health'] == 'well'
+                and w['people'][p]['age'] >= data()['cook']['min_age'] and not w['people'][p].get('player')]
+        if not able:
+            continue
+        fetcher = min(able, key=lambda p: (_works_now(w, p, rule['fetch_hours'][0]), -w['people'][p]['age'], p))
+        w['people'][fetcher]['water_hours'] = HOUR
+        P._record(w, fetcher, 'fetches water today', f'water-1: under {rule["fetch_when_below_ml"] // 1000} litres '
+                  f'stored at home', kind='fetched_water')
 
 
 # ---------------------------------------------------------------- fuel
@@ -178,7 +244,9 @@ def build(w):
 
 
 def morning(w):
-    """A household with fuel for fewer than a few meals sends someone to gather brushwood."""
+    """A household with fuel for fewer than a few meals sends someone to gather brushwood (and, under water-1,
+    one short of water sends someone to fetch it)."""
+    _morning_water(w)
     if not enabled(w):
         return
     P = _p()

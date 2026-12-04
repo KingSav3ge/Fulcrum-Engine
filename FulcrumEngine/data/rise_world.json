@@ -137,6 +137,22 @@
    "travel_food_days": 3,
    "travel_food_note": "Claude's number: when the founder walks to another settlement they take 3 days of their own food from the household's stores, and bring home what is left.",
    "start_adopted": "user, 2 December 2026, 7:56 PM Halifax: \"Grant near Greywater Reach\""
+  },
+  "rise-world-2": {
+   "based_on": "rise-world-1",
+   "label": "rise-world-1 with everyday play (3 December 2026, PROVISIONAL): free text also reads the everyday verbs (gather, fetch water, build, sow, tend, harvest, cook, eat, buy, sell, rest; freetext-2), and the carrier really calls at the player's place and the place the founder is visiting, so the household can buy and sell with it",
+   "rules": {
+    "labour": "labour-1",
+    "cooking": "cook-split-1",
+    "plots": "plots-2",
+    "feasts": "feast-1",
+    "freetext": "freetext-2",
+    "contests": "contest-1-grounded",
+    "water": "water-1"
+   },
+   "rules_note": "As rise-world-1, with freetext-2 (freetext-1 plus the everyday verbs of data/everyday.json) and stored water (water-1, adopted by the user 3 December 2026).",
+   "carrier_calls_at_player": true,
+   "carrier_note": "Under rise-world-1 the place the player lives in hour by hour was skipped by its region carrier, and the old self-supplying trader called there instead. Here the carrier calls at its arrival hour on its visit day as at every other place, and the founder can deal with it until data/everyday.json carrier.stays_until_hour."
   }
  }
 }

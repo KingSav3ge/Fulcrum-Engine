@@ -57,8 +57,18 @@ def _band(odds):
     return next(label for limit, label in data()['risk_bands'] if odds < limit)
 
 
+def profile_name(w):
+    return w.get('rules', {}).get('freetext')
+
+
 def enabled(w):
-    return w.get('rules', {}).get('freetext') == 'freetext-1' and contests.profile(w) is not None
+    return profile_name(w) in data().get('profiles', {'freetext-1': {}}) and profile_name(w) != 'note' \
+        and contests.profile(w) is not None
+
+
+def everyday_on(w):
+    import everyday
+    return everyday.enabled(w)
 
 
 def present(w, actor):
@@ -75,24 +85,53 @@ def _owns(w, actor, item):
 # ---------------------------------------------------------------- the rule-based parser
 
 def parse(w, actor, text):
-    """Fallback interpreter: quoted speech, one action per clause, the hoped-for outcome split off."""
+    """Fallback interpreter: quoted speech, one action per clause, the hoped-for outcome split off.
+    Under freetext-2 the everyday verbs are read too, and a clause with no verb the engine knows is kept in
+    'unrecognised' so that review asks about it instead of dropping it."""
     P = data()['parser']
+    daily = everyday_on(w)
+    if daily:
+        import everyday
     speech = [{'words': s, 'to': None} for s in re.findall(r'"([^"]+)"', text)]
     rest = re.sub(r'"[^"]*"', ' ', text)
     names = {w['people'][q]['name'].split()[0].lower(): q for q in present(w, actor)}
-    actions, hopes, last_target = [], [], None
-    for clause in re.split(r'\.\s+|;\s*|,?\s+then\s+', rest):
-        clause = clause.strip()
+    actions, hopes, last_target, unrecognised = [], [], None, []
+    splits = r'\.\s+|;\s*|,?\s+then\s+' + ('|' + everyday.splitter() if daily else '')
+    for clause in re.split(splits, rest, flags=re.I if daily else 0):
+        clause = (clause or '').strip()
+        duration = {}
+        if daily:
+            clause, duration = everyday.take_duration(clause)
         low = clause.lower()
         cut = min([i for i in (low.find(m) for m in P['hope_markers']) if i > 0] or [len(low)])
         if clause[cut:].strip(' ,.'):
             hopes.append(clause[cut:].strip(' ,.'))
         low = ' ' + low[:cut] + ' '
-        found = [(low.find(' ' + word), verb) for verb, words in P['verbs'].items() for word in words
-                 if low.find(' ' + word) >= 0]
+        found = [(low.find(' ' + word), (-len(word) if daily else 0), verb) for verb, words in P['verbs'].items()
+                 for word in words if low.find(' ' + word) >= 0]
+        if daily:
+            hit = everyday.find(low)  # (position of the word, length, verb, phrase); found holds the space before it
+            named = bool(any(re.search(r'\b' + re.escape(n) + r'\b', low) for n in names)
+                         or re.search(r'\b(him|her|them)\b', low))
+            mine = (hit[0] - 1, -hit[1]) if hit else None
+            if hit and (not found or mine < min(found)[:2] or (mine == min(found)[:2] and not named)):
+                a = everyday.parse_clause(low, duration)
+                if a and not (a['verb'] == 'gather' and a.get('what') is None and named and found):
+                    a.pop('phrase', None)
+                    actions.append(a)
+                    continue
         if not found:
+            if daily and speech and any(re.search(r'(?<![a-z])' + re.escape(v) + r'(?![a-z])', low)
+                                        for v in everyday.data()['parser']['speech_words']):
+                if not speech[0]['to']:  # 'I say "..." to Hale': the words are for Hale
+                    to = next((q for n, q in names.items() if re.search(r'\b' + re.escape(n) + r'\b', low)), None)
+                    for s in speech:
+                        s['to'] = s['to'] or to
+                continue  # the words around quoted speech ('I say ... to Hale') are the speech itself
+            if daily and re.search(r'[a-z]{2,}', low) and low.strip(' ,.!?') not in ('i', 'and', 'then'):
+                unrecognised.append(clause.strip(' ,.'))
             continue
-        verb = min(found)[1]
+        verb = min(found)[2]
         target = next((q for n, q in names.items() if re.search(r'\b' + re.escape(n) + r'\b', low)), None)
         confidence = 90
         if target is None and re.search(r'\b(him|her|them)\b', low):
@@ -109,8 +148,11 @@ def parse(w, actor, text):
     if speech and actions and actions[0]['target']:
         for s in speech:
             s['to'] = actions[0]['target']
-    return {'schema': data()['interpretation_schema'], 'actor': actor, 'text': text, 'speech': speech,
-            'actions': actions, 'hopes': hopes}
+    out = {'schema': data()['interpretation_schema'], 'actor': actor, 'text': text, 'speech': speech,
+           'actions': actions, 'hopes': hopes}
+    if daily:
+        out['unrecognised'] = unrecognised
+    return out
 
 
 # ---------------------------------------------------------------- review
@@ -124,17 +166,47 @@ def _warning(w, a):
     return f'Striking with a {a["instrument"]} can kill or maim, and can be stopped or turned against you.'
 
 
-def review(w, interp):
-    """Check an interpretation against the world without changing it."""
+def review(w, interp, ctx=None):
+    """Check an interpretation against the world without changing it. ctx: what the game knows of the
+    character's situation for everyday verbs ({'home': bool, 'carrier': ...}; see everyday.review)."""
     assert interp.get('schema') == data()['interpretation_schema'], 'unknown interpretation format'
     actor = interp['actor']
     if actor not in w['people'] or not w['people'][actor]['alive']:
         return {'status': 'rejected', 'reason': 'That character cannot act.'}
     here = present(w, actor)
     out, questions, warnings = [], [], []
+    daily = everyday_on(w)
+    if daily:
+        import everyday
+        for words in interp.get('unrecognised', []):
+            questions.append(f'I did not understand "{words}". What do you want to do?')
+        if not interp.get('actions') and not interp.get('speech') and not questions:
+            questions.append('What do you want to do?')
     for n, a in enumerate(interp.get('actions', [])):
         v = data()['verbs'].get(a['verb'])
         row = {'n': n, 'verb': a['verb'], 'target': a.get('target'), 'instrument': a.get('instrument')}
+        if daily and a['verb'] in everyday.verbs():
+            for key in ('what', 'area', 'project', 'quantity', 'all', 'hours', 'until'):
+                if a.get(key) is not None:
+                    row[key] = a[key]
+            if a.get('confidence', 100) < data()['clarify_below_confidence'] and a['verb'] == 'gather' and not a.get('what'):
+                a = {**a, 'what': None}
+            r = everyday.review(w, actor, a, ctx)
+            row['status'] = r['status']
+            if r['status'] == 'unclear':
+                questions.append(r['question'])
+            elif r['status'] == 'rejected':
+                row['reason'] = r['reason']
+            else:
+                row['plan'] = r['plan']
+            out.append(row)
+            continue
+        if daily and v is not None and not v['simulated']:
+            row['status'] = 'rejected'
+            row['reason'] = {'move': 'To travel, choose a place on the map.'}.get(
+                a['verb'], f'The world cannot play "{a["verb"]}" yet.')
+            out.append(row)
+            continue
         if v is None:
             row['status'] = 'not_understood'
             questions.append('What do you want to do?')
@@ -163,10 +235,15 @@ def review(w, interp):
                 row['risk'] = odds if rule_choice('F1_risk_shown') == 'odds' else _band(odds)
         out.append(row)
     status = ('clarify' if questions else 'rejected' if out and all(r['status'] == 'rejected' for r in out)
-              else 'confirm' if warnings else 'ready')
-    return {'status': status, 'actions': out, 'question': questions[0] if questions else None,
-            'warnings': warnings, 'speech': [s['words'] for s in interp.get('speech', [])],
-            'hopes': [{'text': h, 'status': 'intended, not fact'} for h in interp.get('hopes', [])]}
+              and not interp.get('speech') else 'confirm' if warnings else 'ready')
+    result = {'status': status, 'actions': out, 'question': questions[0] if questions else None,
+              'warnings': warnings, 'speech': [s['words'] for s in interp.get('speech', [])],
+              'hopes': [{'text': h, 'status': 'intended, not fact'} for h in interp.get('hopes', [])]}
+    if daily:
+        result['questions'] = questions
+        if status == 'rejected':
+            result['reason'] = '; '.join(r['reason'] for r in out if r.get('reason'))
+    return result
 
 
 # ---------------------------------------------------------------- reactions
@@ -355,13 +432,15 @@ def _flee(w, rid, n, actor, facts):
     return 'done'
 
 
-def resolve(w, interp, request_id, *, confirmed=False):
-    """Play an interpretation. Changes the world; returns the what-happened record. Idempotent per request id."""
+def resolve(w, interp, request_id, *, confirmed=False, ctx=None, advance=None):
+    """Play an interpretation. Changes the world; returns the what-happened record. Idempotent per request id.
+    Everyday verbs (freetext-2) take time: advance() moves the clock one hour (default: this world alone) and
+    returns a true value if the character learns of something that should interrupt them."""
     assert enabled(w), 'freetext-1 and a contests profile must be selected'
     done = w.setdefault('freetext', {}).setdefault('done', {})
     if request_id in done:
         return done[request_id]
-    rv = review(w, interp)
+    rv = review(w, interp, ctx)
     if rv['status'] in ('clarify', 'rejected') or (rv['status'] == 'confirm' and not confirmed):
         return {**rv, 'request_id': request_id, 'committed': False}
     import people
@@ -370,8 +449,18 @@ def resolve(w, interp, request_id, *, confirmed=False):
     record = {'request_id': request_id, 'actor': actor, 'at': w['seconds'], 'committed': True,
               'said': [{'words': s['words'], 'to': s.get('to'), 'heard_by': present(w, actor)} for s in interp.get('speech', [])],
               'attempts': [], 'hopes': rv['hopes'],
-              'rules': {'freetext': 'freetext-1', 'contests': contests.profile_name(w),
+              'rules': {'freetext': profile_name(w), 'contests': contests.profile_name(w),
                         'choices': dict(data()['choices'])}}
+    daily = everyday_on(w)
+    if daily:
+        import everyday
+        record['rules']['everyday'] = {k: v for sec in ('hours', 'water', 'eat', 'carrier')
+                                       for k, v in everyday.data()[sec].items() if k[:1] == 'E' and not k.endswith('_options')}
+        if advance is None:
+            def advance():
+                import people as _people
+                _people.advance(w, 3600)
+                return False
     turn = rule_choice('F2_turn')
     halted = physical_done = False
     for n, (a, row) in enumerate(zip(interp.get('actions', []), rv['actions'])):
@@ -384,6 +473,13 @@ def resolve(w, interp, request_id, *, confirmed=False):
             status = 'not_this_turn'
         elif row['status'] != 'ready':
             status = row['status']
+        elif daily and a['verb'] in everyday.verbs():
+            held = w['people'][actor]['player']
+            w['people'][actor]['player'] = True  # the character does this, not their usual routine
+            try:
+                status, facts = everyday.play(w, actor, a, row['plan'], ctx or {}, advance, request_id)
+            finally:
+                w['people'][actor]['player'] = held
         else:
             resolver = data()['verbs'][a['verb']]['resolver']
             if resolver == 'look':
@@ -400,10 +496,13 @@ def resolve(w, interp, request_id, *, confirmed=False):
         if turn == 'all_clauses' and (status in ('stopped', 'pre-empted') or not w['people'][actor]['alive']
                                       or contests.pain(w['people'][actor]) >= contests.data()['fight']['down_pain']):
             halted = True
-        record['attempts'].append({'verb': a['verb'], 'target': a.get('target'), 'instrument': a.get('instrument'),
-                                   'status': status, 'facts': facts, 'reason': row.get('reason')})
+        attempt = {'verb': a['verb'], 'target': a.get('target'), 'instrument': a.get('instrument'),
+                   'status': status, 'facts': facts, 'reason': row.get('reason')}
+        if daily and a['verb'] in everyday.verbs():
+            attempt.update({k: row[k] for k in ('what', 'area', 'project', 'quantity', 'hours', 'until') if k in row})
+        record['attempts'].append(attempt)
         people._record(w, actor, f'tried to {a["verb"]}' + (f' {a["target"]}' if a.get('target') else ''),
-                       f'freetext-1: {status}; ' + ', '.join(f['fact'] for f in facts), kind='free_text',
+                       f'{profile_name(w)}: {status}; ' + ', '.join(f['fact'] for f in facts), kind='free_text',
                        request_id=request_id)
     done[request_id] = record
     return record

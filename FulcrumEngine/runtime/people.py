@@ -286,6 +286,8 @@ def _work(w, person, hour, routine, summary=False):
         return
     if cooking.fuel_hour(w, person, hour):
         return
+    if cooking.water_hour(w, person, hour):
+        return
     if community.hour(w, person, hour):
         return
     if plots.chore_hour(w, person, hour):
@@ -424,8 +426,9 @@ def fields_of(w, household):
     return cache[1].get(household, [])
 
 
-def _farm(w, person, seconds, household=None, plot_only=False):
-    """An hour of field work: harvest ripe crops first, then tend, then sow. False if there is none."""
+def _farm(w, person, seconds, household=None, plot_only=False, only=None):
+    """An hour of field work: harvest ripe crops first, then tend, then sow. False if there is none.
+    only: 'harvest', 'tend' or 'sow' limits the hour to that job (a player's everyday verb, everyday.py)."""
     p = w['people'][person]
     household = household or p['household']
     mine = fields_of(w, household)
@@ -433,10 +436,15 @@ def _farm(w, person, seconds, household=None, plot_only=False):
         mine = [k for k in mine if w['fields'][k].get('plot')]
     if not any(w['fields'][k]['state'] != 'growing' or w['fields'][k]['tended'] < w['fields'][k]['tend_needed'] for k in mine):
         return False
-    seconds = abilities.effective(w, person, 'work', 'farm', seconds, seconds)
     ripe = [k for k in mine if w['fields'][k]['state'] == 'ripe']
     tend = [k for k in mine if w['fields'][k]['state'] == 'growing' and w['fields'][k]['tended'] < w['fields'][k]['tend_needed']]
     empty = [k for k in mine if w['fields'][k]['state'] == 'empty']
+    if only is not None:
+        assert only in ('harvest', 'tend', 'sow'), only
+        ripe, tend, empty = (ripe if only == 'harvest' else []), (tend if only == 'tend' else []), (empty if only == 'sow' else [])
+        if not (ripe or tend or empty):
+            return False
+    seconds = abilities.effective(w, person, 'work', 'farm', seconds, seconds)
     p['location'] = 'fields'
     if ripe:
         f = w['fields'][ripe[0]]
@@ -1240,6 +1248,10 @@ def _work_block(w, person, hour, routine, hours):
     if hours > 1 and w['people'][person].get('fuel_hours', 0) > 0:
         with _span(1):
             if cooking.fuel_hour(w, person, hour):
+                hours -= 1
+    if hours > 1 and w['people'][person].get('water_hours', 0) > 0:
+        with _span(1):
+            if cooking.water_hour(w, person, hour):
                 hours -= 1
     with _span(hours):
         _work(w, person, hour, routine, summary=True)

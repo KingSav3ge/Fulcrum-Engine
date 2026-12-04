@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "id": "fulcrum-everyday-1",
+  "status": "PROVISIONAL (3 December 2026). Everyday verbs for free text, profile freetext-2 (freetext-1 plus these). Each verb is played by a household action the engine already has; the numbers and choices marked 'Claude' are Claude's, for the user to review. Design: docs/engine/FREE_TEXT_ENGINE_DESIGN.md, section 'Everyday verbs'.",
+  "verbs": {
+    "gather": {
+      "work": true,
+      "home_only": true,
+      "label": "gather"
+    },
+    "fetch_water": {
+      "work": true,
+      "home_only": true,
+      "label": "fetch water"
+    },
+    "build": {
+      "work": true,
+      "home_only": true,
+      "label": "work on"
+    },
+    "sow": {
+      "work": true,
+      "home_only": true,
+      "label": "sow"
+    },
+    "tend": {
+      "work": true,
+      "home_only": true,
+      "label": "tend"
+    },
+    "harvest": {
+      "work": true,
+      "home_only": true,
+      "label": "harvest"
+    },
+    "farm": {
+      "work": true,
+      "home_only": true,
+      "label": "work the fields"
+    },
+    "cook": {
+      "work": false,
+      "home_only": true,
+      "label": "cook"
+    },
+    "eat": {
+      "work": false,
+      "home_only": false,
+      "label": "eat"
+    },
+    "buy": {
+      "work": false,
+      "home_only": false,
+      "label": "buy"
+    },
+    "sell": {
+      "work": false,
+      "home_only": false,
+      "label": "sell"
+    },
+    "rest": {
+      "work": false,
+      "home_only": false,
+      "label": "rest"
+    }
+  },
+  "gather": {
+    "note": "What 'gather' can bring in: each is an existing gathering job (data/materials.json 'gathering'), with its tools and the land's limits. 'forage' takes wild food from one of the settlement's areas.",
+    "kinds": {
+      "brush": {
+        "job": "gather_fuel",
+        "where": "woods"
+      },
+      "timber": {
+        "job": "fell_timber",
+        "where": "woods"
+      },
+      "wattle": {
+        "job": "cut_wattle",
+        "where": "woods"
+      },
+      "thatch": {
+        "job": "cut_thatch",
+        "where": "reedbed"
+      },
+      "earth": {
+        "job": "dig_earth",
+        "where": "commons"
+      },
+      "stone": {
+        "job": "gather_stone",
+        "where": "commons"
+      },
+      "forage": {
+        "job": "forage",
+        "area": "woods",
+        "where": "woods"
+      }
+    },
+    "forage_areas": {
+      "woods": [
+        "wood",
+        "woods",
+        "forest",
+        "trees"
+      ],
+      "reedbed": [
+        "reed",
+        "reeds",
+        "reedbed",
+        "marsh",
+        "river"
+      ],
+      "fields": [
+        "field",
+        "fields",
+        "meadow",
+        "hedge",
+        "hedgerow"
+      ]
+    },
+    "hungry_pace_percent": 75
+  },
+  "hours": {
+    "note": "E1 ADOPTED by the user on 3 December 2026: \"One hour at a time\". The other numbers here are Claude's, for review.",
+    "E1_default_length": "one_hour",
+    "E1_options": [
+      "half_day",
+      "working_day",
+      "one_hour"
+    ],
+    "half_day_hours": 4,
+    "working_day_ends_hour": 18,
+    "most_hours": 16,
+    "fetch_water_hours": 1,
+    "trade_hours": 1,
+    "rest_default_hours": 2,
+    "named_hours": {
+      "dawn": 6,
+      "morning": 6,
+      "noon": 12,
+      "midday": 12,
+      "afternoon": 15,
+      "evening": 18,
+      "dusk": 18,
+      "sunset": 18,
+      "dark": 21,
+      "night": 22
+    }
+  },
+  "water": {
+    "note": "E2 ADOPTED by the user on 3 December 2026: \"Water becomes a stored supply\" (rule water-1, data/cooking.json 'water'). Under it fetching carries water home and stores it, and cooking uses it first. 'as_now' remains for worlds without water-1.",
+    "E2_water": "stored",
+    "E2_options": [
+      "stored",
+      "as_now"
+    ]
+  },
+  "eat": {
+    "note": "E3 ADOPTED by the user on 3 December 2026: \"Eat at the next mealtime\": at home, the founder eats with the household at its next mealtime (time passes until then); away from home, a visitor eats from what they carried, now.",
+    "E3_eat": "next_meal",
+    "E3_options": [
+      "next_meal"
+    ]
+  },
+  "carrier": {
+    "note": "E4 ADOPTED by the user on 3 December 2026: \"Visit day, 10 AM to 4 PM\": on the carrier's visit day, from its arrival hour (data/materials.json trader.arrives_hour) until stays_until_hour. The 4 PM is Claude's number, on the card the user chose.",
+    "E4_when": "visit_day_hours",
+    "E4_options": [
+      "visit_day_hours"
+    ],
+    "stays_until_hour": 16
+  },
+  "parser": {
+    "note": "Word lists for the rule-based parser. The longest phrase that starts earliest in a clause wins, so 'cut thatch' is gathering and 'cut him' is a blow.",
+    "phrases": {
+      "gather": [
+        "gather",
+        "collect",
+        "pick up",
+        "chop",
+        "fell",
+        "cut",
+        "dig",
+        "forage",
+        "go foraging",
+        "look for food",
+        "hunt for food",
+        "quarry"
+      ],
+      "fetch_water": [
+        "fetch water",
+        "draw water",
+        "get water",
+        "carry water",
+        "haul water",
+        "fill the bucket",
+        "fill a bucket",
+        "go to the well",
+        "go to the stream"
+      ],
+      "build": [
+        "build",
+        "work on",
+        "keep building",
+        "carry on building",
+        "raise",
+        "put up",
+        "finish the",
+        "thatch the roof",
+        "daub"
+      ],
+      "sow": [
+        "sow",
+        "plant",
+        "seed the"
+      ],
+      "tend": [
+        "tend",
+        "weed",
+        "hoe",
+        "water the crop",
+        "water the field",
+        "look after the field",
+        "look after the crop"
+      ],
+      "harvest": [
+        "harvest",
+        "reap",
+        "bring in the",
+        "gather the harvest",
+        "gather in"
+      ],
+      "farm": [
+        "work the field",
+        "work the fields",
+        "work in the field",
+        "work in the fields",
+        "work the land",
+        "farm",
+        "field work",
+        "go to the fields"
+      ],
+      "cook": [
+        "cook",
+        "make supper",
+        "make dinner",
+        "make a meal",
+        "prepare a meal",
+        "make pottage",
+        "make porridge",
+        "light the fire"
+      ],
+      "eat": [
+        "eat",
+        "have a meal",
+        "have supper",
+        "have dinner",
+        "have breakfast",
+        "dine",
+        "take a meal"
+      ],
+      "buy": [
+        "buy",
+        "purchase"
+      ],
+      "sell": [
+        "sell"
+      ],
+      "rest": [
+        "rest",
+        "sleep",
+        "nap",
+        "lie down",
+        "take a break",
+        "relax",
+        "sit by the fire"
+      ]
+    },
+    "materials": {
+      "brush": [
+        "firewood",
+        "wood",
+        "brushwood",
+        "brush",
+        "kindling",
+        "sticks",
+        "deadwood",
+        "dead wood",
+        "fuel",
+        "fallen branches",
+        "wood for the fire"
+      ],
+      "timber": [
+        "timber",
+        "logs",
+        "trees",
+        "a tree",
+        "poles",
+        "beams"
+      ],
+      "wattle": [
+        "wattle",
+        "withies",
+        "hazel rods",
+        "rods"
+      ],
+      "thatch": [
+        "thatch",
+        "reeds",
+        "straw"
+      ],
+      "earth": [
+        "earth",
+        "clay",
+        "soil",
+        "mud",
+        "dirt"
+      ],
+      "stone": [
+        "stone",
+        "stones",
+        "rocks"
+      ],
+      "forage": [
+        "forage",
+        "berries",
+        "nuts",
+        "mushrooms",
+        "wild food",
+        "herbs",
+        "greens",
+        "food"
+      ]
+    },
+    "chop_means": {
+      "chop": "timber",
+      "fell": "timber",
+      "dig": "earth",
+      "quarry": "stone",
+      "forage": "forage",
+      "go foraging": "forage",
+      "look for food": "forage",
+      "hunt for food": "forage"
+    },
+    "units_g": {
+      "kg": 1000,
+      "kgs": 1000,
+      "kilo": 1000,
+      "kilos": 1000,
+      "kilogram": 1000,
+      "kilograms": 1000,
+      "g": 1,
+      "gram": 1,
+      "grams": 1,
+      "t": 1000000,
+      "tonne": 1000000,
+      "tonnes": 1000000,
+      "lb": 454,
+      "lbs": 454,
+      "pound": 454,
+      "pounds": 454
+    },
+    "number_words": {
+      "a": 1,
+      "an": 1,
+      "one": 1,
+      "two": 2,
+      "three": 3,
+      "four": 4,
+      "five": 5,
+      "six": 6,
+      "seven": 7,
+      "eight": 8,
+      "nine": 9,
+      "ten": 10,
+      "twelve": 12,
+      "twenty": 20
+    },
+    "speech_words": [
+      "say",
+      "says",
+      "said",
+      "tell",
+      "tells",
+      "told",
+      "reply",
+      "replies",
+      "answer",
+      "answers",
+      "call",
+      "calls",
+      "call out",
+      "shout",
+      "shouts",
+      "yell",
+      "whisper",
+      "whispers",
+      "mutter",
+      "murmur",
+      "ask",
+      "asks",
+      "greet",
+      "greets",
+      "sing",
+      "sings",
+      "cry",
+      "cries",
+      "speak",
+      "speaks",
+      "talk",
+      "talks",
+      "add",
+      "agree",
+      "explain",
+      "announce"
+    ],
+    "home_words": [
+      "home",
+      "house",
+      "shelter",
+      "hut",
+      "roof",
+      "walls",
+      "it",
+      "on",
+      "building",
+      "work",
+      "place"
+    ],
+    "all_words": [
+      "all",
+      "everything",
+      "all the",
+      "all my",
+      "all of the",
+      "the lot"
+    ],
+    "until_done_words": [
+      "until it is done",
+      "until it's done",
+      "until done",
+      "until finished",
+      "until it is finished",
+      "until the work is done"
+    ],
+    "all_day_words": [
+      "all day",
+      "the whole day",
+      "the rest of the day",
+      "all afternoon",
+      "all morning"
+    ]
+  },
+  "farm_note": "sow, tend and harvest are one field job each (people._farm, limited to that job); 'farm' does whichever field work is due, harvest first, then tending, then sowing, as the household routine does."
+}
