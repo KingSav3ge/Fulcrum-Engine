@@ -2352,6 +2352,43 @@ because the duchy has no place names yet. Families still move about 800 times a 
 0%: 8 of 472. Files: project files, `duchy-25-years-carrier-3/`. The yearly files and a summary are in the project files
 under `duchy-25-years-proposed/`.
 
+### Stabilising the duchy (4 December 2026; proposals NOT adopted)
+
+The user's direction of 4 December 2026: stop building new systems and make the First Duchy survive 25
+years, with a pass/fail bar run before every release. This branch starts from the `carrier-3` fixes and the
+everyday verbs. It finds the causes of the three problems left open by the 25-year run on `carrier-3`.
+
+- **Hamlets all named "New City" (bug, fixed).** The founding code looked up place names in the wrong
+  file, under the wrong key, so every founding fell back to "New" plus the founding settlement's name. New
+  settlements now take a name built from the duchy's own place-name parts, never one already in use.
+- **Coin grew fourfold.** Every year the carriers sold about 16,000 tonnes of timber, thatch and wattle
+  beyond the duchy (11,000 t of timber in year 1), and brought back about 25 tonnes of goods. Outside
+  buyers took everything at no less than half price, so the duchy's coin grew by the difference. Nothing in
+  the rules limits how much a carrier can sell abroad. The treasuries also grow (113,000 to 1.37 million
+  farthings), because they have little to spend on.
+- **Families moved too often.** In the first year, hungry families who moved arrived with no coin and
+  almost no food. 77% to 86% of them were still short of food in their new home, so after the 90 days of
+  help they moved again. On `carrier-3`, some people moved 7 times in 3 years (Henmere and Saltmere
+  traded the same families back and forth).
+
+**Proposed (Claude's numbers, for the user's choice in the weekly batch):**
+
+- `carrier-4`: outside buyers at a hub take, each year, goods worth no more than that hub's carrier spent
+  beyond the duchy that year, plus 5%. A carrier also stops buying goods other than food from settlements
+  once its cart holds 4 ordinary visits' worth, so it does not pay out coin for goods nobody will take.
+- `carrier-4b` (an alternative): thatch and wattle are never sold beyond the duchy. Tried for one year:
+  timber alone still made coin grow 21%, so it is not recommended.
+- `region-settle-5`: a household that moved because it was hungry stays a full year (was 90 days) before
+  it can move again, so it sees a harvest in its new home.
+- Release pass/fail bars A, B and C (`data/release_bar.json`, recommended B; the user chooses), checked by
+  `tools/duchy_bar.py`. The 25-year run on `carrier-3` fails all three: in year 7, 2.85% of people died of
+  hunger.
+
+**3 years with `carrier-4` and `region-settle-5`, against `carrier-3` and `region-settle-4`:** coin 1.52M to
+1.52M (to 2.42M); hunger deaths 0 (11); people moving in 170, 291 and 228 a year (206, 650 and 433). In year
+2, the settlements' coin fell 10.4%, just over the 10% target: the coin went into the carriers' purses, which
+grew by 175,000. Carriers still keep their profit and have little to spend it on (open).
+
 ### The Rise of... You on the living duchy (`rise-world-1`, R5, 2 December 2026, PROVISIONAL)
 
 The Rise campaign rebuilt on the region, settlement and carrier systems
