@@ -2389,6 +2389,29 @@ everyday verbs. It finds the causes of the three problems left open by the 25-ye
 2, the settlements' coin fell 10.4%, just over the 10% target: the coin went into the carriers' purses, which
 grew by 175,000. Carriers still keep their profit and have little to spend it on (open).
 
+**Further causes found by the long run (4 to 5 December 2026), proposed in `region-settle-5`, not adopted:**
+
+- `carrier-4` first try hurt the poor in bad years: in the bad year 4 poor households were short on 24.5% of days
+  (11.8% on `carrier-3`), because the poor live through bad years by selling gathered timber, thatch and wattle.
+  So the outside limit and the cart limit now lift in poor and bad years, as the user's outside food cap does.
+- Newcomer floods: in bad years hungry families pour into one place (Thornden took 166 newcomers in year 7 and
+  119 people died of hunger there). Proposed: a place takes newcomers only while those who came in the last 365
+  days are under 10% of its people (a place with none can always take one household). Without it, year 7 had
+  261 hunger deaths; with it, 47.
+- No help for able-bodied poor: the adopted care (kin, steward, almshouse) is for households with nobody able to
+  work, and paid community work happens only when buildings need repair, so families starved beside full
+  treasuries (Henmere, year 6: 67 hunger deaths, 20,334 farthings in its treasury). Proposed relief work: while a
+  household with an able adult holds under 5 days of food and the treasury can pay, the leader hires one adult from
+  it for the day at a labourer's wage, on repairs or else on roads and ditches.
+
+**20 years with `carrier-4` and `region-settle-5` (all of the above).** 6,827 people became 8,527 by year 20; 47
+died of hunger in 20 years (352 in the same 20 years on `carrier-3`); the worst year was the bad year 7, with 20
+(201 on `carrier-3`). Coin went from 1.52 million to 2.20 million (5.88 million by year 20 on `carrier-3`).
+About 300 people moved in a year (about 800). Nine hamlets were founded, each with its own name. The proposed
+bar A passes; bar B fails, because treasuries ran dry by year 8 and poor households were then short on up to
+18.7% of days in ordinary years (years 12, 13 and 17), though almost nobody died. Years 21 to 25 were not run:
+the cloud run stopped at its time limit (about 10 to 17 minutes a year). Files: project files, `duchy-stabilise/`.
+
 ### The Rise of... You on the living duchy (`rise-world-1`, R5, 2 December 2026, PROVISIONAL)
 
 The Rise campaign rebuilt on the region, settlement and carrier systems
